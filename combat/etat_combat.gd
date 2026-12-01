@@ -14,7 +14,12 @@ func _init(p_grille: Grille, p_entites: Array[Entite]):
 
 func entite_active() -> Entite:
 	return entites[index_tour]
-
+	
+func ordre_de_jeu() -> Array[Entite]:
+	var ordre: Array[Entite] = []
+	for i in entites.size():
+		ordre.append(entites[(index_tour + i) % entites.size()])
+	return ordre
 
 func entite_sur(cellule: Vector2i) -> Entite:
 	for entite in entites:

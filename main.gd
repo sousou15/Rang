@@ -6,6 +6,7 @@ const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
 const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
+const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: Node3D = $Perso1
@@ -13,6 +14,7 @@ const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
 @onready var bouton_fin_tour: Button = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
+@onready var timeline: Timeline = $CanvasLayer/Timeline
 
 var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
@@ -30,6 +32,7 @@ var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
+var portraits := {}
 
 
 func _ready():
@@ -49,6 +52,7 @@ func _ready():
 
 	noeuds[flambeur] = perso
 	noeuds[mob] = noeud_mob
+	portraits[flambeur] = PORTRAIT_FLAMBEUR
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
 		creer_etiquette(entite)
@@ -161,6 +165,7 @@ func _on_fin_de_tour():
 
 func rafraichir():
 	hud.afficher(flambeur)
+	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	accessibles.clear()
 	portee.clear()
