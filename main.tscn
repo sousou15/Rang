@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dlb6pueoctakg"]
 
 [ext_resource type="Script" uid="uid://ds44g8gmwrn2i" path="res://main.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://dtc1gqu1r3mak" path="res://ui/hud.gd" id="2_0xm2m"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_unc00"]
 
@@ -41,3 +42,8 @@ offset_top = -31.0
 grow_horizontal = 0
 grow_vertical = 0
 text = "Fin de tour"
+
+[node name="Hud" type="HBoxContainer" parent="CanvasLayer" unique_id=1960900735]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("2_0xm2m")
