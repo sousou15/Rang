@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ds44g8gmwrn2i" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://dtc1gqu1r3mak" path="res://ui/hud.gd" id="2_0xm2m"]
 [ext_resource type="Script" uid="uid://dfbwy0mwajish" path="res://ui/barre_sorts.gd" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://btolox2mc2wjd" path="res://ui/timeline.gd" id="4_1bvp3"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_unc00"]
 
@@ -53,3 +54,8 @@ script = ExtResource("2_0xm2m")
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("3_h2yge")
+
+[node name="Timeline" type="HBoxContainer" parent="CanvasLayer" unique_id=1177420357]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("4_1bvp3")
