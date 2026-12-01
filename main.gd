@@ -9,11 +9,13 @@ const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 @onready var noeud_mob: Node3D = $Mob1
 @onready var bouton_fin_tour: Button = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
+@onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
 
 var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
 var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
+var sorts_flambeur: Array[Sort] = [FLAMBADE]
 var noeuds := {}
 var etiquettes := {}
 var en_mouvement := false
@@ -47,6 +49,11 @@ func _ready():
 		creer_etiquette(entite)
 
 	bouton_fin_tour.pressed.connect(_on_fin_de_tour)
+	bouton_fin_tour.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16
+	)
+	barre_sorts.afficher_sorts(sorts_flambeur)
+	barre_sorts.sort_clique.connect(_on_sort_clique)
 	mettre_a_jour_etiquettes()
 	rafraichir()
 
@@ -55,8 +62,10 @@ func _unhandled_input(event):
 	if en_mouvement or not tour_du_joueur():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_1:
-			selectionner_sort(FLAMBADE)
+		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
+			var index: int = event.keycode - KEY_1
+			if index < sorts_flambeur.size():
+				selectionner_sort(sorts_flambeur[index])
 		elif event.keycode == KEY_ESCAPE:
 			annuler_sort()
 	elif event is InputEventMouseMotion:
@@ -66,6 +75,12 @@ func _unhandled_input(event):
 			annuler_sort()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			clic_gauche(clic_vers_cellule(event.position))
+
+
+func _on_sort_clique(sort: Sort):
+	if en_mouvement or not tour_du_joueur():
+		return
+	selectionner_sort(sort)
 
 
 func clic_gauche(cellule: Vector2i):
@@ -141,6 +156,7 @@ func _on_fin_de_tour():
 
 func rafraichir():
 	hud.afficher(flambeur)
+	barre_sorts.mettre_a_jour(flambeur.pa, sort_selectionne)
 	accessibles.clear()
 	portee.clear()
 	if tour_du_joueur():
