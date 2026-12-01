@@ -4,6 +4,11 @@
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_unc00"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxprh"]
+albedo_color = Color(1, 0.050000012, 0.050000012, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tvq8r"]
+
 [node name="Main" type="Node3D" unique_id=653111854]
 script = ExtResource("1_ig7tw")
 
@@ -18,3 +23,21 @@ transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70
 transform = Transform3D(0.70710677, -0.40860704, 0.5770964, 0, 0.8161376, 0.5778576, -0.70710677, -0.40860704, 0.5770964, 8, 8, 8)
 projection = 1
 size = 12.0
+
+[node name="Mob1" type="MeshInstance3D" parent="." unique_id=25694037]
+material_override = SubResource("StandardMaterial3D_pxprh")
+mesh = SubResource("CapsuleMesh_tvq8r")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=326511778]
+
+[node name="BoutonFinTour" type="Button" parent="CanvasLayer" unique_id=844764245]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -92.0
+offset_top = -31.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Fin de tour"
