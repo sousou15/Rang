@@ -2,6 +2,8 @@ extends Node3D
 
 const TAILLE := 10
 const DUREE_PAR_CASE := 0.25
+const DUREE_TOUR := 100.0
+const DUREE_MIN_TOUR_IA := 1.0
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
@@ -11,10 +13,11 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: Node3D = $Perso1
 @onready var noeud_mob: Node3D = $Mob1
-@onready var bouton_fin_tour: Button = $CanvasLayer/BoutonFinTour
+@onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
 @onready var timeline: Timeline = $CanvasLayer/Timeline
+@onready var compteur_tours: Label = $CanvasLayer/CompteurTours
 
 var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
@@ -23,7 +26,9 @@ var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
 var etiquettes := {}
+var portraits := {}
 var en_mouvement := false
+var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
 var accessibles: Array[Vector2i] = []
@@ -32,7 +37,6 @@ var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
-var portraits := {}
 
 
 func _ready():
@@ -57,14 +61,24 @@ func _ready():
 		noeuds[entite].position = position_entite(entite.cellule)
 		creer_etiquette(entite)
 
-	bouton_fin_tour.pressed.connect(_on_fin_de_tour)
-	bouton_fin_tour.set_anchors_and_offsets_preset(
-		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16
+	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
+	compteur_tours.add_theme_font_size_override("font_size", 20)
+	compteur_tours.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16
 	)
+	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	mettre_a_jour_etiquettes()
 	rafraichir()
+
+
+func _process(delta):
+	if tour_du_joueur():
+		temps_restant = max(0.0, temps_restant - delta)
+		if temps_restant <= 0.0:
+			_on_fin_de_tour()
+	bouton_fin_tour.mettre_a_jour(temps_restant, DUREE_TOUR, tour_du_joueur())
 
 
 func _unhandled_input(event):
@@ -158,15 +172,23 @@ func _on_fin_de_tour():
 		return
 	sort_selectionne = null
 	etat.fin_de_tour()
-	while not tour_du_joueur():
-		etat.fin_de_tour()
 	rafraichir()
+	while not tour_du_joueur():
+		await jouer_tour_ia()
+		etat.fin_de_tour()
+		rafraichir()
+	temps_restant = DUREE_TOUR
+
+
+func jouer_tour_ia():
+	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
 
 
 func rafraichir():
 	hud.afficher(flambeur)
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
+	compteur_tours.text = "Tour %d" % etat.numero_tour
 	accessibles.clear()
 	portee.clear()
 	if tour_du_joueur():

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ds44g8gmwrn2i" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://dtc1gqu1r3mak" path="res://ui/hud.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://djfudle2rddwx" path="res://ui/bouton_fin_tour.gd" id="2_lquwl"]
 [ext_resource type="Script" uid="uid://dfbwy0mwajish" path="res://ui/barre_sorts.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://btolox2mc2wjd" path="res://ui/timeline.gd" id="4_1bvp3"]
 
@@ -33,7 +34,8 @@ mesh = SubResource("CapsuleMesh_tvq8r")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=326511778]
 
-[node name="BoutonFinTour" type="Button" parent="CanvasLayer" unique_id=844764245]
+[node name="BoutonFinTour" type="Control" parent="CanvasLayer" unique_id=1819489402]
+layout_mode = 3
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -43,7 +45,7 @@ offset_left = -92.0
 offset_top = -31.0
 grow_horizontal = 0
 grow_vertical = 0
-text = "Fin de tour"
+script = ExtResource("2_lquwl")
 
 [node name="Hud" type="HBoxContainer" parent="CanvasLayer" unique_id=1960900735]
 offset_right = 40.0
@@ -59,3 +61,7 @@ script = ExtResource("3_h2yge")
 offset_right = 40.0
 offset_bottom = 40.0
 script = ExtResource("4_1bvp3")
+
+[node name="CompteurTours" type="Label" parent="CanvasLayer" unique_id=1237840577]
+offset_right = 40.0
+offset_bottom = 23.0
