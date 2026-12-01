@@ -4,6 +4,7 @@ const TAILLE := 10
 const DUREE_PAR_CASE := 0.25
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
+const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
 
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: Node3D = $Perso1
@@ -16,7 +17,7 @@ var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
 var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
-var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT]
+var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES]
 var noeuds := {}
 var etiquettes := {}
 var en_mouvement := false
@@ -27,12 +28,14 @@ var portee: Array[Vector2i] = []
 var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
+var mat_zone := StandardMaterial3D.new()
 
 
 func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
+	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -179,7 +182,14 @@ func afficher_dalles(survol: Vector2i):
 		dalles[cellule].material_override = mat_portee
 	for cellule in accessibles:
 		dalles[cellule].material_override = mat_accessible
-	if survol in accessibles:
+
+	if sort_selectionne != null and survol in portee:
+		var zone := grille.cellules_dans_rayon(
+			survol, 0, sort_selectionne.rayon_zone
+		)
+		for cellule in zone:
+			dalles[cellule].material_override = mat_zone
+	elif survol in accessibles:
 		var depart := etat.entite_active().cellule
 		var chemin := grille.chemin(depart, survol)
 		for cellule in chemin.slice(1):

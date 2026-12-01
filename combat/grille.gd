@@ -20,6 +20,21 @@ func toutes_les_cellules() -> Array[Vector2i]:
 	return cellules
 
 
+func distance(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+func cellules_dans_rayon(
+	centre: Vector2i, rayon_min: int, rayon_max: int
+) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	for cellule in toutes_les_cellules():
+		var d := distance(centre, cellule)
+		if d >= rayon_min and d <= rayon_max:
+			resultat.append(cellule)
+	return resultat
+
+
 func bloquer(cellule: Vector2i, bloquee: bool):
 	astar.set_point_solid(cellule, bloquee)
 
@@ -31,8 +46,8 @@ func chemin(depart: Vector2i, arrivee: Vector2i) -> Array[Vector2i]:
 func accessibles(depart: Vector2i, pm: int) -> Array[Vector2i]:
 	var resultat: Array[Vector2i] = []
 	for cellule in toutes_les_cellules():
-		var distance := chemin(depart, cellule).size() - 1
-		if distance >= 1 and distance <= pm:
+		var d := chemin(depart, cellule).size() - 1
+		if d >= 1 and d <= pm:
 			resultat.append(cellule)
 	return resultat
 
