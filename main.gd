@@ -100,7 +100,7 @@ func tour_du_joueur() -> bool:
 
 
 func selectionner_sort(sort: Sort):
-	if etat.entite_active().pa < sort.cout_pa:
+	if not etat.peut_lancer(etat.entite_active(), sort):
 		return
 	sort_selectionne = sort
 	rafraichir()
@@ -160,7 +160,7 @@ func _on_fin_de_tour():
 
 func rafraichir():
 	hud.afficher(flambeur)
-	barre_sorts.mettre_a_jour(flambeur.pa, sort_selectionne)
+	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	accessibles.clear()
 	portee.clear()
 	if tour_du_joueur():

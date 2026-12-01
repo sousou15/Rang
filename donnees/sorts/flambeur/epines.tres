@@ -17,5 +17,6 @@ cout_pa = 4
 portee_min = 0
 portee_max = 0
 rayon_zone = 4
+lancers_par_tour = 1
 effets = Array[ExtResource("1_frdr3")]([SubResource("Resource_micux")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

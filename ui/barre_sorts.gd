@@ -46,10 +46,17 @@ func afficher_sorts(sorts: Array[Sort]):
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 
-func mettre_a_jour(pa: int, selectionne: Sort):
+func mettre_a_jour(etat: EtatCombat, lanceur: Entite, selectionne: Sort):
 	for sort in boutons:
 		var bouton: Button = boutons[sort]
-		bouton.disabled = pa < sort.cout_pa
+		bouton.disabled = not etat.peut_lancer(lanceur, sort)
+
+		var tours: int = lanceur.relances.get(sort, 0)
+		if tours > 0:
+			bouton.text = str(tours)
+		else:
+			bouton.text = sort.nom
+
 		if sort == selectionne:
 			bouton.modulate = TEINTE_SELECTION
 		else:
