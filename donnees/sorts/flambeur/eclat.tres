@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://ckhtkxhmt7bxe"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_os8lg"]
+[ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_cf4pi"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_rcyvc"]
+
+[sub_resource type="Resource" id="Resource_rcyvc"]
+script = ExtResource("2_cf4pi")
+degats_min = 10
+degats_max = 13
+couleur = 2
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
+[resource]
+script = ExtResource("2_rcyvc")
+nom = "Éclat"
+cout_pa = 2
+portee_max = 2
+effets = Array[ExtResource("1_os8lg")]([SubResource("Resource_rcyvc")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"
