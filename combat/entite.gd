@@ -12,6 +12,7 @@ var cellule: Vector2i
 var equipe: int
 var lancers_ce_tour := {}
 var relances := {}
+var etats: Array[Etat] = []
 
 
 func _init(
@@ -31,3 +32,11 @@ func _init(
 	pm = p_pm
 	cellule = p_cellule
 	equipe = p_equipe
+
+
+func bonus_degats(couleur: int) -> int:
+	var total := 0
+	for etat_actif in etats:
+		if etat_actif.couleur == couleur:
+			total += etat_actif.bonus_degats
+	return total

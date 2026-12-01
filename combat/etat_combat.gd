@@ -105,6 +105,10 @@ func fin_de_tour():
 		entite.relances[sort] -= 1
 		if entite.relances[sort] <= 0:
 			entite.relances.erase(sort)
+	for etat_actif in entite.etats.duplicate():
+		etat_actif.tours_restants -= 1
+		if etat_actif.tours_restants <= 0:
+			entite.etats.erase(etat_actif)
 	mettre_a_jour_obstacles()
 
 
