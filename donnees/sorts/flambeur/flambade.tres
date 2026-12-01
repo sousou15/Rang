@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://b84menf7n6yox"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_m0dla"]
+[ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_qtbhk"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_xvq2p"]
+
+[sub_resource type="Resource" id="Resource_qtbhk"]
+script = ExtResource("2_qtbhk")
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
+[resource]
+script = ExtResource("2_xvq2p")
+nom = "Flambade"
+effets = Array[ExtResource("1_m0dla")]([SubResource("Resource_qtbhk")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"
