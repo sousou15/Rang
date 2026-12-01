@@ -8,6 +8,7 @@ const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 @onready var perso: Node3D = $Perso1
 @onready var noeud_mob: Node3D = $Mob1
 @onready var bouton_fin_tour: Button = $CanvasLayer/BoutonFinTour
+@onready var hud: Hud = $CanvasLayer/Hud
 
 var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
@@ -139,6 +140,7 @@ func _on_fin_de_tour():
 
 
 func rafraichir():
+	hud.afficher(flambeur)
 	accessibles.clear()
 	portee.clear()
 	if tour_du_joueur():
