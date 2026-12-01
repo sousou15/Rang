@@ -5,6 +5,7 @@ const DUREE_PAR_CASE := 0.25
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
+const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
 
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: Node3D = $Perso1
@@ -17,7 +18,7 @@ var grille := Grille.new(TAILLE)
 var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
 var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
-var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES]
+var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
 var etiquettes := {}
 var en_mouvement := false

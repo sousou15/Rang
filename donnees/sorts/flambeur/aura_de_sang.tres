@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cuvp21i4n87ea"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_snemj"]
+[ext_resource type="Script" uid="uid://bbie6qv3oqde3" path="res://sorts/effet_etat.gd" id="2_13qp8"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_loh0t"]
+
+[sub_resource type="Resource" id="Resource_13qp8"]
+script = ExtResource("2_13qp8")
+nom = "Aura de Sang"
+metadata/_custom_type_script = "uid://bbie6qv3oqde3"
+
+[resource]
+script = ExtResource("2_loh0t")
+nom = "Aura de Sang"
+cout_pa = 2
+portee_min = 0
+portee_max = 0
+lancers_par_tour = 1
+relance = 4
+effets = Array[ExtResource("1_snemj")]([SubResource("Resource_13qp8")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

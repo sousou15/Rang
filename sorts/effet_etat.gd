@@ -1,0 +1,14 @@
+class_name EffetEtat
+extends Effet
+
+@export var nom := ""
+@export var duree := 3
+@export_enum("Rouge", "Bleu", "Jaune", "Vert", "Mauve") var couleur := 0
+@export var bonus_degats := 10
+
+
+func appliquer(_lanceur: Entite, cible: Entite) -> void:
+	for existant in cible.etats.duplicate():
+		if existant.nom == nom:
+			cible.etats.erase(existant)
+	cible.etats.append(Etat.new(nom, duree, couleur, bonus_degats))
