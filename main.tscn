@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://dlb6pueoctakg"]
+
+[ext_resource type="Script" uid="uid://ds44g8gmwrn2i" path="res://main.gd" id="1_ig7tw"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_unc00"]
+
+[node name="Main" type="Node3D" unique_id=653111854]
+script = ExtResource("1_ig7tw")
+
+[node name="Perso1" type="MeshInstance3D" parent="." unique_id=1134662023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0.5)
+mesh = SubResource("CapsuleMesh_unc00")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=701970392]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1187650056]
+transform = Transform3D(0.70710677, -0.40860704, 0.5770964, 0, 0.8161376, 0.5778576, -0.70710677, -0.40860704, 0.5770964, 8, 8, 8)
+projection = 1
+size = 12.0
