@@ -47,13 +47,27 @@ func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	)
 
 
+func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
+	if lanceur.pa < sort.cout_pa:
+		return false
+	if lanceur.relances.get(sort, 0) > 0:
+		return false
+	var deja_lances: int = lanceur.lancers_ce_tour.get(sort, 0)
+	if sort.lancers_par_tour > 0 and deja_lances >= sort.lancers_par_tour:
+		return false
+	return true
+
+
 func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	var lanceur := entite_active()
-	if lanceur.pa < sort.cout_pa:
+	if not peut_lancer(lanceur, sort):
 		return false
 	if cellule not in cellules_a_portee(sort):
 		return false
 	lanceur.pa -= sort.cout_pa
+	lanceur.lancers_ce_tour[sort] = lanceur.lancers_ce_tour.get(sort, 0) + 1
+	if sort.relance > 0:
+		lanceur.relances[sort] = sort.relance
 
 	var zone := grille.cellules_dans_rayon(cellule, 0, sort.rayon_zone)
 	var touchees: Array[Entite] = []
@@ -86,6 +100,11 @@ func fin_de_tour():
 	var entite := entite_active()
 	entite.pa = entite.pa_max
 	entite.pm = entite.pm_max
+	entite.lancers_ce_tour.clear()
+	for sort in entite.relances.keys():
+		entite.relances[sort] -= 1
+		if entite.relances[sort] <= 0:
+			entite.relances.erase(sort)
 	mettre_a_jour_obstacles()
 
 

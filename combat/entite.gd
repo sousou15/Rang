@@ -10,6 +10,8 @@ var pm_max: int
 var pm: int
 var cellule: Vector2i
 var equipe: int
+var lancers_ce_tour := {}
+var relances := {}
 
 
 func _init(

@@ -6,4 +6,6 @@ extends Resource
 @export var portee_min := 1
 @export var portee_max := 1
 @export var rayon_zone := 0
+@export var lancers_par_tour := 0
+@export var relance := 0
 @export var effets: Array[Effet] = []
