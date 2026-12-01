@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bor32nbr57eqb"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_frdr3"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_76u4m"]
+[ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_micux"]
+
+[sub_resource type="Resource" id="Resource_micux"]
+script = ExtResource("2_micux")
+degats_min = 8
+degats_max = 10
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
+[resource]
+script = ExtResource("2_76u4m")
+nom = "Épines"
+cout_pa = 4
+portee_min = 0
+portee_max = 0
+rayon_zone = 4
+effets = Array[ExtResource("1_frdr3")]([SubResource("Resource_micux")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

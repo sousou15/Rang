@@ -42,13 +42,9 @@ func deplacer(destination: Vector2i) -> Array[Vector2i]:
 
 func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	var lanceur := entite_active()
-	var resultat: Array[Vector2i] = []
-	for cellule in grille.toutes_les_cellules():
-		var distance := absi(cellule.x - lanceur.cellule.x) \
-			+ absi(cellule.y - lanceur.cellule.y)
-		if distance >= sort.portee_min and distance <= sort.portee_max:
-			resultat.append(cellule)
-	return resultat
+	return grille.cellules_dans_rayon(
+		lanceur.cellule, sort.portee_min, sort.portee_max
+	)
 
 
 func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
@@ -58,12 +54,21 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	if cellule not in cellules_a_portee(sort):
 		return false
 	lanceur.pa -= sort.cout_pa
-	var cible := entite_sur(cellule)
-	if cible != null:
+
+	var zone := grille.cellules_dans_rayon(cellule, 0, sort.rayon_zone)
+	var touchees: Array[Entite] = []
+	for entite in entites:
+		if entite.cellule in zone:
+			touchees.append(entite)
+
+	for entite in touchees:
 		for effet in sort.effets:
-			effet.appliquer(lanceur, cible)
-		if cible.pv <= 0:
-			retirer(cible)
+			if effet.concerne(lanceur, entite):
+				effet.appliquer(lanceur, entite)
+
+	for entite in touchees:
+		if entite.pv <= 0:
+			retirer(entite)
 	return true
 
 
