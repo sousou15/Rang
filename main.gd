@@ -2,6 +2,7 @@ extends Node3D
 
 const TAILLE := 10
 const DUREE_PAR_CASE := 0.25
+const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: Node3D = $Perso1
@@ -13,16 +14,21 @@ var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
 var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var noeuds := {}
+var etiquettes := {}
 var en_mouvement := false
+var sort_selectionne: Sort = null
 var dalles := {}
 var accessibles: Array[Vector2i] = []
+var portee: Array[Vector2i] = []
 var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
+var mat_portee := StandardMaterial3D.new()
 
 
 func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
+	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -37,25 +43,68 @@ func _ready():
 	noeuds[mob] = noeud_mob
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
+		creer_etiquette(entite)
 
 	bouton_fin_tour.pressed.connect(_on_fin_de_tour)
+	mettre_a_jour_etiquettes()
 	rafraichir()
 
 
 func _unhandled_input(event):
 	if en_mouvement or not tour_du_joueur():
 		return
-	if event is InputEventMouseMotion:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_1:
+			selectionner_sort(FLAMBADE)
+		elif event.keycode == KEY_ESCAPE:
+			annuler_sort()
+	elif event is InputEventMouseMotion:
 		afficher_dalles(clic_vers_cellule(event.position))
-	elif event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		var cellule := clic_vers_cellule(event.position)
-		if cellule in accessibles:
-			deplacer_entite_active(cellule)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			annuler_sort()
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			clic_gauche(clic_vers_cellule(event.position))
+
+
+func clic_gauche(cellule: Vector2i):
+	if sort_selectionne != null:
+		if cellule in portee:
+			lancer_sort(cellule)
+	elif cellule in accessibles:
+		deplacer_entite_active(cellule)
 
 
 func tour_du_joueur() -> bool:
 	return etat.entite_active().equipe == 0
+
+
+func selectionner_sort(sort: Sort):
+	if etat.entite_active().pa < sort.cout_pa:
+		return
+	sort_selectionne = sort
+	rafraichir()
+
+
+func annuler_sort():
+	sort_selectionne = null
+	rafraichir()
+
+
+func lancer_sort(cellule: Vector2i):
+	etat.lancer_sort(sort_selectionne, cellule)
+	nettoyer_morts()
+	mettre_a_jour_etiquettes()
+	sort_selectionne = null
+	rafraichir()
+
+
+func nettoyer_morts():
+	for entite in noeuds.keys():
+		if entite not in etat.entites:
+			noeuds[entite].queue_free()
+			noeuds.erase(entite)
+			etiquettes.erase(entite)
 
 
 func deplacer_entite_active(destination: Vector2i):
@@ -82,6 +131,7 @@ func fin_deplacement():
 func _on_fin_de_tour():
 	if en_mouvement or not tour_du_joueur():
 		return
+	sort_selectionne = null
 	etat.fin_de_tour()
 	while not tour_du_joueur():
 		etat.fin_de_tour()
@@ -89,10 +139,13 @@ func _on_fin_de_tour():
 
 
 func rafraichir():
+	accessibles.clear()
+	portee.clear()
 	if tour_du_joueur():
-		accessibles = etat.accessibles()
-	else:
-		accessibles.clear()
+		if sort_selectionne != null:
+			portee = etat.cellules_a_portee(sort_selectionne)
+		else:
+			accessibles = etat.accessibles()
 	afficher_dalles(Vector2i(-1, -1))
 
 
@@ -103,6 +156,8 @@ func effacer_dalles():
 
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
+	for cellule in portee:
+		dalles[cellule].material_override = mat_portee
 	for cellule in accessibles:
 		dalles[cellule].material_override = mat_accessible
 	if survol in accessibles:
@@ -110,6 +165,20 @@ func afficher_dalles(survol: Vector2i):
 		var chemin := grille.chemin(depart, survol)
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin
+
+
+func creer_etiquette(entite: Entite):
+	var etiquette := Label3D.new()
+	etiquette.position = Vector3(0, 1.4, 0)
+	etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	etiquette.no_depth_test = true
+	noeuds[entite].add_child(etiquette)
+	etiquettes[entite] = etiquette
+
+
+func mettre_a_jour_etiquettes():
+	for entite in etiquettes:
+		etiquettes[entite].text = "%d PV" % entite.pv
 
 
 func position_entite(cellule: Vector2i) -> Vector3:
