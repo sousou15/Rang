@@ -4,6 +4,7 @@ extends RefCounted
 var grille: Grille
 var entites: Array[Entite] = []
 var index_tour := 0
+var numero_tour := 1
 
 
 func _init(p_grille: Grille, p_entites: Array[Entite]):
@@ -102,6 +103,8 @@ func retirer(entite: Entite):
 
 func fin_de_tour():
 	index_tour = (index_tour + 1) % entites.size()
+	if index_tour == 0:
+		numero_tour += 1
 	var entite := entite_active()
 	entite.pa = entite.pa_max
 	entite.pm = entite.pm_max
