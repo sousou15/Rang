@@ -1,6 +1,6 @@
 extends Node3D
 
-const TAILLE := 10
+const TAILLE := 15
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
@@ -20,12 +20,13 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
 
 var grille := Grille.new(TAILLE)
-var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
-var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
+var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(7, 7), 0)
+var mob := Entite.new("Picolor", 30, 6, 3, Vector2i(4, 4), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
 var portraits := {}
+var info_survol := InfoSurvol.new()
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
@@ -59,6 +60,7 @@ func _ready():
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
 
+	$CanvasLayer.add_child(info_survol)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -67,7 +69,6 @@ func _ready():
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
-	mettre_a_jour_etiquettes()
 	rafraichir()
 
 
@@ -80,6 +81,8 @@ func _process(delta):
 
 
 func _unhandled_input(event):
+	if event is InputEventMouseMotion:
+		afficher_info_survol(clic_vers_cellule(event.position))
 	if en_mouvement or not tour_du_joueur():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -131,7 +134,6 @@ func annuler_sort():
 func lancer_sort(cellule: Vector2i):
 	etat.lancer_sort(sort_selectionne, cellule)
 	nettoyer_morts()
-	mettre_a_jour_etiquettes()
 	sort_selectionne = null
 	rafraichir()
 
@@ -197,6 +199,7 @@ func rafraichir():
 			accessibles = etat.accessibles()
 	afficher_dalles(Vector2i(-1, -1))
 	actualiser_animations()
+	afficher_info_survol(clic_vers_cellule(get_viewport().get_mouse_position()))
 
 
 func actualiser_animations():
@@ -204,6 +207,16 @@ func actualiser_animations():
 		return
 	for entite in noeuds:
 		noeuds[entite].jouer_repos(entite.etats)
+
+
+func afficher_info_survol(cellule: Vector2i):
+	var entite := etat.entite_sur(cellule)
+	if entite == null or not noeuds.has(entite):
+		info_survol.masquer()
+		return
+	var vue: EntiteVue = noeuds[entite]
+	var tete := vue.global_position + Vector3.UP * vue.hauteur()
+	info_survol.afficher(entite, camera.unproject_position(tete))
 
 
 func effacer_dalles():
@@ -229,11 +242,6 @@ func afficher_dalles(survol: Vector2i):
 		var chemin := grille.chemin(depart, survol)
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin
-
-
-func mettre_a_jour_etiquettes():
-	for entite in noeuds:
-		noeuds[entite].afficher_pv(entite.pv)
 
 
 func position_entite(cellule: Vector2i) -> Vector3:

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://2iri3pibhfgo"]
+
+[ext_resource type="PackedScene" uid="uid://wu4gwapdbnn0" path="res://modeles/picolor.glb" id="1_fphm4"]
+[ext_resource type="Script" uid="uid://2fewdf06gupv" path="res://vue/entite_vue.gd" id="2_y445g"]
+
+[node name="picolor" unique_id=39007381 instance=ExtResource("1_fphm4")]
+script = ExtResource("2_y445g")
