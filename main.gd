@@ -11,8 +11,8 @@ const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
 const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 @onready var camera: Camera3D = $Camera3D
-@onready var perso: Node3D = $Perso1
-@onready var noeud_mob: Node3D = $Mob1
+@onready var perso: EntiteVue = $Perso1
+@onready var noeud_mob: EntiteVue = $Mob1
 @onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
@@ -25,7 +25,6 @@ var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
-var etiquettes := {}
 var portraits := {}
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
@@ -59,7 +58,6 @@ func _ready():
 	portraits[flambeur] = PORTRAIT_FLAMBEUR
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
-		creer_etiquette(entite)
 
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
@@ -143,7 +141,6 @@ func nettoyer_morts():
 		if entite not in etat.entites:
 			noeuds[entite].queue_free()
 			noeuds.erase(entite)
-			etiquettes.erase(entite)
 
 
 func deplacer_entite_active(destination: Vector2i):
@@ -151,11 +148,13 @@ func deplacer_entite_active(destination: Vector2i):
 	var chemin := etat.deplacer(destination)
 	if chemin.is_empty():
 		return
+	var vue: EntiteVue = noeuds[entite]
+	vue.jouer_marche()
 	var tween := create_tween()
-	for cellule in chemin.slice(1):
+	for i in range(1, chemin.size()):
+		tween.tween_callback(vue.regarder.bind(chemin[i] - chemin[i - 1]))
 		tween.tween_property(
-			noeuds[entite], "position", position_entite(cellule),
-			DUREE_PAR_CASE
+			vue, "position", position_entite(chemin[i]), DUREE_PAR_CASE
 		)
 	en_mouvement = true
 	effacer_dalles()
@@ -197,6 +196,14 @@ func rafraichir():
 		else:
 			accessibles = etat.accessibles()
 	afficher_dalles(Vector2i(-1, -1))
+	actualiser_animations()
+
+
+func actualiser_animations():
+	if en_mouvement:
+		return
+	for entite in noeuds:
+		noeuds[entite].jouer_repos(entite.etats)
 
 
 func effacer_dalles():
@@ -224,23 +231,13 @@ func afficher_dalles(survol: Vector2i):
 			dalles[cellule].material_override = mat_chemin
 
 
-func creer_etiquette(entite: Entite):
-	var etiquette := Label3D.new()
-	etiquette.position = Vector3(0, 1.4, 0)
-	etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	etiquette.no_depth_test = true
-	noeuds[entite].add_child(etiquette)
-	etiquettes[entite] = etiquette
-
-
 func mettre_a_jour_etiquettes():
-	for entite in etiquettes:
-		etiquettes[entite].text = "%d PV" % entite.pv
+	for entite in noeuds:
+		noeuds[entite].afficher_pv(entite.pv)
 
 
 func position_entite(cellule: Vector2i) -> Vector3:
-	var pos := grille.cellule_vers_position(cellule)
-	return Vector3(pos.x, 1, pos.z)
+	return grille.cellule_vers_position(cellule)
 
 
 func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
