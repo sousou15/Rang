@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://dbmnfo82jek5p"]
+
+[ext_resource type="PackedScene" uid="uid://be01085cjd58g" path="res://modeles/flambeur.glb" id="1_f50je"]
+
+[node name="flambeur" unique_id=1876282047 instance=ExtResource("1_f50je")]
+
+[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(518605133) index="0" unique_id=326015387]
+bones/0/position = Vector3(0.060005926, 0.7485597, 0.050609976)
+bones/0/rotation = Quaternion(0.00079037284, 0.05881022, 0.029434826, 0.99783486)
+bones/1/rotation = Quaternion(0.011030346, -0.053762063, -0.032002997, 0.9979799)
+bones/2/rotation = Quaternion(0.020695545, -0.07179944, 0.018557366, 0.9970317)
+bones/3/rotation = Quaternion(-0.025152996, -0.07204283, 0.017526567, 0.99693036)
+bones/4/rotation = Quaternion(0.028284218, 0.047644954, -0.003468316, 0.99845785)
+bones/5/rotation = Quaternion(-0.025496442, 0.043775175, -0.072258085, 0.99609864)
+bones/7/rotation = Quaternion(6.7145315e-08, 0.72857094, 0.6810764, -0.07293397)
+bones/8/rotation = Quaternion(-0.52861524, -0.37857595, -0.58687216, 0.48252195)
+bones/9/rotation = Quaternion(-0.13082853, 0.48874083, -0.44910458, 0.7364248)
+bones/10/rotation = Quaternion(0.35848856, 0.02407039, -0.32256144, 0.87570584)
+bones/11/rotation = Quaternion(0.08432704, -0.055259522, 0.11816839, 0.9878621)
+bones/12/rotation = Quaternion(4.798238e-07, 0.8935323, 6.018196e-08, -0.448999)
+bones/13/rotation = Quaternion(-0.57343876, 0.33452675, 0.53418213, 0.5233636)
+bones/14/rotation = Quaternion(-0.36862215, -0.5999622, 0.29364324, 0.6464803)
+bones/15/rotation = Quaternion(0.06207369, 0.060487255, 0.053162444, 0.99481755)
+bones/16/rotation = Quaternion(-0.18596384, -0.04688864, 0.08643048, 0.977624)
+bones/18/rotation = Quaternion(0.9804637, -0.046011053, -0.060850974, -0.18130404)
+bones/19/rotation = Quaternion(0.13079919, 0.0054749455, -0.10307705, 0.98602074)
+bones/20/rotation = Quaternion(-0.31979546, 0.31693658, -0.17784503, 0.8750161)
+bones/21/rotation = Quaternion(0.24965969, 0.629099, -0.5971732, 0.4304517)
+bones/22/rotation = Quaternion(-0.044846866, -0.19353776, 0.93827236, -0.28315538)
+bones/23/rotation = Quaternion(0.95264035, -0.06058649, 0.01191069, 0.29776466)
+bones/24/rotation = Quaternion(0.19055265, -0.028086178, -0.00034332904, 0.98127514)
+bones/25/rotation = Quaternion(-0.14417957, -0.18417709, 0.18831821, 0.9538488)
+bones/26/rotation = Quaternion(-0.27667627, 0.65016085, -0.5352076, -0.46291903)

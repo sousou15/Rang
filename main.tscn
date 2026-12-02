@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://ds44g8gmwrn2i" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://dtc1gqu1r3mak" path="res://ui/hud.gd" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://dbmnfo82jek5p" path="res://modeles/flambeur.tscn" id="2_272bh"]
 [ext_resource type="Script" uid="uid://djfudle2rddwx" path="res://ui/bouton_fin_tour.gd" id="2_lquwl"]
+[ext_resource type="Script" uid="uid://2fewdf06gupv" path="res://vue/entite_vue.gd" id="3_5vw27"]
 [ext_resource type="Script" uid="uid://dfbwy0mwajish" path="res://ui/barre_sorts.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://btolox2mc2wjd" path="res://ui/timeline.gd" id="4_1bvp3"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_unc00"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxprh"]
 albedo_color = Color(1, 0.050000012, 0.050000012, 1)
@@ -16,10 +16,6 @@ albedo_color = Color(1, 0.050000012, 0.050000012, 1)
 [node name="Main" type="Node3D" unique_id=653111854]
 script = ExtResource("1_ig7tw")
 
-[node name="Perso1" type="MeshInstance3D" parent="." unique_id=1134662023]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0.5)
-mesh = SubResource("CapsuleMesh_unc00")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=701970392]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
 
@@ -28,7 +24,15 @@ transform = Transform3D(0.70710677, -0.40860704, 0.5770964, 0, 0.8161376, 0.5778
 projection = 1
 size = 12.0
 
-[node name="Mob1" type="MeshInstance3D" parent="." unique_id=25694037]
+[node name="Perso1" parent="." unique_id=1876282047 instance=ExtResource("2_272bh")]
+script = ExtResource("3_5vw27")
+
+[node name="Mob1" type="Node3D" parent="." unique_id=1175952537]
+script = ExtResource("3_5vw27")
+hauteur_etiquette = 2.4
+
+[node name="Capsule" type="MeshInstance3D" parent="Mob1" unique_id=25694037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 material_override = SubResource("StandardMaterial3D_pxprh")
 mesh = SubResource("CapsuleMesh_tvq8r")
 
