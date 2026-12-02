@@ -7,11 +7,7 @@
 [ext_resource type="Script" uid="uid://2fewdf06gupv" path="res://vue/entite_vue.gd" id="3_5vw27"]
 [ext_resource type="Script" uid="uid://dfbwy0mwajish" path="res://ui/barre_sorts.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://btolox2mc2wjd" path="res://ui/timeline.gd" id="4_1bvp3"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pxprh"]
-albedo_color = Color(1, 0.050000012, 0.050000012, 1)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_tvq8r"]
+[ext_resource type="PackedScene" uid="uid://2iri3pibhfgo" path="res://modeles/picolor.tscn" id="4_5vw27"]
 
 [node name="Main" type="Node3D" unique_id=653111854]
 script = ExtResource("1_ig7tw")
@@ -22,19 +18,12 @@ transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1187650056]
 transform = Transform3D(0.70710677, -0.40860704, 0.5770964, 0, 0.8161376, 0.5778576, -0.70710677, -0.40860704, 0.5770964, 8, 8, 8)
 projection = 1
-size = 12.0
+size = 14.5
 
 [node name="Perso1" parent="." unique_id=1876282047 instance=ExtResource("2_272bh")]
 script = ExtResource("3_5vw27")
 
-[node name="Mob1" type="Node3D" parent="." unique_id=1175952537]
-script = ExtResource("3_5vw27")
-hauteur_etiquette = 2.4
-
-[node name="Capsule" type="MeshInstance3D" parent="Mob1" unique_id=25694037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-material_override = SubResource("StandardMaterial3D_pxprh")
-mesh = SubResource("CapsuleMesh_tvq8r")
+[node name="Mob1" parent="." unique_id=39007381 instance=ExtResource("4_5vw27")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=326511778]
 
