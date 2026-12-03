@@ -3,6 +3,11 @@ extends Node3D
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
+const NIVEAU_EAU := -0.12
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+]
+const SHADER_EAU := preload("res://vue/eau.gdshader")
 const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
@@ -40,7 +45,11 @@ var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
 var mat_obstacle := StandardMaterial3D.new()
-var mat_eau := StandardMaterial3D.new()
+var mat_invisible := StandardMaterial3D.new()
+var mat_bord := StandardMaterial3D.new()
+var mat_eau := ShaderMaterial.new()
+var processus_miasme := ParticleProcessMaterial.new()
+var forme_miasme := QuadMesh.new()
 
 
 func _ready():
@@ -49,7 +58,11 @@ func _ready():
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
 	mat_obstacle.albedo_color = Color(0.45, 0.55, 0.4)
-	mat_eau.albedo_color = Color(0.6, 0.4, 0.85)
+	mat_invisible.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_invisible.albedo_color = Color(1, 1, 1, 0)
+	mat_bord.albedo_color = Color(0.45, 0.33, 0.22)
+	preparer_eau()
+	preparer_miasme()
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -60,7 +73,8 @@ func _ready():
 		add_child(dalle)
 		dalles[cellule] = dalle
 		if cellule in grille.trous:
-			materiaux_base[cellule] = mat_eau
+			materiaux_base[cellule] = mat_invisible
+			creer_eau(cellule)
 		if cellule in grille.obstacles:
 			creer_obstacle(cellule)
 
@@ -82,6 +96,55 @@ func _ready():
 	rafraichir()
 
 
+func preparer_eau():
+	var bruit := FastNoiseLite.new()
+	bruit.frequency = 0.02
+	var texture_bruit := NoiseTexture2D.new()
+	texture_bruit.noise = bruit
+	texture_bruit.seamless = true
+	texture_bruit.width = 256
+	texture_bruit.height = 256
+	mat_eau.shader = SHADER_EAU
+	mat_eau.set_shader_parameter("bruit", texture_bruit)
+
+
+func preparer_miasme():
+	processus_miasme.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	processus_miasme.emission_box_extents = Vector3(0.4, 0.0, 0.4)
+	processus_miasme.direction = Vector3.UP
+	processus_miasme.spread = 15.0
+	processus_miasme.initial_velocity_min = 0.08
+	processus_miasme.initial_velocity_max = 0.18
+	processus_miasme.gravity = Vector3.ZERO
+	processus_miasme.scale_min = 0.15
+	processus_miasme.scale_max = 0.3
+
+	var fondu := Gradient.new()
+	fondu.set_color(0, Color(0.8, 0.55, 1.0, 0.0))
+	fondu.set_color(1, Color(0.8, 0.55, 1.0, 0.0))
+	fondu.add_point(0.4, Color(0.8, 0.55, 1.0, 0.45))
+	var rampe := GradientTexture1D.new()
+	rampe.gradient = fondu
+	processus_miasme.color_ramp = rampe
+
+	var degrade_rond := Gradient.new()
+	degrade_rond.set_color(0, Color(1, 1, 1, 1))
+	degrade_rond.set_color(1, Color(1, 1, 1, 0))
+	var rond := GradientTexture2D.new()
+	rond.gradient = degrade_rond
+	rond.fill = GradientTexture2D.FILL_RADIAL
+	rond.fill_from = Vector2(0.5, 0.5)
+	rond.fill_to = Vector2(0.5, 0.0)
+
+	var mat_particule := StandardMaterial3D.new()
+	mat_particule.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_particule.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_particule.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat_particule.vertex_color_use_as_albedo = true
+	mat_particule.albedo_texture = rond
+	forme_miasme.material = mat_particule
+
+
 func creer_obstacle(cellule: Vector2i):
 	var cube := MeshInstance3D.new()
 	var boite := BoxMesh.new()
@@ -90,6 +153,43 @@ func creer_obstacle(cellule: Vector2i):
 	cube.material_override = mat_obstacle
 	cube.position = grille.cellule_vers_position(cellule) + Vector3(0, 0.3, 0)
 	add_child(cube)
+
+
+func creer_eau(cellule: Vector2i):
+	var centre := grille.cellule_vers_position(cellule)
+
+	var surface := MeshInstance3D.new()
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(1.0, 1.0)
+	surface.mesh = plan
+	surface.material_override = mat_eau
+	surface.position = centre + Vector3(0, NIVEAU_EAU, 0)
+	add_child(surface)
+
+	for direction in DIRECTIONS:
+		if cellule + direction in grille.trous:
+			continue
+		var bord := MeshInstance3D.new()
+		var boite := BoxMesh.new()
+		if direction.x != 0:
+			boite.size = Vector3(0.08, 0.2, 1.0)
+		else:
+			boite.size = Vector3(1.0, 0.2, 0.08)
+		bord.mesh = boite
+		bord.material_override = mat_bord
+		bord.position = centre + Vector3(
+			direction.x * 0.46, -0.08, direction.y * 0.46
+		)
+		add_child(bord)
+
+	var miasme := GPUParticles3D.new()
+	miasme.amount = 3
+	miasme.lifetime = 4.0
+	miasme.preprocess = 4.0
+	miasme.process_material = processus_miasme
+	miasme.draw_pass_1 = forme_miasme
+	miasme.position = centre + Vector3(0, NIVEAU_EAU, 0)
+	add_child(miasme)
 
 
 func _process(delta):
