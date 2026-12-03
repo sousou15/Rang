@@ -8,6 +8,9 @@ const NIVEAU_EAU := -0.12
 const HAUTEUR_SOCLE := 0.02
 const TAILLE_CAMERA := 13.56
 const DECALAGE_CAMERA := -0.15
+# Cadrage du plateau : réduit et remonté pour laisser une bande au HUD
+const ZOOM_GRILLE := 0.88
+const REMONTEE_GRILLE := 1.1
 const RATIO_FOND := 16.0 / 9.0
 const COULEUR_DALLE_CLAIRE := Color8(162, 182, 92)
 const COULEUR_DALLE_FONCEE := Color8(150, 170, 82)
@@ -47,6 +50,7 @@ var noeuds := {}
 var socles := {}
 var portraits := {}
 var info_survol := InfoSurvol.new()
+var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
@@ -144,27 +148,29 @@ func preparer_decor():
 	var materiau := StandardMaterial3D.new()
 	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau.albedo_texture = FOND
-	var fond_3d := MeshInstance3D.new()
 	fond_3d.mesh = plan
 	fond_3d.material_override = materiau
 	camera.add_child(fond_3d)
-	fond_3d.position = Vector3(0, DECALAGE_CAMERA, -200)
+	# La vue descend (le plateau monte) ; le fond reste centré sur la vue
+	camera.v_offset = DECALAGE_CAMERA - REMONTEE_GRILLE
+	fond_3d.position = Vector3(0, camera.v_offset, -200)
 
 	var environnement := Environment.new()
 	environnement.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environnement.ambient_light_color = Color(0.3, 0.3, 0.3)
 	camera.environment = environnement
 
-	camera.v_offset = DECALAGE_CAMERA
 	get_viewport().size_changed.connect(ajuster_camera)
 	ajuster_camera()
 
 
-# Fenêtre plus large que 16:9 : le fond est agrandi, la caméra suit
+# Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
+# si la fenêtre est plus large que 16:9
 func ajuster_camera():
 	var taille := get_viewport().get_visible_rect().size
 	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
-	camera.size = TAILLE_CAMERA / agrandissement
+	camera.size = TAILLE_CAMERA / ZOOM_GRILLE
+	fond_3d.scale = Vector3.ONE * agrandissement / ZOOM_GRILLE
 
 
 # Plan sombre sous la dalle : visible dans l'espace entre les dalles
@@ -341,8 +347,9 @@ func _unhandled_input(event):
 	if en_mouvement or not tour_du_joueur():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
-			var index: int = event.keycode - KEY_1
+		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
+			# Touches 1 à 9 puis 0 : les dix cases de la première rangée
+			var index: int = posmod(event.keycode - KEY_1, 10)
 			if index < sorts_flambeur.size():
 				selectionner_sort(sorts_flambeur[index])
 		elif event.keycode == KEY_ESCAPE:
