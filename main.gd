@@ -5,6 +5,13 @@ const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
 const NIVEAU_EAU := -0.12
 const HAUTEUR_SOCLE := 0.02
+const TAILLE_CAMERA := 13.56
+const DECALAGE_CAMERA := -0.15
+const RATIO_FOND := 16.0 / 9.0
+const COULEUR_DALLE_CLAIRE := Color8(162, 182, 92)
+const COULEUR_DALLE_FONCEE := Color8(150, 170, 82)
+const COULEUR_JOINT := Color8(92, 104, 52)
+const FOND := preload("res://decor/fond_clairiere.png")
 const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
 const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
 const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
@@ -54,6 +61,9 @@ var mat_zone := StandardMaterial3D.new()
 var mat_obstacle := StandardMaterial3D.new()
 var mat_invisible := StandardMaterial3D.new()
 var mat_bord := StandardMaterial3D.new()
+var mat_dalle_claire := StandardMaterial3D.new()
+var mat_dalle_foncee := StandardMaterial3D.new()
+var mat_joint := StandardMaterial3D.new()
 var mat_eau := ShaderMaterial.new()
 var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
@@ -70,6 +80,10 @@ func _ready():
 	mat_invisible.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat_invisible.albedo_color = Color(1, 1, 1, 0)
 	mat_bord.albedo_color = Color(0.45, 0.33, 0.22)
+	preparer_couleur_unie(mat_dalle_claire, COULEUR_DALLE_CLAIRE)
+	preparer_couleur_unie(mat_dalle_foncee, COULEUR_DALLE_FONCEE)
+	preparer_couleur_unie(mat_joint, COULEUR_JOINT)
+	preparer_decor()
 	preparer_eau()
 	preparer_miasme()
 	forme_octogone = creer_forme_octogone()
@@ -85,6 +99,12 @@ func _ready():
 		if cellule in grille.trous:
 			materiaux_base[cellule] = mat_invisible
 			creer_eau(cellule)
+		else:
+			var paire := (cellule.x + cellule.y) % 2 == 0
+			materiaux_base[cellule] = (
+				mat_dalle_claire if paire else mat_dalle_foncee
+			)
+			creer_joint(cellule)
 		if cellule in grille.obstacles:
 			creer_obstacle(cellule)
 
@@ -105,6 +125,53 @@ func _ready():
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	rafraichir()
+
+
+# Couleur affichée telle quelle, sans effet de la lumière
+func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.albedo_color = couleur
+
+
+# Image peinte dessinée derrière la 3D (quad collé à la caméra)
+func preparer_decor():
+	var plan := QuadMesh.new()
+	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
+	var materiau := StandardMaterial3D.new()
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.albedo_texture = FOND
+	var fond_3d := MeshInstance3D.new()
+	fond_3d.mesh = plan
+	fond_3d.material_override = materiau
+	camera.add_child(fond_3d)
+	fond_3d.position = Vector3(0, DECALAGE_CAMERA, -200)
+
+	var environnement := Environment.new()
+	environnement.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environnement.ambient_light_color = Color(0.3, 0.3, 0.3)
+	camera.environment = environnement
+
+	camera.v_offset = DECALAGE_CAMERA
+	get_viewport().size_changed.connect(ajuster_camera)
+	ajuster_camera()
+
+
+# Fenêtre plus large que 16:9 : le fond est agrandi, la caméra suit
+func ajuster_camera():
+	var taille := get_viewport().get_visible_rect().size
+	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
+	camera.size = TAILLE_CAMERA / agrandissement
+
+
+# Plan sombre sous la dalle : visible dans l'espace entre les dalles
+func creer_joint(cellule: Vector2i):
+	var joint := MeshInstance3D.new()
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(1.0, 1.0)
+	joint.mesh = plan
+	joint.material_override = mat_joint
+	joint.position = grille.cellule_vers_position(cellule) + Vector3(0, -0.01, 0)
+	add_child(joint)
 
 
 func creer_forme_octogone() -> ArrayMesh:
