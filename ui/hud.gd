@@ -5,7 +5,7 @@ const LIQUIDE_PA := Color(0.95, 0.62, 0.05)
 const CLAIR_PA := Color(1.0, 0.85, 0.3)
 const LIQUIDE_PM := Color(0.12, 0.65, 0.25)
 const CLAIR_PM := Color(0.5, 0.92, 0.4)
-const MARGE_BAS := 12
+const MARGE_BAS := 28
 const ECART_FIOLES := 14
 # Écart entre le bloc central et ses voisins (fin de tour, sorts)
 const ECART_COTES := 24
