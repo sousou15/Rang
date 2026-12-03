@@ -4,6 +4,10 @@ const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
 const NIVEAU_EAU := -0.12
+const HAUTEUR_SOCLE := 0.02
+const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
+const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
+const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
 const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 ]
@@ -31,6 +35,7 @@ var mob := Entite.new("Picolor", 30, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
+var socles := {}
 var portraits := {}
 var info_survol := InfoSurvol.new()
 var en_mouvement := false
@@ -50,6 +55,7 @@ var mat_bord := StandardMaterial3D.new()
 var mat_eau := ShaderMaterial.new()
 var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
+var forme_octogone: ArrayMesh
 
 
 func _ready():
@@ -63,6 +69,7 @@ func _ready():
 	mat_bord.albedo_color = Color(0.45, 0.33, 0.22)
 	preparer_eau()
 	preparer_miasme()
+	forme_octogone = creer_forme_octogone()
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -83,6 +90,7 @@ func _ready():
 	portraits[flambeur] = PORTRAIT_FLAMBEUR
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
+		creer_socle(entite)
 
 	$CanvasLayer.add_child(info_survol)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
@@ -94,6 +102,55 @@ func _ready():
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	rafraichir()
+
+
+func creer_forme_octogone() -> ArrayMesh:
+	var outil := SurfaceTool.new()
+	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rayon_ext := 0.44
+	var rayon_int := 0.36
+	var remplissage := Color(1, 1, 1, 0.25)
+	var contour := Color(1, 1, 1, 0.95)
+	for i in 8:
+		var angle_1 := deg_to_rad(22.5 + 45.0 * i)
+		var angle_2 := deg_to_rad(22.5 + 45.0 * (i + 1))
+		var dir_1 := Vector3(cos(angle_1), 0, sin(angle_1))
+		var dir_2 := Vector3(cos(angle_2), 0, sin(angle_2))
+
+		outil.set_color(remplissage)
+		outil.add_vertex(Vector3.ZERO)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_2 * rayon_int)
+
+		outil.set_color(contour)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_1 * rayon_ext)
+		outil.add_vertex(dir_2 * rayon_ext)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_2 * rayon_ext)
+		outil.add_vertex(dir_2 * rayon_int)
+	return outil.commit()
+
+
+func creer_socle(entite: Entite):
+	var socle := MeshInstance3D.new()
+	socle.mesh = forme_octogone
+	var materiau := StandardMaterial3D.new()
+	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.vertex_color_use_as_albedo = true
+	materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
+	socle.material_override = materiau
+	add_child(socle)
+	socles[entite] = socle
+
+
+func mettre_a_jour_socles():
+	for entite in socles:
+		var couleur := COULEUR_ALLIE if entite.equipe == 0 else COULEUR_ENNEMI
+		if entite == etat.entite_active():
+			couleur = COULEUR_ACTIF
+		socles[entite].material_override.albedo_color = couleur
 
 
 func preparer_eau():
@@ -193,6 +250,10 @@ func creer_eau(cellule: Vector2i):
 
 
 func _process(delta):
+	for entite in socles:
+		socles[entite].position = noeuds[entite].position + Vector3(
+			0, HAUTEUR_SOCLE, 0
+		)
 	if tour_du_joueur():
 		temps_restant = max(0.0, temps_restant - delta)
 		if temps_restant <= 0.0:
@@ -263,6 +324,8 @@ func nettoyer_morts():
 		if entite not in etat.entites:
 			noeuds[entite].queue_free()
 			noeuds.erase(entite)
+			socles[entite].queue_free()
+			socles.erase(entite)
 
 
 func deplacer_entite_active(destination: Vector2i):
@@ -310,6 +373,7 @@ func rafraichir():
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	compteur_tours.text = "Tour %d" % etat.numero_tour
+	mettre_a_jour_socles()
 	accessibles.clear()
 	portee.clear()
 	if tour_du_joueur():
