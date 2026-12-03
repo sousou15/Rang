@@ -1,9 +1,9 @@
 extends Node3D
 
-const TAILLE := 15
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
+const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
@@ -19,9 +19,10 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var timeline: Timeline = $CanvasLayer/Timeline
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
 
-var grille := Grille.new(TAILLE)
-var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(7, 7), 0)
-var mob := Entite.new("Picolor", 30, 6, 3, Vector2i(4, 4), 1)
+var carte: Carte = CARTE_CLAIRIERE
+var grille := Grille.new(carte)
+var flambeur := Entite.new("Flambeur", 50, 8, 4, carte.cases_de("A")[0], 0)
+var mob := Entite.new("Picolor", 30, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
@@ -31,12 +32,15 @@ var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
+var materiaux_base := {}
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
 var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
+var mat_obstacle := StandardMaterial3D.new()
+var mat_eau := StandardMaterial3D.new()
 
 
 func _ready():
@@ -44,6 +48,8 @@ func _ready():
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
+	mat_obstacle.albedo_color = Color(0.45, 0.55, 0.4)
+	mat_eau.albedo_color = Color(0.6, 0.4, 0.85)
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -53,6 +59,10 @@ func _ready():
 		dalle.position = grille.cellule_vers_position(cellule)
 		add_child(dalle)
 		dalles[cellule] = dalle
+		if cellule in grille.trous:
+			materiaux_base[cellule] = mat_eau
+		if cellule in grille.obstacles:
+			creer_obstacle(cellule)
 
 	noeuds[flambeur] = perso
 	noeuds[mob] = noeud_mob
@@ -70,6 +80,16 @@ func _ready():
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	rafraichir()
+
+
+func creer_obstacle(cellule: Vector2i):
+	var cube := MeshInstance3D.new()
+	var boite := BoxMesh.new()
+	boite.size = Vector3(0.9, 0.6, 0.9)
+	cube.mesh = boite
+	cube.material_override = mat_obstacle
+	cube.position = grille.cellule_vers_position(cellule) + Vector3(0, 0.3, 0)
+	add_child(cube)
 
 
 func _process(delta):
@@ -221,7 +241,7 @@ func afficher_info_survol(cellule: Vector2i):
 
 func effacer_dalles():
 	for cellule in dalles:
-		dalles[cellule].material_override = null
+		dalles[cellule].material_override = materiaux_base.get(cellule)
 
 
 func afficher_dalles(survol: Vector2i):
