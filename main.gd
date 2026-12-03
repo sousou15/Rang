@@ -47,7 +47,6 @@ var noeuds := {}
 var socles := {}
 var portraits := {}
 var info_survol := InfoSurvol.new()
-var fiole := Fiole.new()
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
@@ -119,10 +118,6 @@ func _ready():
 		creer_socle(entite)
 
 	$CanvasLayer.add_child(info_survol)
-	$CanvasLayer.add_child(fiole)
-	fiole.set_anchors_and_offsets_preset(
-		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 24
-	)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -467,7 +462,6 @@ func jouer_tour_ia():
 
 func rafraichir():
 	hud.afficher(flambeur)
-	fiole.afficher(flambeur.pv, flambeur.pv_max)
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	compteur_tours.text = "Tour %d" % etat.numero_tour

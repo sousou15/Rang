@@ -5,7 +5,6 @@ signal fin_demandee
 
 const LARGEUR := 190
 const HAUTEUR := 48
-const MARGE := 16
 const SEUIL_ALERTE := 15.0
 const COULEUR_NORMALE := Color(0.72, 0.85, 0.45)
 const COULEUR_ALERTE := Color(0.62, 0.42, 0.85)
@@ -42,9 +41,20 @@ func _ready():
 	bouton.pressed.connect(func(): fin_demandee.emit())
 	add_child(bouton)
 
-	set_anchors_and_offsets_preset(
-		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, MARGE
-	)
+	placer()
+
+
+# À gauche de la fiole, centré sur la hauteur du verre
+func placer():
+	var bas := Hud.HAUTEUR_VERRE - HAUTEUR / 2.0
+	anchor_left = 0.5
+	anchor_right = 0.5
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = -Hud.DECALAGE_COTES - LARGEUR
+	offset_right = -Hud.DECALAGE_COTES
+	offset_top = -bas - HAUTEUR
+	offset_bottom = -bas
 
 
 func mettre_a_jour(restant: float, total: float, actif: bool):
