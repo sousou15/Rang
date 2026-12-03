@@ -125,13 +125,17 @@ func retirer(entite: Entite):
 
 
 func fin_de_tour():
+	# Celui qui termine récupère ses PA, PM et lancers, comme dans Dofus
+	var sortant := entite_active()
+	sortant.pa = sortant.pa_max
+	sortant.pm = sortant.pm_max
+	sortant.lancers_ce_tour.clear()
+
 	index_tour = (index_tour + 1) % entites.size()
 	if index_tour == 0:
 		numero_tour += 1
+	# Celui qui commence : relances et durée des états
 	var entite := entite_active()
-	entite.pa = entite.pa_max
-	entite.pm = entite.pm_max
-	entite.lancers_ce_tour.clear()
 	for sort in entite.relances.keys():
 		entite.relances[sort] -= 1
 		if entite.relances[sort] <= 0:
