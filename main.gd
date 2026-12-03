@@ -45,9 +45,11 @@ var dalles := {}
 var materiaux_base := {}
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
+var portee_sans_vue: Array[Vector2i] = []
 var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
+var mat_sans_vue := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
 var mat_obstacle := StandardMaterial3D.new()
 var mat_invisible := StandardMaterial3D.new()
@@ -62,6 +64,7 @@ func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
+	mat_sans_vue.albedo_color = Color(0.35, 0.42, 0.55)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
 	mat_obstacle.albedo_color = Color(0.45, 0.55, 0.4)
 	mat_invisible.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -376,9 +379,14 @@ func rafraichir():
 	mettre_a_jour_socles()
 	accessibles.clear()
 	portee.clear()
+	portee_sans_vue.clear()
 	if tour_du_joueur():
 		if sort_selectionne != null:
-			portee = etat.cellules_a_portee(sort_selectionne)
+			for cellule in etat.cellules_a_portee(sort_selectionne):
+				if etat.a_ligne_de_vue(sort_selectionne, cellule):
+					portee.append(cellule)
+				else:
+					portee_sans_vue.append(cellule)
 		else:
 			accessibles = etat.accessibles()
 	afficher_dalles(Vector2i(-1, -1))
@@ -412,6 +420,8 @@ func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
 	for cellule in portee:
 		dalles[cellule].material_override = mat_portee
+	for cellule in portee_sans_vue:
+		dalles[cellule].material_override = mat_sans_vue
 	for cellule in accessibles:
 		dalles[cellule].material_override = mat_accessible
 

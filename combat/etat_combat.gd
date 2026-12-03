@@ -48,9 +48,32 @@ func deplacer(destination: Vector2i) -> Array[Vector2i]:
 
 func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	var lanceur := entite_active()
-	return grille.cellules_dans_rayon(
+	var resultat: Array[Vector2i] = []
+	for cellule in grille.cellules_dans_rayon(
 		lanceur.cellule, sort.portee_min, sort.portee_max
-	)
+	):
+		if cellule not in grille.obstacles:
+			resultat.append(cellule)
+	return resultat
+
+
+func a_ligne_de_vue(sort: Sort, cellule: Vector2i) -> bool:
+	if not sort.ligne_de_vue:
+		return true
+	var lanceur := entite_active()
+	var bloqueurs: Array[Vector2i] = grille.obstacles.duplicate()
+	for entite in entites:
+		if entite != lanceur:
+			bloqueurs.append(entite.cellule)
+	return grille.vue_degagee(lanceur.cellule, cellule, bloqueurs)
+
+
+func cellules_ciblables(sort: Sort) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	for cellule in cellules_a_portee(sort):
+		if a_ligne_de_vue(sort, cellule):
+			resultat.append(cellule)
+	return resultat
 
 
 func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
@@ -68,7 +91,7 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	var lanceur := entite_active()
 	if not peut_lancer(lanceur, sort):
 		return false
-	if cellule not in cellules_a_portee(sort):
+	if cellule not in cellules_ciblables(sort):
 		return false
 	lanceur.pa -= sort.cout_pa
 	lanceur.lancers_ce_tour[sort] = lanceur.lancers_ce_tour.get(sort, 0) + 1
