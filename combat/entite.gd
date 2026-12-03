@@ -13,7 +13,8 @@ var equipe: int
 var lancers_ce_tour := {}
 var relances := {}
 var etats: Array[Etat] = []
-
+var sorts: Array[Sort] = []
+var ia: Ia = null
 
 func _init(
 	p_nom: String,
