@@ -3,6 +3,7 @@ extends Node3D
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
+const PAUSE_ACTION_IA := 0.4
 const NIVEAU_EAU := -0.12
 const HAUTEUR_SOCLE := 0.02
 const TAILLE_CAMERA := 13.56
@@ -24,6 +25,7 @@ const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
 const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
+const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 @onready var camera: Camera3D = $Camera3D
@@ -45,6 +47,7 @@ var noeuds := {}
 var socles := {}
 var portraits := {}
 var info_survol := InfoSurvol.new()
+var fiole := Fiole.new()
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
@@ -116,6 +119,10 @@ func _ready():
 		creer_socle(entite)
 
 	$CanvasLayer.add_child(info_survol)
+	$CanvasLayer.add_child(fiole)
+	fiole.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 24
+	)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -125,7 +132,9 @@ func _ready():
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	rafraichir()
-
+	flambeur.sorts = sorts_flambeur
+	mob.sorts = [MORSURE]
+	mob.ia = IaAggressive.new()
 
 # Couleur affichée telle quelle, sans effet de la lumière
 func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
@@ -436,10 +445,29 @@ func _on_fin_de_tour():
 
 func jouer_tour_ia():
 	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
+	var ia := etat.entite_active().ia
+	if ia == null:
+		return
+	for i in 20:
+		var action := ia.prochaine_action(etat)
+		match action["type"]:
+			"deplacer":
+				deplacer_entite_active(action["cellule"])
+				while en_mouvement:
+					await get_tree().process_frame
+			"sort":
+				if not etat.lancer_sort(action["sort"], action["cellule"]):
+					return
+				nettoyer_morts()
+				rafraichir()
+				await get_tree().create_timer(PAUSE_ACTION_IA).timeout
+			_:
+				return
 
 
 func rafraichir():
 	hud.afficher(flambeur)
+	fiole.afficher(flambeur.pv, flambeur.pv_max)
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	compteur_tours.text = "Tour %d" % etat.numero_tour
