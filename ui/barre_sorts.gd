@@ -7,10 +7,20 @@ const COLONNES := 10
 const RANGEES := 2
 const TAILLE_CASE := 52
 const ESPACE_CASES := 4
-const MARGE_CADRE := 10
-const BORD_CADRE := 3
-const TAILLE_RIVET := 6
-const COULEUR_CUIVRE := Color(0.72, 0.5, 0.24)
+const LARGEUR_GRILLE := COLONNES * TAILLE_CASE + (COLONNES - 1) * ESPACE_CASES
+const HAUTEUR_GRILLE := RANGEES * TAILLE_CASE + (RANGEES - 1) * ESPACE_CASES
+# Cadre peint autour des cases : cadre_sorts.png réduit à l'écran
+const TEXTURE_CADRE := preload("res://ui/cadre_sorts.png")
+const ECHELLE_CADRE := 0.365
+const LARGEUR_CADRE := 2142 * ECHELLE_CADRE
+# Centre du vide intérieur, et taille du fond, en pixels de l'image
+const CENTRE_CADRE := Vector2(1071, 246.5)
+const TAILLE_FOND := Vector2(1815, 335)
+const RAYON_FOND := 46
+# Le bord gauche du cadre se rapproche un peu de la fiole de PM
+const RECUL_CADRE := 18
+# Hauteur du centre de la barre au-dessus du bas de l'écran
+const HAUTEUR_CENTRE := 114
 const COULEUR_CUIVRE_CLAIR := Color(0.95, 0.82, 0.55)
 const COULEUR_FOND := Color(0.2, 0.14, 0.26, 0.96)
 const COULEUR_CASE := Color(0.12, 0.08, 0.17)
@@ -21,6 +31,8 @@ const COULEUR_SELECTION := Color(1.0, 0.82, 0.3)
 
 var boutons := {}
 var grille_cases := GridContainer.new()
+var texture_cadre: ImageTexture
+var style_fond := StyleBoxFlat.new()
 var style_normal := creer_style_case(COULEUR_CASE, COULEUR_BORD_CASE, 2)
 var style_survol := creer_style_case(COULEUR_CASE_SURVOL, COULEUR_CUIVRE_CLAIR, 2)
 var style_choisi := creer_style_case(COULEUR_CASE_SURVOL, COULEUR_SELECTION, 3)
@@ -29,32 +41,37 @@ var style_vide := creer_style_case(COULEUR_CASE, COULEUR_BORD_VIDE, 1)
 
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	style_fond.bg_color = COULEUR_FOND
+	style_fond.set_corner_radius_all(RAYON_FOND)
 
-	var cadre := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = COULEUR_FOND
-	style.border_color = COULEUR_CUIVRE
-	style.set_border_width_all(BORD_CADRE)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(MARGE_CADRE)
-	cadre.add_theme_stylebox_override("panel", style)
-	add_child(cadre)
+	# Versions réduites de l'image : le cadre reste net une fois rétréci
+	var image := TEXTURE_CADRE.get_image()
+	image.generate_mipmaps()
+	texture_cadre = ImageTexture.create_from_image(image)
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	grille_cases.columns = COLONNES
 	grille_cases.add_theme_constant_override("h_separation", ESPACE_CASES)
 	grille_cases.add_theme_constant_override("v_separation", ESPACE_CASES)
-	cadre.add_child(grille_cases)
-	cadre.draw.connect(dessiner_rivets.bind(cadre))
+	# Les cases gardent un filtrage ordinaire
+	grille_cases.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(grille_cases)
+	resized.connect(queue_redraw)
 
 
-# Un rivet dans chaque coin du cadre
-func dessiner_rivets(cadre: Control):
-	var recul := BORD_CADRE + 3.0
-	for x in [recul, cadre.size.x - recul]:
-		for y in [recul, cadre.size.y - recul]:
-			cadre.draw_circle(
-				Vector2(x, y), TAILLE_RIVET / 2.0, COULEUR_CUIVRE_CLAIR, true, -1.0, true
-			)
+# Dessiné derrière les cases : le fond violet puis le cadre en cuivre
+func _draw():
+	var centre := size / 2.0
+	var taille_fond := TAILLE_FOND * ECHELLE_CADRE
+	draw_style_box(style_fond, Rect2(centre - taille_fond / 2.0, taille_fond))
+	draw_texture_rect(
+		texture_cadre,
+		Rect2(
+			centre - CENTRE_CADRE * ECHELLE_CADRE,
+			texture_cadre.get_size() * ECHELLE_CADRE
+		),
+		false
+	)
 
 
 func afficher_sorts(sorts: Array[Sort]):
@@ -123,16 +140,19 @@ func appliquer_style(bouton: Button, normal: StyleBox, survol: StyleBox):
 	bouton.add_theme_stylebox_override("pressed", survol)
 
 
-# À droite des fioles, posée sur la même ligne de base
+# À droite des fioles : on place les cases, le cadre se dessine autour
 func placer():
+	var centre_x := Hud.DECALAGE_COTES - RECUL_CADRE + LARGEUR_CADRE / 2.0
+	var gauche := centre_x - LARGEUR_GRILLE / 2.0
+	var bas := HAUTEUR_CENTRE - HAUTEUR_GRILLE / 2.0
 	anchor_left = 0.5
 	anchor_right = 0.5
 	anchor_top = 1.0
 	anchor_bottom = 1.0
-	offset_left = Hud.DECALAGE_COTES
-	offset_right = Hud.DECALAGE_COTES
-	offset_top = -Hud.MARGE_BAS
-	offset_bottom = -Hud.MARGE_BAS
+	offset_left = gauche
+	offset_right = gauche
+	offset_top = -bas
+	offset_bottom = -bas
 	grow_horizontal = Control.GROW_DIRECTION_END
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 
