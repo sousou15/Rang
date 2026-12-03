@@ -50,6 +50,43 @@ func cellules_dans_rayon(
 	return resultat
 
 
+# Cases dont l'intérieur est traversé par le trait reliant les centres de
+# depart et arrivee (extrémités exclues). Un coin frôlé ne compte pas.
+# Calcul en entiers : aucun problème d'arrondi.
+func cellules_traversees(
+	depart: Vector2i, arrivee: Vector2i
+) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	var dx := absi(arrivee.x - depart.x)
+	var dy := absi(arrivee.y - depart.y)
+	var pas := (arrivee - depart).sign()
+	var cellule := depart
+	var ix := 0
+	var iy := 0
+	while cellule != arrivee:
+		# < 0 : le trait sort par un côté vertical, > 0 : horizontal,
+		# 0 : il passe pile par un coin
+		var ecart := (1 + 2 * ix) * dy - (1 + 2 * iy) * dx
+		if ecart <= 0:
+			cellule.x += pas.x
+			ix += 1
+		if ecart >= 0:
+			cellule.y += pas.y
+			iy += 1
+		if cellule != arrivee:
+			resultat.append(cellule)
+	return resultat
+
+
+func vue_degagee(
+	depart: Vector2i, arrivee: Vector2i, bloqueurs: Array[Vector2i]
+) -> bool:
+	for cellule in cellules_traversees(depart, arrivee):
+		if cellule in bloqueurs:
+			return false
+	return true
+
+
 func bloquer(cellule: Vector2i, bloquee: bool):
 	astar.set_point_solid(cellule, bloquee or est_infranchissable(cellule))
 
