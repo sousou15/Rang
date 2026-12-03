@@ -4,13 +4,13 @@ extends HBoxContainer
 signal sort_clique(sort: Sort)
 
 const TAILLE_CASE := 64
-const MARGE_BAS := 88
 const TEINTE_SELECTION := Color(1.0, 0.85, 0.5)
 
 var boutons := {}
 
 
 func _ready():
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 8)
 
 
@@ -39,10 +39,21 @@ func afficher_sorts(sorts: Array[Sort]):
 		add_child(bouton)
 		boutons[sort] = bouton
 
-	set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, MARGE_BAS
-	)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	placer()
+
+
+# À droite de la fiole, centrée sur la hauteur du verre
+func placer():
+	var bas := Hud.HAUTEUR_VERRE - TAILLE_CASE / 2.0
+	anchor_left = 0.5
+	anchor_right = 0.5
+	anchor_top = 1.0
+	anchor_bottom = 1.0
+	offset_left = Hud.DECALAGE_COTES
+	offset_right = Hud.DECALAGE_COTES
+	offset_top = -bas
+	offset_bottom = -bas
+	grow_horizontal = Control.GROW_DIRECTION_END
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 

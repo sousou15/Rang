@@ -1,52 +1,65 @@
 class_name Hud
 extends HBoxContainer
 
-const COULEUR_VIE := Color(0.85, 0.2, 0.25)
 const COULEUR_PA := Color(1.0, 0.8, 0.25)
 const COULEUR_PM := Color(0.35, 0.8, 0.4)
-const COULEUR_ETEINTE := Color(0.3, 0.3, 0.3)
-const TEXTE_CLAIR := Color(1, 1, 1)
 const TEXTE_SOMBRE := Color(0.1, 0.1, 0.1)
-const MARGE := 16
+const MARGE_BAS := 12
+const TAILLE_PASTILLE := 40
+# Écart entre la fiole et les pastilles PA / PM
+const ECART_PASTILLES := 18
+# Écart entre le bloc central et ses voisins (fin de tour, sorts)
+const ECART_COTES := 24
+# Distance entre le centre de l'écran et le début des éléments voisins
+const DECALAGE_COTES := (
+	Fiole.LARGEUR / 2.0 + ECART_PASTILLES + TAILLE_PASTILLE + ECART_COTES
+)
+# Hauteur du centre du verre au-dessus du bas de l'écran
+const HAUTEUR_VERRE := MARGE_BAS + Fiole.HAUTEUR - Fiole.CENTRE_TEXTE.y * Fiole.ECHELLE
 
-var sphere_vie: Panel
-var texte_vie: Label
+var fiole := Fiole.new()
 var texte_pa: Label
 var texte_pm: Label
 
 
 func _ready():
-	add_theme_constant_override("separation", 16)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_constant_override("separation", ECART_PASTILLES)
 
-	sphere_vie = creer_pastille(56)
-	texte_vie = ajouter_texte(sphere_vie, TEXTE_CLAIR)
-	add_child(sphere_vie)
-
-	var pastille_pa := creer_pastille(40)
-	pastille_pa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	colorer(pastille_pa, COULEUR_PA)
-	texte_pa = ajouter_texte(pastille_pa, TEXTE_SOMBRE)
-	add_child(pastille_pa)
-
-	var pastille_pm := creer_pastille(40)
-	pastille_pm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	colorer(pastille_pm, COULEUR_PM)
-	texte_pm = ajouter_texte(pastille_pm, TEXTE_SOMBRE)
-	add_child(pastille_pm)
+	texte_pa = ajouter_pastille(COULEUR_PA)
+	fiole.size_flags_vertical = Control.SIZE_SHRINK_END
+	add_child(fiole)
+	texte_pm = ajouter_pastille(COULEUR_PM)
 
 	set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, MARGE
+		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, MARGE_BAS
 	)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 
 
 func afficher(entite: Entite):
-	var ratio := float(entite.pv) / entite.pv_max
-	colorer(sphere_vie, COULEUR_ETEINTE.lerp(COULEUR_VIE, ratio))
-	texte_vie.text = str(entite.pv)
+	fiole.afficher(entite.pv, entite.pv_max)
 	texte_pa.text = str(entite.pa)
 	texte_pm.text = str(entite.pm)
+
+
+# Pastille alignée sur le centre du verre ; renvoie son texte
+func ajouter_pastille(couleur: Color) -> Label:
+	var support := Control.new()
+	var sous_le_centre := Fiole.HAUTEUR - Fiole.CENTRE_TEXTE.y * Fiole.ECHELLE
+	support.custom_minimum_size = Vector2(
+		TAILLE_PASTILLE, sous_le_centre + TAILLE_PASTILLE / 2.0
+	)
+	support.size_flags_vertical = Control.SIZE_SHRINK_END
+	support.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(support)
+
+	var pastille := creer_pastille(TAILLE_PASTILLE)
+	pastille.size = Vector2(TAILLE_PASTILLE, TAILLE_PASTILLE)
+	colorer(pastille, couleur)
+	support.add_child(pastille)
+	return ajouter_texte(pastille, TEXTE_SOMBRE)
 
 
 func ajouter_texte(pastille: Panel, couleur: Color) -> Label:
@@ -62,6 +75,7 @@ func ajouter_texte(pastille: Panel, couleur: Color) -> Label:
 func creer_pastille(taille: int) -> Panel:
 	var pastille := Panel.new()
 	pastille.custom_minimum_size = Vector2(taille, taille)
+	pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.set_corner_radius_all(taille / 2)
 	pastille.add_theme_stylebox_override("panel", style)

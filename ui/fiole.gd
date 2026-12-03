@@ -5,11 +5,14 @@ const TEXTURE := preload("res://ui/fiole_vide.png")
 const SHADER := preload("res://ui/liquide.gdshader")
 # Zone utile de l'image (sans les marges transparentes)
 const REGION := Rect2(350, 20, 820, 931)
-const ECHELLE := 0.2
+const ECHELLE := 0.15
+# Taille affichée à l'écran
+const LARGEUR := 820 * ECHELLE
+const HAUTEUR := 931 * ECHELLE
 const DUREE_ANIMATION := 0.5
 # Centre du verre dans l'image recadrée, et taille du chiffre
 const CENTRE_TEXTE := Vector2(403, 565)
-const TAILLE_TEXTE := 30
+const TAILLE_TEXTE := 24
 
 var materiau := ShaderMaterial.new()
 var niveau := 1.0
@@ -63,7 +66,7 @@ func _ready():
 	label_pv.add_theme_color_override(
 		"font_outline_color", Color(0.15, 0.0, 0.2, 0.9)
 	)
-	label_pv.add_theme_constant_override("outline_size", 6)
+	label_pv.add_theme_constant_override("outline_size", 5)
 	label_pv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label_pv.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label_pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
