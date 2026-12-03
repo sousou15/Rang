@@ -1,21 +1,36 @@
 class_name Grille
 extends RefCounted
 
-var taille: int
+const OBSTACLE := "#"
+const TROU := "o"
+
+var largeur: int
+var hauteur: int
+var obstacles: Array[Vector2i] = []
+var trous: Array[Vector2i] = []
 var astar := AStarGrid2D.new()
 
 
-func _init(p_taille: int):
-	taille = p_taille
-	astar.region = Rect2i(0, 0, taille, taille)
+func _init(carte: Carte):
+	largeur = carte.largeur()
+	hauteur = carte.hauteur()
+	astar.region = Rect2i(0, 0, largeur, hauteur)
 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	astar.update()
+	obstacles = carte.cases_de(OBSTACLE)
+	trous = carte.cases_de(TROU)
+	for cellule in obstacles + trous:
+		astar.set_point_solid(cellule, true)
+
+
+func est_infranchissable(cellule: Vector2i) -> bool:
+	return cellule in obstacles or cellule in trous
 
 
 func toutes_les_cellules() -> Array[Vector2i]:
 	var cellules: Array[Vector2i] = []
-	for x in taille:
-		for z in taille:
+	for x in largeur:
+		for z in hauteur:
 			cellules.append(Vector2i(x, z))
 	return cellules
 
@@ -36,7 +51,7 @@ func cellules_dans_rayon(
 
 
 func bloquer(cellule: Vector2i, bloquee: bool):
-	astar.set_point_solid(cellule, bloquee)
+	astar.set_point_solid(cellule, bloquee or est_infranchissable(cellule))
 
 
 func chemin(depart: Vector2i, arrivee: Vector2i) -> Array[Vector2i]:
@@ -53,10 +68,12 @@ func accessibles(depart: Vector2i, pm: int) -> Array[Vector2i]:
 
 
 func cellule_vers_position(cellule: Vector2i) -> Vector3:
-	var demi := taille / 2.0
-	return Vector3(cellule.x - demi + 0.5, 0, cellule.y - demi + 0.5)
+	return Vector3(
+		cellule.x - largeur / 2.0 + 0.5, 0, cellule.y - hauteur / 2.0 + 0.5
+	)
 
 
 func position_vers_cellule(pos: Vector3) -> Vector2i:
-	var demi := taille / 2.0
-	return Vector2i(floori(pos.x + demi), floori(pos.z + demi))
+	return Vector2i(
+		floori(pos.x + largeur / 2.0), floori(pos.z + hauteur / 2.0)
+	)
