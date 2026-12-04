@@ -49,6 +49,7 @@ var portraits := {}
 var info_survol := InfoSurvol.new()
 var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
+var deplacements_forces := {}
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
@@ -122,6 +123,7 @@ func _ready():
 	var affichage_coups := AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
+	etat.deplacement_force.connect(memoriser_deplacement_force)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -406,6 +408,7 @@ func lancer_sort(cellule: Vector2i):
 	etat.lancer_sort(sort_selectionne, cellule)
 	nettoyer_morts()
 	sort_selectionne = null
+	await animer_deplacements_forces()
 	rafraichir()
 
 
@@ -456,22 +459,31 @@ func _on_fin_de_tour():
 
 func jouer_tour_ia():
 	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
+
 	var ia := etat.entite_active().ia
+
 	if ia == null:
 		return
+
 	for i in 20:
 		var action := ia.prochaine_action(etat)
+
 		match action["type"]:
 			"deplacer":
 				deplacer_entite_active(action["cellule"])
+
 				while en_mouvement:
 					await get_tree().process_frame
+
 			"sort":
 				if not etat.lancer_sort(action["sort"], action["cellule"]):
 					return
+
 				nettoyer_morts()
+				await animer_deplacements_forces()
 				rafraichir()
 				await get_tree().create_timer(PAUSE_ACTION_IA).timeout
+
 			_:
 				return
 
@@ -555,3 +567,48 @@ func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 	if point == null:
 		return Vector2i(-1, -1)
 	return grille.position_vers_cellule(point)
+
+func memoriser_deplacement_force(
+	entite: Entite,
+	_depart: Vector2i,
+	_destination: Vector2i,
+	instantane: bool
+) -> void:
+	deplacements_forces[entite] = instantane
+
+
+func animer_deplacements_forces() -> void:
+	var tween: Tween = null
+
+	for entite in deplacements_forces:
+		if not noeuds.has(entite):
+			continue
+
+		var vue: EntiteVue = noeuds[entite]
+		var destination := position_entite(entite.cellule)
+
+		if deplacements_forces[entite]:
+			vue.position = destination
+			continue
+
+		if vue.position.is_equal_approx(destination):
+			continue
+
+		if tween == null:
+			tween = create_tween()
+			tween.set_parallel(true)
+
+		var distance := vue.position.distance_to(destination)
+		var duree := clampf(distance * 0.12, 0.12, 0.5)
+
+		tween.tween_property(
+			vue, "position", destination, duree
+		)
+
+	deplacements_forces.clear()
+
+	if tween != null:
+		en_mouvement = true
+		effacer_dalles()
+		await tween.finished
+		en_mouvement = false
