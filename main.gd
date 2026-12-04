@@ -123,6 +123,9 @@ func _ready():
 		creer_socle(entite)
 
 	$CanvasLayer.add_child(info_survol)
+	var affichage_coups := AffichageCoups.new(camera, noeuds)
+	$CanvasLayer.add_child(affichage_coups)
+	etat.coups_infliges.connect(affichage_coups.afficher)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
