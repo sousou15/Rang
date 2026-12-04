@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ClassePersonnage" format=3 uid="uid://l6bedjh50dta"]
 
 [ext_resource type="Script" uid="uid://cutks8f08ksnh" path="res://classes/classe_personnage.gd" id="1_uih5m"]
+[ext_resource type="Script" uid="uid://conhpna4sihi2" path="res://combat/caracteristiques.gd" id="1_v6a58"]
 [ext_resource type="Texture2D" uid="uid://b2flab83r3exa" path="res://ui/portraits/flambeur.png" id="1_xjdms"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_1x1uu"]
 [ext_resource type="Resource" uid="uid://b84menf7n6yox" path="res://donnees/sorts/flambeur/flambade.tres" id="4_xqt56"]
@@ -9,8 +10,17 @@
 [ext_resource type="Resource" uid="uid://cuvp21i4n87ea" path="res://donnees/sorts/flambeur/aura_de_sang.tres" id="7_ck6q2"]
 [ext_resource type="Resource" uid="uid://7sf74vv1ix5a" path="res://donnees/sorts/flambeur/brise_ligne.tres" id="8_xqt56"]
 
+[sub_resource type="Resource" id="Resource_kek77"]
+script = ExtResource("1_v6a58")
+rouge = 100
+bleu = 50
+intensite = 20
+metadata/_custom_type_script = "uid://conhpna4sihi2"
+
 [resource]
 script = ExtResource("1_uih5m")
+pv = 500
 portrait = ExtResource("1_xjdms")
 sorts = Array[ExtResource("2_1x1uu")]([ExtResource("4_xqt56"), ExtResource("5_v6a58"), ExtResource("6_bhnwb"), ExtResource("7_ck6q2"), ExtResource("8_xqt56")])
+caracteristiques = SubResource("Resource_kek77")
 metadata/_custom_type_script = "uid://cutks8f08ksnh"
