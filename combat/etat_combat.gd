@@ -54,11 +54,19 @@ func deplacer(destination: Vector2i) -> Array[Vector2i]:
 func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	var lanceur := entite_active()
 	var resultat: Array[Vector2i] = []
+
 	for cellule in grille.cellules_dans_rayon(
 		lanceur.cellule, sort.portee_min, sort.portee_max
 	):
-		if cellule not in grille.obstacles:
-			resultat.append(cellule)
+		if cellule in grille.obstacles:
+			continue
+
+		if sort.lancer_en_ligne:
+			if cellule.x != lanceur.cellule.x and cellule.y != lanceur.cellule.y:
+				continue
+
+		resultat.append(cellule)
+
 	return resultat
 
 
