@@ -7,8 +7,9 @@ extends Effet
 @export var bonus_degats := 10
 
 
-func appliquer(_lanceur: Entite, cible: Entite) -> void:
+func appliquer(_lanceur: Entite, cible: Entite) -> Coup:
 	for existant in cible.etats.duplicate():
 		if existant.nom == nom:
 			cible.etats.erase(existant)
 	cible.etats.append(Etat.new(nom, duree, couleur, bonus_degats))
+	return null

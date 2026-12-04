@@ -1,6 +1,11 @@
 class_name EtatCombat
 extends RefCounted
 
+
+# Un "signal" Godot : un événement auquel d'autres objets s'abonnent
+signal coups_infliges(coups: Array[Coup])
+
+
 var grille: Grille
 var entites: Array[Entite] = []
 var index_tour := 0
@@ -104,10 +109,16 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 		if entite.cellule in zone:
 			touchees.append(entite)
 
+	var coups: Array[Coup] = []
 	for entite in touchees:
 		for effet in sort.effets:
 			if effet.concerne(lanceur, entite):
-				effet.appliquer(lanceur, entite)
+				var coup: Coup = effet.appliquer(lanceur, entite)
+				if coup != null:
+					coups.append(coup)
+
+	# Annoncé avant de retirer les morts : leur modèle est encore à l'écran
+	coups_infliges.emit(coups)
 
 	for entite in touchees:
 		if entite.pv <= 0:

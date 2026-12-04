@@ -15,5 +15,6 @@ func concerne(lanceur: Entite, entite: Entite) -> bool:
 	return true
 
 
-func appliquer(_lanceur: Entite, _cible: Entite) -> void:
-	pass
+# Renvoie le coup à afficher, ou null s'il n'y en a pas
+func appliquer(_lanceur: Entite, _cible: Entite) -> Coup:
+	return null
