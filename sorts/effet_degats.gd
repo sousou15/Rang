@@ -7,7 +7,10 @@ extends Effet
 
 
 func calculer_degats(
-	lanceur: Entite, cible: Entite, jet: int
+	lanceur: Entite,
+	cible: Entite,
+	jet: int,
+	critique: bool = false
 ) -> int:
 	var puissance := lanceur.caracteristiques.puissance(couleur)
 	var intensite := lanceur.caracteristiques.intensite
@@ -21,13 +24,22 @@ func calculer_degats(
 	var degats_bruts := jet * multiplicateur + bonus_aura
 	var reduction := 100.0 / (100.0 + densite)
 
-	return maxi(0, roundi(degats_bruts * reduction))
+	var degats := degats_bruts * reduction
+
+	if critique:
+		var amplification := lanceur.caracteristiques.amplification
+		degats *= 1.0 + maxf(0.0, amplification) / 100.0
+
+	return maxi(0, roundi(degats))
 
 
 func appliquer(lanceur: Entite, cible: Entite) -> Coup:
 	var jet := randi_range(degats_min, degats_max)
-	var degats := calculer_degats(lanceur, cible, jet)
+	var chance := clampi(lanceur.caracteristiques.critique, 0, 100)
+	var critique := randi_range(1, 100) <= chance
+
+	var degats := calculer_degats(lanceur, cible, jet, critique)
 
 	cible.pv = maxi(0, cible.pv - degats)
 
-	return Coup.new(cible, degats, couleur)
+	return Coup.new(cible, degats, couleur, false, critique)

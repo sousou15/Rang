@@ -17,7 +17,9 @@ extends Resource
 @export var densite_jaune := 0
 @export var densite_vert := 0
 @export var densite_mauve := 0
-
+@export_group("Critiques")
+@export_range(0, 100) var critique := 5
+@export var amplification := 50
 
 func puissance(couleur: int) -> int:
 	match couleur:

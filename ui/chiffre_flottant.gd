@@ -69,29 +69,48 @@ func creer_texte() -> Label:
 	texte.position = -TAILLE_TEXTE / 2.0
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texte.add_theme_font_size_override("font_size", 32)
+
+	var taille := 46 if coup.critique else 32
+
+	texte.add_theme_font_size_override("font_size", taille)
 	texte.add_theme_color_override(
 		"font_color", COULEUR_SOIN if coup.soin else COULEUR_DEGATS
 	)
 	texte.add_theme_color_override("font_outline_color", COULEUR_CONTOUR)
 	texte.add_theme_constant_override("outline_size", 10)
+
 	return texte
 
 
 # Un Tween anime une propriété dans le temps ; ici trois en parallèle
 func animer(tache: Control):
+	var force_pop := 1.65 if coup.critique else 1.3
+
+	if coup.critique:
+		tache.scale = Vector2.ONE * 1.3
+
 	var pop := create_tween()
 	pop.tween_interval(delai)
 	pop.tween_callback(show)
-	pop.tween_property(self, "scale", Vector2.ONE * 1.3, 0.1).from(Vector2.ONE * 0.3)
+
+	pop.tween_property(
+		self, "scale", Vector2.ONE * force_pop, 0.1
+	).from(Vector2.ONE * 0.3)
+
 	pop.tween_property(self, "scale", Vector2.ONE, 0.1)
 
 	var montee := create_tween()
-	montee.tween_property(self, "position:y", position.y - MONTEE, DUREE).set_delay(delai)
+	montee.tween_property(
+		self, "position:y", position.y - MONTEE, DUREE
+	).set_delay(delai)
 
-	create_tween().tween_property(tache, "modulate:a", 0.0, FONDU).set_delay(
-		delai + DUREE_TACHE - FONDU
-	)
+	create_tween().tween_property(
+		tache, "modulate:a", 0.0, FONDU
+	).set_delay(delai + DUREE_TACHE - FONDU)
+
 	var fin := create_tween()
-	fin.tween_property(self, "modulate:a", 0.0, FONDU).set_delay(delai + DUREE - FONDU)
+	fin.tween_property(
+		self, "modulate:a", 0.0, FONDU
+	).set_delay(delai + DUREE - FONDU)
+
 	fin.tween_callback(queue_free)
