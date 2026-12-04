@@ -12,7 +12,7 @@ metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 
 [resource]
 script = ExtResource("3_8u3d2")
-nom = "Flambade"
+nom = "Morsure"
 lancers_par_tour = 2
 effets = Array[ExtResource("1_b6d7u")]([SubResource("Resource_qtbhk")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"
