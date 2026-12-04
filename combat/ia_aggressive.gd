@@ -1,0 +1,97 @@
+class_name IaAggressive
+extends Ia
+
+
+func prochaine_action(etat: EtatCombat) -> Dictionary:
+	var entite := etat.entite_active()
+	var ennemis := ennemis_de(etat, entite)
+	if ennemis.is_empty():
+		return {"type": "passer"}
+
+	# 1. Un sort touche un ennemi depuis ma case ?
+	var tir := meilleur_tir(etat, entite, entite.cellule, ennemis)
+	if not tir.is_empty():
+		return {"type": "sort", "sort": tir["sort"], "cellule": tir["cellule"]}
+
+	var atteignables := etat.accessibles()
+
+	# 2. Une case atteignable me permet de toucher ? Je prends la moins chère.
+	var meilleure_case := entite.cellule
+	var meilleur_cout := INF
+	for cellule in atteignables:
+		if meilleur_tir(etat, entite, cellule, ennemis).is_empty():
+			continue
+		var cout := cout_deplacement(etat, entite, cellule)
+		if cout < meilleur_cout:
+			meilleur_cout = cout
+			meilleure_case = cellule
+	if meilleure_case != entite.cellule:
+		return {"type": "deplacer", "cellule": meilleure_case}
+
+	# 3. Sinon je me rapproche au maximum de l'ennemi le plus proche.
+	var meilleure_distance := distance_ennemi_proche(etat, entite.cellule, ennemis)
+	meilleur_cout = 0.0
+	for cellule in atteignables:
+		var distance := distance_ennemi_proche(etat, cellule, ennemis)
+		var cout := cout_deplacement(etat, entite, cellule)
+		if distance < meilleure_distance or (
+			distance == meilleure_distance
+			and meilleure_case != entite.cellule
+			and cout < meilleur_cout
+		):
+			meilleure_distance = distance
+			meilleur_cout = cout
+			meilleure_case = cellule
+	if meilleure_case != entite.cellule:
+		return {"type": "deplacer", "cellule": meilleure_case}
+
+	return {"type": "passer"}
+
+
+func ennemis_de(etat: EtatCombat, entite: Entite) -> Array[Entite]:
+	var resultat: Array[Entite] = []
+	for autre in etat.entites:
+		if autre.equipe != entite.equipe:
+			resultat.append(autre)
+	return resultat
+
+
+func cout_deplacement(etat: EtatCombat, entite: Entite, cellule: Vector2i) -> int:
+	return etat.grille.chemin(entite.cellule, cellule).size() - 1
+
+
+func distance_ennemi_proche(
+	etat: EtatCombat, cellule: Vector2i, ennemis: Array[Entite]
+) -> float:
+	var plus_proche := INF
+	for ennemi in ennemis:
+		plus_proche = minf(plus_proche, etat.grille.distance(cellule, ennemi.cellule))
+	return plus_proche
+
+
+# Premier sort lançable qui touche un ennemi depuis "origine"
+func meilleur_tir(
+	etat: EtatCombat, entite: Entite, origine: Vector2i, ennemis: Array[Entite]
+) -> Dictionary:
+	for sort in entite.sorts:
+		if not etat.peut_lancer(entite, sort):
+			continue
+		for ennemi in ennemis:
+			if peut_toucher(etat, entite, sort, origine, ennemi.cellule):
+				return {"sort": sort, "cellule": ennemi.cellule}
+	return {}
+
+
+func peut_toucher(
+	etat: EtatCombat, entite: Entite, sort: Sort, origine: Vector2i, cible: Vector2i
+) -> bool:
+	var grille := etat.grille
+	if cible not in grille.cellules_dans_rayon(origine, sort.portee_min, sort.portee_max):
+		return false
+	if not sort.ligne_de_vue:
+		return true
+	var bloqueurs: Array[Vector2i] = grille.obstacles.duplicate()
+	for autre in etat.entites:
+		if autre != entite:
+			bloqueurs.append(autre.cellule)
+	return grille.vue_degagee(origine, cible, bloqueurs)

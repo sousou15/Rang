@@ -3,8 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://be01085cjd58g" path="res://modeles/flambeur.glb" id="1_f50je"]
 
 [node name="flambeur" unique_id=1876282047 instance=ExtResource("1_f50je")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
 
-[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(518605133) index="0" unique_id=326015387]
+[node name="Skeleton3D" parent="Armature" parent_id_path=PackedInt32Array(363972574) index="0" unique_id=1447732290]
 bones/0/position = Vector3(0.060005926, 0.7485597, 0.050609976)
 bones/0/rotation = Quaternion(0.00079037284, 0.05881022, 0.029434826, 0.99783486)
 bones/1/rotation = Quaternion(0.011030346, -0.053762063, -0.032002997, 0.9979799)

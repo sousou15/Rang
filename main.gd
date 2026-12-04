@@ -1,13 +1,34 @@
 extends Node3D
 
-const TAILLE := 10
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
+const PAUSE_ACTION_IA := 0.4
+const NIVEAU_EAU := -0.12
+const HAUTEUR_SOCLE := 0.02
+const TAILLE_CAMERA := 13.56
+const DECALAGE_CAMERA := -0.15
+# Cadrage du plateau : réduit et remonté pour laisser une bande au HUD
+const ZOOM_GRILLE := 0.88
+const REMONTEE_GRILLE := 1.1
+const RATIO_FOND := 16.0 / 9.0
+const COULEUR_DALLE_CLAIRE := Color8(162, 182, 92)
+const COULEUR_DALLE_FONCEE := Color8(150, 170, 82)
+const COULEUR_JOINT := Color8(92, 104, 52)
+const FOND := preload("res://decor/fond_clairiere.png")
+const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
+const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
+const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
+const DIRECTIONS: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+]
+const SHADER_EAU := preload("res://vue/eau.gdshader")
+const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
 const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
 const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
 const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
 const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
+const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 @onready var camera: Camera3D = $Camera3D
@@ -18,31 +39,61 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
 @onready var timeline: Timeline = $CanvasLayer/Timeline
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
+@onready var cadre_hud: CadreHud = $CanvasLayer/CadreHud
 
-var grille := Grille.new(TAILLE)
-var flambeur := Entite.new("Flambeur", 50, 8, 4, Vector2i(5, 5), 0)
-var mob := Entite.new("Mob", 30, 6, 3, Vector2i(2, 2), 1)
+var carte: Carte = CARTE_CLAIRIERE
+var grille := Grille.new(carte)
+var flambeur := Entite.new("Flambeur", 50, 8, 4, carte.cases_de("A")[0], 0)
+var mob := Entite.new("Picolor", 250, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
 var noeuds := {}
+var socles := {}
 var portraits := {}
+var info_survol := InfoSurvol.new()
+var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
+var materiaux_base := {}
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
+var portee_sans_vue: Array[Vector2i] = []
 var mat_accessible := StandardMaterial3D.new()
 var mat_chemin := StandardMaterial3D.new()
 var mat_portee := StandardMaterial3D.new()
+var mat_sans_vue := StandardMaterial3D.new()
 var mat_zone := StandardMaterial3D.new()
+var mat_obstacle := StandardMaterial3D.new()
+var mat_invisible := StandardMaterial3D.new()
+var mat_bord := StandardMaterial3D.new()
+var mat_dalle_claire := StandardMaterial3D.new()
+var mat_dalle_foncee := StandardMaterial3D.new()
+var mat_joint := StandardMaterial3D.new()
+var mat_eau := ShaderMaterial.new()
+var processus_miasme := ParticleProcessMaterial.new()
+var forme_miasme := QuadMesh.new()
+var forme_octogone: ArrayMesh
 
 
 func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
+	mat_sans_vue.albedo_color = Color(0.35, 0.42, 0.55)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
+	mat_obstacle.albedo_color = Color(0.45, 0.55, 0.4)
+	mat_invisible.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_invisible.albedo_color = Color(1, 1, 1, 0)
+	mat_bord.albedo_color = Color(0.45, 0.33, 0.22)
+	preparer_couleur_unie(mat_dalle_claire, COULEUR_DALLE_CLAIRE)
+	preparer_couleur_unie(mat_dalle_foncee, COULEUR_DALLE_FONCEE)
+	preparer_couleur_unie(mat_joint, COULEUR_JOINT)
+	preparer_decor()
+	preparer_eau()
+	preparer_miasme()
+	forme_octogone = creer_forme_octogone()
 
 	for cellule in grille.toutes_les_cellules():
 		var dalle := MeshInstance3D.new()
@@ -52,13 +103,29 @@ func _ready():
 		dalle.position = grille.cellule_vers_position(cellule)
 		add_child(dalle)
 		dalles[cellule] = dalle
+		if cellule in grille.trous:
+			materiaux_base[cellule] = mat_invisible
+			creer_eau(cellule)
+		else:
+			var paire := (cellule.x + cellule.y) % 2 == 0
+			materiaux_base[cellule] = (
+				mat_dalle_claire if paire else mat_dalle_foncee
+			)
+			creer_joint(cellule)
+		if cellule in grille.obstacles:
+			creer_obstacle(cellule)
 
 	noeuds[flambeur] = perso
 	noeuds[mob] = noeud_mob
 	portraits[flambeur] = PORTRAIT_FLAMBEUR
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
+		creer_socle(entite)
 
+	$CanvasLayer.add_child(info_survol)
+	var affichage_coups := AffichageCoups.new(camera, noeuds)
+	$CanvasLayer.add_child(affichage_coups)
+	etat.coups_infliges.connect(affichage_coups.afficher)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -67,24 +134,228 @@ func _ready():
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
-	mettre_a_jour_etiquettes()
+	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	rafraichir()
+	flambeur.sorts = sorts_flambeur
+	mob.sorts = [MORSURE]
+	mob.ia = IaAggressive.new()
+
+# Couleur affichée telle quelle, sans effet de la lumière
+func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.albedo_color = couleur
+
+
+# Image peinte dessinée derrière la 3D (quad collé à la caméra)
+func preparer_decor():
+	var plan := QuadMesh.new()
+	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
+	var materiau := StandardMaterial3D.new()
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.albedo_texture = FOND
+	fond_3d.mesh = plan
+	fond_3d.material_override = materiau
+	camera.add_child(fond_3d)
+	# La vue descend (le plateau monte) ; le fond reste centré sur la vue
+	camera.v_offset = DECALAGE_CAMERA - REMONTEE_GRILLE
+	fond_3d.position = Vector3(0, camera.v_offset, -200)
+
+	var environnement := Environment.new()
+	environnement.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environnement.ambient_light_color = Color(0.3, 0.3, 0.3)
+	camera.environment = environnement
+
+	get_viewport().size_changed.connect(ajuster_camera)
+	ajuster_camera()
+
+
+# Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
+# si la fenêtre est plus large que 16:9
+func ajuster_camera():
+	var taille := get_viewport().get_visible_rect().size
+	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
+	camera.size = TAILLE_CAMERA / ZOOM_GRILLE
+	fond_3d.scale = Vector3.ONE * agrandissement / ZOOM_GRILLE
+
+
+# Plan sombre sous la dalle : visible dans l'espace entre les dalles
+func creer_joint(cellule: Vector2i):
+	var joint := MeshInstance3D.new()
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(1.0, 1.0)
+	joint.mesh = plan
+	joint.material_override = mat_joint
+	joint.position = grille.cellule_vers_position(cellule) + Vector3(0, -0.01, 0)
+	add_child(joint)
+
+
+func creer_forme_octogone() -> ArrayMesh:
+	var outil := SurfaceTool.new()
+	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rayon_ext := 0.44
+	var rayon_int := 0.36
+	var remplissage := Color(1, 1, 1, 0.25)
+	var contour := Color(1, 1, 1, 0.95)
+	for i in 8:
+		var angle_1 := deg_to_rad(22.5 + 45.0 * i)
+		var angle_2 := deg_to_rad(22.5 + 45.0 * (i + 1))
+		var dir_1 := Vector3(cos(angle_1), 0, sin(angle_1))
+		var dir_2 := Vector3(cos(angle_2), 0, sin(angle_2))
+
+		outil.set_color(remplissage)
+		outil.add_vertex(Vector3.ZERO)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_2 * rayon_int)
+
+		outil.set_color(contour)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_1 * rayon_ext)
+		outil.add_vertex(dir_2 * rayon_ext)
+		outil.add_vertex(dir_1 * rayon_int)
+		outil.add_vertex(dir_2 * rayon_ext)
+		outil.add_vertex(dir_2 * rayon_int)
+	return outil.commit()
+
+
+func creer_socle(entite: Entite):
+	var socle := MeshInstance3D.new()
+	socle.mesh = forme_octogone
+	var materiau := StandardMaterial3D.new()
+	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	materiau.vertex_color_use_as_albedo = true
+	materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
+	socle.material_override = materiau
+	add_child(socle)
+	socles[entite] = socle
+
+
+func mettre_a_jour_socles():
+	for entite in socles:
+		var couleur := COULEUR_ALLIE if entite.equipe == 0 else COULEUR_ENNEMI
+		if entite == etat.entite_active():
+			couleur = COULEUR_ACTIF
+		socles[entite].material_override.albedo_color = couleur
+
+
+func preparer_eau():
+	var bruit := FastNoiseLite.new()
+	bruit.frequency = 0.02
+	var texture_bruit := NoiseTexture2D.new()
+	texture_bruit.noise = bruit
+	texture_bruit.seamless = true
+	texture_bruit.width = 256
+	texture_bruit.height = 256
+	mat_eau.shader = SHADER_EAU
+	mat_eau.set_shader_parameter("bruit", texture_bruit)
+
+
+func preparer_miasme():
+	processus_miasme.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	processus_miasme.emission_box_extents = Vector3(0.4, 0.0, 0.4)
+	processus_miasme.direction = Vector3.UP
+	processus_miasme.spread = 15.0
+	processus_miasme.initial_velocity_min = 0.08
+	processus_miasme.initial_velocity_max = 0.18
+	processus_miasme.gravity = Vector3.ZERO
+	processus_miasme.scale_min = 0.15
+	processus_miasme.scale_max = 0.3
+
+	var fondu := Gradient.new()
+	fondu.set_color(0, Color(0.8, 0.55, 1.0, 0.0))
+	fondu.set_color(1, Color(0.8, 0.55, 1.0, 0.0))
+	fondu.add_point(0.4, Color(0.8, 0.55, 1.0, 0.45))
+	var rampe := GradientTexture1D.new()
+	rampe.gradient = fondu
+	processus_miasme.color_ramp = rampe
+
+	var degrade_rond := Gradient.new()
+	degrade_rond.set_color(0, Color(1, 1, 1, 1))
+	degrade_rond.set_color(1, Color(1, 1, 1, 0))
+	var rond := GradientTexture2D.new()
+	rond.gradient = degrade_rond
+	rond.fill = GradientTexture2D.FILL_RADIAL
+	rond.fill_from = Vector2(0.5, 0.5)
+	rond.fill_to = Vector2(0.5, 0.0)
+
+	var mat_particule := StandardMaterial3D.new()
+	mat_particule.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_particule.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_particule.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat_particule.vertex_color_use_as_albedo = true
+	mat_particule.albedo_texture = rond
+	forme_miasme.material = mat_particule
+
+
+func creer_obstacle(cellule: Vector2i):
+	var cube := MeshInstance3D.new()
+	var boite := BoxMesh.new()
+	boite.size = Vector3(0.9, 0.6, 0.9)
+	cube.mesh = boite
+	cube.material_override = mat_obstacle
+	cube.position = grille.cellule_vers_position(cellule) + Vector3(0, 0.3, 0)
+	add_child(cube)
+
+
+func creer_eau(cellule: Vector2i):
+	var centre := grille.cellule_vers_position(cellule)
+
+	var surface := MeshInstance3D.new()
+	var plan := PlaneMesh.new()
+	plan.size = Vector2(1.0, 1.0)
+	surface.mesh = plan
+	surface.material_override = mat_eau
+	surface.position = centre + Vector3(0, NIVEAU_EAU, 0)
+	add_child(surface)
+
+	for direction in DIRECTIONS:
+		if cellule + direction in grille.trous:
+			continue
+		var bord := MeshInstance3D.new()
+		var boite := BoxMesh.new()
+		if direction.x != 0:
+			boite.size = Vector3(0.08, 0.2, 1.0)
+		else:
+			boite.size = Vector3(1.0, 0.2, 0.08)
+		bord.mesh = boite
+		bord.material_override = mat_bord
+		bord.position = centre + Vector3(
+			direction.x * 0.46, -0.08, direction.y * 0.46
+		)
+		add_child(bord)
+
+	var miasme := GPUParticles3D.new()
+	miasme.amount = 3
+	miasme.lifetime = 4.0
+	miasme.preprocess = 4.0
+	miasme.process_material = processus_miasme
+	miasme.draw_pass_1 = forme_miasme
+	miasme.position = centre + Vector3(0, NIVEAU_EAU, 0)
+	add_child(miasme)
 
 
 func _process(delta):
+	for entite in socles:
+		socles[entite].position = noeuds[entite].position + Vector3(
+			0, HAUTEUR_SOCLE, 0
+		)
 	if tour_du_joueur():
 		temps_restant = max(0.0, temps_restant - delta)
 		if temps_restant <= 0.0:
 			_on_fin_de_tour()
-	bouton_fin_tour.mettre_a_jour(temps_restant, DUREE_TOUR, tour_du_joueur())
-
+	bouton_fin_tour.mettre_a_jour(
+		temps_restant, DUREE_TOUR, tour_du_joueur(), etat.entite_active().nom
+	)
 
 func _unhandled_input(event):
+	if event is InputEventMouseMotion:
+		afficher_info_survol(clic_vers_cellule(event.position))
 	if en_mouvement or not tour_du_joueur():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_1 and event.keycode <= KEY_9:
-			var index: int = event.keycode - KEY_1
+		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
+			# Touches 1 à 9 puis 0 : les dix cases de la première rangée
+			var index: int = posmod(event.keycode - KEY_1, 10)
 			if index < sorts_flambeur.size():
 				selectionner_sort(sorts_flambeur[index])
 		elif event.keycode == KEY_ESCAPE:
@@ -131,7 +402,6 @@ func annuler_sort():
 func lancer_sort(cellule: Vector2i):
 	etat.lancer_sort(sort_selectionne, cellule)
 	nettoyer_morts()
-	mettre_a_jour_etiquettes()
 	sort_selectionne = null
 	rafraichir()
 
@@ -141,6 +411,8 @@ func nettoyer_morts():
 		if entite not in etat.entites:
 			noeuds[entite].queue_free()
 			noeuds.erase(entite)
+			socles[entite].queue_free()
+			socles.erase(entite)
 
 
 func deplacer_entite_active(destination: Vector2i):
@@ -181,6 +453,24 @@ func _on_fin_de_tour():
 
 func jouer_tour_ia():
 	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
+	var ia := etat.entite_active().ia
+	if ia == null:
+		return
+	for i in 20:
+		var action := ia.prochaine_action(etat)
+		match action["type"]:
+			"deplacer":
+				deplacer_entite_active(action["cellule"])
+				while en_mouvement:
+					await get_tree().process_frame
+			"sort":
+				if not etat.lancer_sort(action["sort"], action["cellule"]):
+					return
+				nettoyer_morts()
+				rafraichir()
+				await get_tree().create_timer(PAUSE_ACTION_IA).timeout
+			_:
+				return
 
 
 func rafraichir():
@@ -188,15 +478,22 @@ func rafraichir():
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
 	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
 	compteur_tours.text = "Tour %d" % etat.numero_tour
+	mettre_a_jour_socles()
 	accessibles.clear()
 	portee.clear()
+	portee_sans_vue.clear()
 	if tour_du_joueur():
 		if sort_selectionne != null:
-			portee = etat.cellules_a_portee(sort_selectionne)
+			for cellule in etat.cellules_a_portee(sort_selectionne):
+				if etat.a_ligne_de_vue(sort_selectionne, cellule):
+					portee.append(cellule)
+				else:
+					portee_sans_vue.append(cellule)
 		else:
 			accessibles = etat.accessibles()
 	afficher_dalles(Vector2i(-1, -1))
 	actualiser_animations()
+	afficher_info_survol(clic_vers_cellule(get_viewport().get_mouse_position()))
 
 
 func actualiser_animations():
@@ -206,15 +503,27 @@ func actualiser_animations():
 		noeuds[entite].jouer_repos(entite.etats)
 
 
+func afficher_info_survol(cellule: Vector2i):
+	var entite := etat.entite_sur(cellule)
+	if entite == null or not noeuds.has(entite):
+		info_survol.masquer()
+		return
+	var vue: EntiteVue = noeuds[entite]
+	var tete := vue.global_position + Vector3.UP * vue.hauteur()
+	info_survol.afficher(entite, camera.unproject_position(tete))
+
+
 func effacer_dalles():
 	for cellule in dalles:
-		dalles[cellule].material_override = null
+		dalles[cellule].material_override = materiaux_base.get(cellule)
 
 
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
 	for cellule in portee:
 		dalles[cellule].material_override = mat_portee
+	for cellule in portee_sans_vue:
+		dalles[cellule].material_override = mat_sans_vue
 	for cellule in accessibles:
 		dalles[cellule].material_override = mat_accessible
 
@@ -229,11 +538,6 @@ func afficher_dalles(survol: Vector2i):
 		var chemin := grille.chemin(depart, survol)
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin
-
-
-func mettre_a_jour_etiquettes():
-	for entite in noeuds:
-		noeuds[entite].afficher_pv(entite.pv)
 
 
 func position_entite(cellule: Vector2i) -> Vector3:

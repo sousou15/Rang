@@ -8,6 +8,7 @@
 script = ExtResource("2_micux")
 degats_min = 8
 degats_max = 10
+couleur = 3
 metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 
 [resource]

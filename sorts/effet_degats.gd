@@ -6,6 +6,9 @@ extends Effet
 @export_enum("Rouge", "Bleu", "Jaune", "Vert", "Mauve") var couleur := 0
 
 
-func appliquer(_lanceur: Entite, cible: Entite) -> void:
-	var degats := randi_range(degats_min, degats_max)
+func appliquer(lanceur: Entite, cible: Entite) -> Coup:
+	var jet := randi_range(degats_min, degats_max)
+	# Bonus fixe des états du lanceur pour cette couleur (ex. Aura de Sang)
+	var degats := jet + lanceur.bonus_degats(couleur)
 	cible.pv = max(0, cible.pv - degats)
+	return Coup.new(cible, degats, couleur)
