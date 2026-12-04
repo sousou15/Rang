@@ -338,8 +338,9 @@ func _process(delta):
 		temps_restant = max(0.0, temps_restant - delta)
 		if temps_restant <= 0.0:
 			_on_fin_de_tour()
-	bouton_fin_tour.mettre_a_jour(temps_restant, DUREE_TOUR, tour_du_joueur())
-
+	bouton_fin_tour.mettre_a_jour(
+		temps_restant, DUREE_TOUR, tour_du_joueur(), etat.entite_active().nom
+	)
 
 func _unhandled_input(event):
 	if event is InputEventMouseMotion:
