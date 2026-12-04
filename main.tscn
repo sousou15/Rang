@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dfbwy0mwajish" path="res://ui/barre_sorts.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://btolox2mc2wjd" path="res://ui/timeline.gd" id="4_1bvp3"]
 [ext_resource type="PackedScene" uid="uid://2iri3pibhfgo" path="res://modeles/picolor.tscn" id="4_5vw27"]
+[ext_resource type="Script" uid="uid://w2kjs1pr0hk3" path="res://ui/cadre_hud.gd" id="9_kek77"]
 
 [node name="Main" type="Node3D" unique_id=653111854]
 script = ExtResource("1_ig7tw")
@@ -58,3 +59,10 @@ script = ExtResource("4_1bvp3")
 [node name="CompteurTours" type="Label" parent="CanvasLayer" unique_id=1237840577]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="CadreHud" type="Control" parent="CanvasLayer" unique_id=972318141]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("9_kek77")

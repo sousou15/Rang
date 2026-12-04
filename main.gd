@@ -39,6 +39,7 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
 @onready var timeline: Timeline = $CanvasLayer/Timeline
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
+@onready var cadre_hud: CadreHud = $CanvasLayer/CadreHud
 
 var carte: Carte = CARTE_CLAIRIERE
 var grille := Grille.new(carte)
@@ -130,6 +131,7 @@ func _ready():
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
+	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	rafraichir()
 	flambeur.sorts = sorts_flambeur
 	mob.sorts = [MORSURE]
