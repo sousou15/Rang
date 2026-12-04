@@ -15,6 +15,23 @@ func concerne(lanceur: Entite, entite: Entite) -> bool:
 	return true
 
 
-# Renvoie le coup à afficher, ou null s'il n'y en a pas
 func appliquer(_lanceur: Entite, _cible: Entite) -> Coup:
 	return null
+
+
+func appliquer_en_combat(
+	_etat: EtatCombat, lanceur: Entite, cible: Entite
+) -> Coup:
+	return appliquer(lanceur, cible)
+
+
+func appliquer_sur_case(
+	_etat: EtatCombat, _lanceur: Entite, _cellule: Vector2i
+) -> void:
+	pass
+
+
+func case_valide(
+	_etat: EtatCombat, _lanceur: Entite, _cellule: Vector2i
+) -> bool:
+	return true
