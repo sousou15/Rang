@@ -51,7 +51,6 @@ func _ready():
 	police.base_font = ThemeDB.fallback_font
 	police.variation_embolden = 0.8
 	preparer_infobulle()
-	placer()
 
 
 # L'infobulle prend le style de la barre de sorts : violet sombre et cuivre
@@ -70,19 +69,6 @@ func preparer_infobulle():
 	habillage.set_font_size("font_size", "TooltipLabel", 14)
 	theme = habillage
 	tooltip_text = "Fin de tour"
-
-
-# À gauche de la fiole, centré sur la hauteur du verre
-func placer():
-	var bas := Hud.HAUTEUR_VERRE - DIAMETRE / 2.0
-	anchor_left = 0.5
-	anchor_right = 0.5
-	anchor_top = 1.0
-	anchor_bottom = 1.0
-	offset_left = -Hud.DECALAGE_COTES - DIAMETRE
-	offset_right = -Hud.DECALAGE_COTES
-	offset_top = -bas - DIAMETRE
-	offset_bottom = -bas
 
 
 func changer_survol(valeur: bool):
