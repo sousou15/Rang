@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_frdr3"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_76u4m"]
 [ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_micux"]
+[ext_resource type="Texture2D" uid="uid://c3j6g7yokeky4" path="res://icones/sorts/flambeur/epines.png" id="3_micux"]
 
 [sub_resource type="Resource" id="Resource_micux"]
 script = ExtResource("2_micux")
@@ -14,6 +15,7 @@ metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 [resource]
 script = ExtResource("2_76u4m")
 nom = "Épines"
+icone = ExtResource("3_micux")
 cout_pa = 4
 portee_min = 0
 portee_max = 0

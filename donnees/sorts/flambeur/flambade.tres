@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_m0dla"]
 [ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_qtbhk"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_xvq2p"]
+[ext_resource type="Texture2D" uid="uid://dq4swxr806ei8" path="res://icones/sorts/flambeur/flambade.png" id="3_qtbhk"]
 
 [sub_resource type="Resource" id="Resource_qtbhk"]
 script = ExtResource("2_qtbhk")
@@ -11,6 +12,7 @@ metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 [resource]
 script = ExtResource("2_xvq2p")
 nom = "Flambade"
+icone = ExtResource("3_qtbhk")
 lancers_par_tour = 2
 effets = Array[ExtResource("1_m0dla")]([SubResource("Resource_qtbhk")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"
