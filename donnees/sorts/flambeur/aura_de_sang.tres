@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_snemj"]
 [ext_resource type="Script" uid="uid://bbie6qv3oqde3" path="res://sorts/effet_etat.gd" id="2_13qp8"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_loh0t"]
+[ext_resource type="Texture2D" uid="uid://b18ww0lblilxd" path="res://icones/sorts/flambeur/aura_de_sang.png" id="3_13qp8"]
 
 [sub_resource type="Resource" id="Resource_13qp8"]
 script = ExtResource("2_13qp8")
@@ -13,6 +14,7 @@ metadata/_custom_type_script = "uid://bbie6qv3oqde3"
 [resource]
 script = ExtResource("2_loh0t")
 nom = "Aura de Sang"
+icone = ExtResource("3_13qp8")
 cout_pa = 2
 portee_min = 0
 portee_max = 0
