@@ -1,6 +1,6 @@
 class_name EntiteVue
 extends Node3D
-# Tout ce qui est visuel pour une entité : animations, orientation, étiquette de PV.
+# Tout ce qui est visuel pour une entité : animations, orientation, hauteur.
 # À mettre sur la racine de chaque scène de personnage / mob.
 # Les réglages se font dans l'Inspecteur de chaque scène (valeurs par défaut = Flambeur).
 
@@ -11,29 +11,35 @@ extends Node3D
 @export var vitesse_marche := 3.0
 # Nom d'un état actif -> animation de repos à utiliser tant qu'il dure.
 @export var repos_par_etat: Dictionary[String, String] = {"Aura de Sang": "Idle_8"}
-# Hauteur de l'étiquette de PV au-dessus des pieds (en mètres).
-@export var hauteur_etiquette := 1.5
+# Hauteur en mètres (réelle, échelle comprise). 0 = calculée automatiquement
+# d'après le modèle. À renseigner seulement si le calcul auto est faux.
+@export var hauteur_manuelle := 0.0
 # Si le modèle regarde du mauvais côté, mettre 180 (ou 90 / -90).
 @export var decalage_rotation := 0.0
 @export var duree_fondu := 0.2
 
 var lecteur: AnimationPlayer
-var etiquette: Label3D
 
 
 func _ready():
 	lecteur = find_child("AnimationPlayer", true, false) as AnimationPlayer
-	etiquette = Label3D.new()
-	etiquette.position = Vector3(0, hauteur_etiquette, 0)
-	etiquette.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	etiquette.no_depth_test = true
-	add_child(etiquette)
 	var aucun: Array[Etat] = []
 	jouer_repos(aucun)
+	# Temporaire : pour vérifier la hauteur calculée (à retirer quand c'est bon)
+	print("%s : hauteur %.2f m" % [name, hauteur()])
 
 
-func afficher_pv(pv: int):
-	etiquette.text = "%d PV" % pv
+# Hauteur réelle de l'entité, du sol au sommet de la tête (en mètres).
+func hauteur() -> float:
+	if hauteur_manuelle > 0.0:
+		return hauteur_manuelle
+	var haut := 0.0
+	for noeud in find_children("*", "MeshInstance3D", true, false):
+		var maillage := noeud as MeshInstance3D
+		var relatif := global_transform.affine_inverse() * maillage.global_transform
+		var boite := relatif * maillage.get_aabb()
+		haut = maxf(haut, boite.end.y)
+	return haut * global_transform.basis.get_scale().y
 
 
 func jouer_marche():

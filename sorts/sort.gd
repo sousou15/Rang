@@ -8,4 +8,5 @@ extends Resource
 @export var rayon_zone := 0
 @export var lancers_par_tour := 0
 @export var relance := 0
+@export var ligne_de_vue := true
 @export var effets: Array[Effet] = []

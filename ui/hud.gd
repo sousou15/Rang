@@ -1,73 +1,42 @@
 class_name Hud
 extends HBoxContainer
 
-const COULEUR_VIE := Color(0.85, 0.2, 0.25)
-const COULEUR_PA := Color(1.0, 0.8, 0.25)
-const COULEUR_PM := Color(0.35, 0.8, 0.4)
-const COULEUR_ETEINTE := Color(0.3, 0.3, 0.3)
-const TEXTE_CLAIR := Color(1, 1, 1)
-const TEXTE_SOMBRE := Color(0.1, 0.1, 0.1)
-const MARGE := 16
+const LIQUIDE_PA := Color(0.95, 0.62, 0.05)
+const CLAIR_PA := Color(1.0, 0.85, 0.3)
+const LIQUIDE_PM := Color(0.12, 0.65, 0.25)
+const CLAIR_PM := Color(0.5, 0.92, 0.4)
+# Longueur visible des tubes entre les petites fioles et la grande
+const LONGUEUR_TUBE := 12.0
+# Vide transparent des petites fioles à la hauteur du tube,
+# mesuré dans fiole_vide.png (bord du cuivre à 32 et 763 px sur 820)
+const MARGE_GAUCHE_PETITE := 32 * Fiole.ECHELLE_PETITE
+const MARGE_DROITE_PETITE := (820 - 763) * Fiole.ECHELLE_PETITE
 
-var sphere_vie: Panel
-var texte_vie: Label
-var texte_pa: Label
-var texte_pm: Label
+var fiole_pa := Fiole.petite(LIQUIDE_PA, CLAIR_PA, Embleme.Forme.ETOILE)
+var fiole_vie := Fiole.new()
+var fiole_pm := Fiole.petite(LIQUIDE_PM, CLAIR_PM, Embleme.Forme.BOTTE)
+var tube_pa := Tube.new(
+	LIQUIDE_PA, CLAIR_PA,
+	LONGUEUR_TUBE - MARGE_DROITE_PETITE, MARGE_DROITE_PETITE, 0.0
+)
+var tube_pm := Tube.new(
+	LIQUIDE_PM, CLAIR_PM,
+	LONGUEUR_TUBE - MARGE_GAUCHE_PETITE, 0.0, MARGE_GAUCHE_PETITE
+)
 
 
 func _ready():
-	add_theme_constant_override("separation", 16)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_constant_override("separation", 0)
 
-	sphere_vie = creer_pastille(56)
-	texte_vie = ajouter_texte(sphere_vie, TEXTE_CLAIR)
-	add_child(sphere_vie)
-
-	var pastille_pa := creer_pastille(40)
-	pastille_pa.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	colorer(pastille_pa, COULEUR_PA)
-	texte_pa = ajouter_texte(pastille_pa, TEXTE_SOMBRE)
-	add_child(pastille_pa)
-
-	var pastille_pm := creer_pastille(40)
-	pastille_pm.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	colorer(pastille_pm, COULEUR_PM)
-	texte_pm = ajouter_texte(pastille_pm, TEXTE_SOMBRE)
-	add_child(pastille_pm)
-
-	set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, MARGE
-	)
-	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Les fioles reposent sur la même ligne de base, reliées par les tubes
+	for fiole in [fiole_pa, fiole_vie, fiole_pm]:
+		fiole.size_flags_vertical = Control.SIZE_SHRINK_END
+	for element in [fiole_pa, tube_pa, fiole_vie, tube_pm, fiole_pm]:
+		add_child(element)
 
 
 func afficher(entite: Entite):
-	var ratio := float(entite.pv) / entite.pv_max
-	colorer(sphere_vie, COULEUR_ETEINTE.lerp(COULEUR_VIE, ratio))
-	texte_vie.text = str(entite.pv)
-	texte_pa.text = str(entite.pa)
-	texte_pm.text = str(entite.pm)
-
-
-func ajouter_texte(pastille: Panel, couleur: Color) -> Label:
-	var texte := Label.new()
-	texte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texte.add_theme_color_override("font_color", couleur)
-	pastille.add_child(texte)
-	return texte
-
-
-func creer_pastille(taille: int) -> Panel:
-	var pastille := Panel.new()
-	pastille.custom_minimum_size = Vector2(taille, taille)
-	var style := StyleBoxFlat.new()
-	style.set_corner_radius_all(taille / 2)
-	pastille.add_theme_stylebox_override("panel", style)
-	return pastille
-
-
-func colorer(pastille: Panel, couleur: Color):
-	var style: StyleBoxFlat = pastille.get_theme_stylebox("panel")
-	style.bg_color = couleur
+	fiole_pa.afficher(entite.pa, entite.pa_max)
+	fiole_vie.afficher(entite.pv, entite.pv_max)
+	fiole_pm.afficher(entite.pm, entite.pm_max)
