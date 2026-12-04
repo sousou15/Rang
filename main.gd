@@ -24,12 +24,8 @@ const DIRECTIONS: Array[Vector2i] = [
 ]
 const SHADER_EAU := preload("res://vue/eau.gdshader")
 const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
-const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
-const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
-const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
-const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
+const CLASSE_FLAMBEUR: ClassePersonnage = preload("res://donnees/classes/flambeur.tres")
 const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
-const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 @onready var camera: Camera3D = $Camera3D
 @onready var perso: EntiteVue = $Perso1
@@ -43,10 +39,10 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 
 var carte: Carte = CARTE_CLAIRIERE
 var grille := Grille.new(carte)
-var flambeur := Entite.new("Flambeur", 50, 8, 4, carte.cases_de("A")[0], 0)
+var flambeur := CLASSE_FLAMBEUR.creer_entite(carte.cases_de("A")[0], 0)
 var mob := Entite.new("Picolor", 250, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
-var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
+var sorts_flambeur: Array[Sort] = flambeur.sorts
 var noeuds := {}
 var socles := {}
 var portraits := {}
@@ -117,7 +113,7 @@ func _ready():
 
 	noeuds[flambeur] = perso
 	noeuds[mob] = noeud_mob
-	portraits[flambeur] = PORTRAIT_FLAMBEUR
+	portraits[flambeur] = CLASSE_FLAMBEUR.portrait
 	for entite in noeuds:
 		noeuds[entite].position = position_entite(entite.cellule)
 		creer_socle(entite)
@@ -136,7 +132,6 @@ func _ready():
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	rafraichir()
-	flambeur.sorts = sorts_flambeur
 	mob.sorts = [MORSURE]
 	mob.ia = IaAggressive.new()
 
