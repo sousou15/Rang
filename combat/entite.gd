@@ -16,6 +16,9 @@ var etats: Array[Etat] = []
 var sorts: Array[Sort] = []
 var ia: Ia = null
 
+var caracteristiques := Caracteristiques.new()
+
+
 func _init(
 	p_nom: String,
 	p_pv: int,
