@@ -345,18 +345,25 @@ func _process(delta):
 func _unhandled_input(event):
 	if event is InputEventMouseMotion:
 		afficher_info_survol(clic_vers_cellule(event.position))
+
 	if en_mouvement or not tour_du_joueur():
 		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
-			# Touches 1 à 9 puis 0 : les dix cases de la première rangée
+		if event.keycode == KEY_F1:
+			_on_fin_de_tour()
+
+		elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
 			var index: int = posmod(event.keycode - KEY_1, 10)
 			if index < sorts_flambeur.size():
 				selectionner_sort(sorts_flambeur[index])
+
 		elif event.keycode == KEY_ESCAPE:
 			annuler_sort()
+
 	elif event is InputEventMouseMotion:
 		afficher_dalles(clic_vers_cellule(event.position))
+
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			annuler_sort()
@@ -374,9 +381,10 @@ func clic_gauche(cellule: Vector2i):
 	if sort_selectionne != null:
 		if cellule in portee:
 			lancer_sort(cellule)
+		else:
+			annuler_sort()
 	elif cellule in accessibles:
 		deplacer_entite_active(cellule)
-
 
 func tour_du_joueur() -> bool:
 	return etat.entite_active().equipe == 0
