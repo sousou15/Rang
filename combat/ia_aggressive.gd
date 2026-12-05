@@ -95,6 +95,9 @@ func peut_toucher(
 	var grille := etat.grille
 	var portee_max := etat.portee_max_effective(sort, entite)
 
+	if not etat.ciblage_valide(sort, entite, cible):
+		return false
+
 	if cible not in grille.cellules_dans_rayon(
 		origine, sort.portee_min, portee_max
 	):

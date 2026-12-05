@@ -41,10 +41,11 @@ func afficher_sorts(sorts: Array[Sort]) -> void:
 	for enfant in grille_cases.get_children():
 		grille_cases.remove_child(enfant)
 		enfant.queue_free()
+
 	boutons.clear()
 
 	for i in COLONNES * RANGEES:
-		if i < sorts.size():
+		if i < sorts.size() and sorts[i] != null:
 			var bouton := creer_case_sort(sorts[i])
 			boutons[sorts[i]] = bouton
 			grille_cases.add_child(bouton)
@@ -52,7 +53,10 @@ func afficher_sorts(sorts: Array[Sort]) -> void:
 			grille_cases.add_child(creer_case_vide())
 
 		if i < COLONNES:
-			ajouter_touche(grille_cases.get_child(i), str((i + 1) % 10))
+			ajouter_touche(
+				grille_cases.get_child(i),
+				str((i + 1) % 10)
+			)
 
 
 func creer_case_sort(sort: Sort) -> Button:

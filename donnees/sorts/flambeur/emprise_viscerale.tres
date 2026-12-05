@@ -23,5 +23,6 @@ nom = "Emprise viscérale"
 icone = ExtResource("4_rd66f")
 portee_max = 4
 lancers_par_tour = 3
+ciblage = 3
 effets = Array[ExtResource("1_71881")]([SubResource("Resource_rcyvc"), SubResource("Resource_s5737")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

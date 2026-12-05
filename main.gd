@@ -385,11 +385,19 @@ func _on_sort_clique(sort: Sort):
 func clic_gauche(cellule: Vector2i):
 	if sort_selectionne != null:
 		if cellule in portee:
-			lancer_sort(cellule)
-		else:
+			if etat.ciblage_valide(
+				sort_selectionne,
+				etat.entite_active(),
+				cellule
+			):
+				lancer_sort(cellule)
+
+		elif cellule not in portee_sans_vue:
 			annuler_sort()
+
 	elif cellule in accessibles:
 		deplacer_entite_active(cellule)
+
 
 func tour_du_joueur() -> bool:
 	return etat.entite_active().equipe == 0
@@ -408,7 +416,9 @@ func annuler_sort():
 
 
 func lancer_sort(cellule: Vector2i):
-	etat.lancer_sort(sort_selectionne, cellule)
+	if not etat.lancer_sort(sort_selectionne, cellule):
+		return
+
 	nettoyer_morts()
 	sort_selectionne = null
 	await animer_deplacements_forces()
@@ -588,12 +598,17 @@ func afficher_dalles(survol: Vector2i):
 		dalles[cellule].material_override = mat_accessible
 
 	if sort_selectionne != null and survol in portee:
-		var zone := grille.cellules_dans_rayon(
-			survol, 0, sort_selectionne.rayon_zone
-		)
+		if etat.ciblage_valide(
+			sort_selectionne,
+			etat.entite_active(),
+			survol
+		):
+			var zone := grille.cellules_dans_rayon(
+				survol, 0, sort_selectionne.rayon_zone
+			)
 
-		for cellule in zone:
-			dalles[cellule].material_override = mat_zone
+			for cellule in zone:
+				dalles[cellule].material_override = mat_zone
 
 	elif survol in accessibles:
 		var entite := etat.entite_active()
