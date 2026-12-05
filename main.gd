@@ -72,7 +72,7 @@ var mat_eau := ShaderMaterial.new()
 var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
 var forme_octogone: ArrayMesh
-
+var affichage_coups: AffichageCoups
 
 func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
@@ -120,7 +120,7 @@ func _ready():
 		creer_socle(entite)
 
 	$CanvasLayer.add_child(info_survol)
-	var affichage_coups := AffichageCoups.new(camera, noeuds)
+	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
 	etat.deplacement_force.connect(memoriser_deplacement_force)
@@ -426,16 +426,45 @@ func nettoyer_morts():
 func deplacer_entite_active(destination: Vector2i):
 	var entite := etat.entite_active()
 	var chemin := etat.deplacer(destination)
+
 	if chemin.is_empty():
 		return
+
 	var vue: EntiteVue = noeuds[entite]
 	vue.jouer_marche()
+
 	var tween := create_tween()
+
 	for i in range(1, chemin.size()):
-		tween.tween_callback(vue.regarder.bind(chemin[i] - chemin[i - 1]))
-		tween.tween_property(
-			vue, "position", position_entite(chemin[i]), DUREE_PAR_CASE
+		var depart := chemin[i - 1]
+		var arrivee := chemin[i]
+
+		var perte_emprise := maxi(
+			0, etat.cout_pas(entite, depart, arrivee) - 1
 		)
+
+		tween.tween_callback(
+			vue.regarder.bind(arrivee - depart)
+		)
+
+		tween.tween_property(
+			vue,
+			"position",
+			position_entite(arrivee),
+			DUREE_PAR_CASE
+		)
+
+		if perte_emprise > 0:
+			var coup := Coup.variation(
+				entite,
+				Coup.Nature.PM,
+				-perte_emprise
+			)
+
+			tween.tween_callback(
+				affichage_coups.afficher_un.bind(coup)
+			)
+
 	en_mouvement = true
 	effacer_dalles()
 	tween.finished.connect(fin_deplacement)

@@ -3,7 +3,7 @@ extends Node2D
 # Symbole dessiné au fond du verre d'une fiole. Les points sont exprimés en
 # pixels de fiole_vide.png, avec (0, 0) au centre du verre.
 
-enum Forme { ETOILE, BOTTE }
+enum Forme { ETOILE, BOTTE, BOUCLIER }
 
 const REMPLISSAGE := Color(1.0, 0.96, 0.85, 0.5)
 const REVERS := Color(1.0, 0.96, 0.85, 0.75)
@@ -14,6 +14,7 @@ const RAYON_ETOILE := 220.0
 const RAYON_CREUX := 105.0
 
 var forme: Forme
+var teinte := Color.TRANSPARENT
 
 
 func _init(p_forme: Forme):
@@ -26,6 +27,8 @@ func _draw():
 			dessiner_etoile()
 		Forme.BOTTE:
 			dessiner_botte()
+		Forme.BOUCLIER:
+			dessiner_bouclier()
 
 
 func dessiner_etoile():
@@ -63,8 +66,35 @@ func dessiner_botte():
 		)
 
 
-func dessiner_piece(points: PackedVector2Array, couleur: Color):
-	draw_colored_polygon(points, couleur)
+func dessiner_piece(
+	points: PackedVector2Array,
+	couleur: Color
+):
+	var remplissage := couleur
+	var bord := CONTOUR
+	var epaisseur := EPAISSEUR
+
+	if teinte.a > 0.0:
+		remplissage = teinte
+		bord = Color(0.1, 0.06, 0.12)
+		epaisseur = 28.0
+
+		if couleur == SEMELLE:
+			remplissage = teinte.darkened(0.35)
+
+	draw_colored_polygon(points, remplissage)
+
 	var contour := points.duplicate()
 	contour.append(points[0])
-	draw_polyline(contour, CONTOUR, EPAISSEUR, true)
+	draw_polyline(contour, bord, epaisseur, true)
+
+func dessiner_bouclier() -> void:
+	dessiner_piece(PackedVector2Array([
+		Vector2(-170, -180),
+		Vector2(170, -180),
+		Vector2(155, 20),
+		Vector2(100, 120),
+		Vector2(0, 200),
+		Vector2(-100, 120),
+		Vector2(-155, 20)
+	]), REMPLISSAGE)
