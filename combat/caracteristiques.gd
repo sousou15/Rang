@@ -20,7 +20,8 @@ enum Type {
 	DENSITE_VERT,
 	DENSITE_MAUVE,
 	CRITIQUE,
-	AMPLIFICATION
+	AMPLIFICATION,
+	DENSITE_GENERALE
 }
 
 const PROPRIETES := [
@@ -42,7 +43,8 @@ const PROPRIETES := [
 	&"densite_vert",
 	&"densite_mauve",
 	&"critique",
-	&"amplification"
+	&"amplification",
+	&"densite_generale"
 ]
 
 const LIBELLES := [
@@ -64,7 +66,8 @@ const LIBELLES := [
 	"Densité verte",
 	"Densité mauve",
 	"Critique",
-	"Amplification critique"
+	"Amplification critique",
+	"Densité générale"
 ]
 
 @export_group("Caractéristiques secondaires")
@@ -86,14 +89,17 @@ const LIBELLES := [
 @export var intensite := 0
 
 @export_group("Densités")
+@export var densite_generale := 0
 @export var densite_rouge := 0
 @export var densite_bleu := 0
 @export var densite_jaune := 0
 @export var densite_vert := 0
 @export var densite_mauve := 0
+
 @export_group("Critiques")
 @export_range(0, 100) var critique := 5
 @export var amplification := 50
+
 
 func puissance(couleur: int) -> int:
 	match couleur:
@@ -108,11 +114,11 @@ func puissance(couleur: int) -> int:
 
 func densite(couleur: int) -> int:
 	match couleur:
-		0: return densite_rouge
-		1: return densite_bleu
-		2: return densite_jaune
-		3: return densite_vert
-		4: return densite_mauve
+		0: return densite_rouge + densite_generale
+		1: return densite_bleu + densite_generale
+		2: return densite_jaune + densite_generale
+		3: return densite_vert + densite_generale
+		4: return densite_mauve + densite_generale
 
 	return 0
 
