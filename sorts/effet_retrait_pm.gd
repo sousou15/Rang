@@ -1,24 +1,14 @@
 class_name EffetRetraitPM
-extends Effet
+extends EffetVariationPoints
 
 @export_range(0, 20, 1, "or_greater")
 var nombre_pm := 2
 
 
-func appliquer(_lanceur: Entite, cible: Entite) -> Coup:
-	if cible.pv <= 0:
-		return null
-
-	var perte := mini(
-		maxi(0, nombre_pm),
-		maxi(0, cible.pm)
-	)
-
-	if perte == 0:
-		return null
-
-	cible.pm -= perte
-
-	return Coup.variation(
-		cible, Coup.Nature.PM, -perte
+func appliquer(lanceur: Entite, cible: Entite) -> Coup:
+	return appliquer_points(
+		lanceur,
+		cible,
+		Coup.Nature.PM,
+		-maxi(0, nombre_pm)
 	)
