@@ -547,10 +547,13 @@ func effacer_dalles():
 
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
+
 	for cellule in portee:
 		dalles[cellule].material_override = mat_portee
+
 	for cellule in portee_sans_vue:
 		dalles[cellule].material_override = mat_sans_vue
+
 	for cellule in accessibles:
 		dalles[cellule].material_override = mat_accessible
 
@@ -558,11 +561,14 @@ func afficher_dalles(survol: Vector2i):
 		var zone := grille.cellules_dans_rayon(
 			survol, 0, sort_selectionne.rayon_zone
 		)
+
 		for cellule in zone:
 			dalles[cellule].material_override = mat_zone
+
 	elif survol in accessibles:
-		var depart := etat.entite_active().cellule
-		var chemin := grille.chemin(depart, survol)
+		var entite := etat.entite_active()
+		var chemin := etat.chemin_deplacement(entite, survol)
+
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin
 
