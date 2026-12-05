@@ -40,7 +40,7 @@ const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 var carte: Carte = CARTE_CLAIRIERE
 var grille := Grille.new(carte)
 var flambeur := CLASSE_FLAMBEUR.creer_entite(carte.cases_de("A")[0], 0)
-var mob := Entite.new("Picolor", 250, 6, 3, carte.cases_de("B")[0], 1)
+var mob := Entite.new("Picolor", 13250, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = flambeur.sorts
 var noeuds := {}
@@ -80,6 +80,7 @@ var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
 
 func _ready():
+	print(EffetCaracteristique.new())
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_emprise.albedo_color = Color(0.85, 0.82, 0.35)

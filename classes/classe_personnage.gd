@@ -10,22 +10,20 @@ extends Resource
 @export var caracteristiques: Caracteristiques
 
 
-func creer_entite(cellule: Vector2i, equipe: int) -> Entite:
-	var stats := Caracteristiques.new()
-
-	if caracteristiques != null:
-		stats = caracteristiques.duplicate(true) as Caracteristiques
-
+func creer_entite(
+	cellule: Vector2i,
+	equipe: int
+) -> Entite:
 	var entite := Entite.new(
 		nom,
-		maxi(1, pv + stats.vitalite),
-		maxi(0, pa + stats.bonus_pa),
-		maxi(0, pm + stats.bonus_pm),
+		pv,
+		pa,
+		pm,
 		cellule,
-		equipe
+		equipe,
+		caracteristiques
 	)
 
-	entite.caracteristiques = stats
 	entite.sorts.assign(sorts)
 
 	return entite

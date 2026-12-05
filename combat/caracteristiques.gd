@@ -1,6 +1,72 @@
 class_name Caracteristiques
 extends Resource
 
+enum Type {
+	VITALITE,
+	CONCENTRATION,
+	PORTEE,
+	BONUS_PA,
+	BONUS_PM,
+	EMPRISE,
+	ROUGE,
+	BLEU,
+	JAUNE,
+	VERT,
+	MAUVE,
+	INTENSITE,
+	DENSITE_ROUGE,
+	DENSITE_BLEU,
+	DENSITE_JAUNE,
+	DENSITE_VERT,
+	DENSITE_MAUVE,
+	CRITIQUE,
+	AMPLIFICATION
+}
+
+const PROPRIETES := [
+	&"vitalite",
+	&"concentration",
+	&"portee",
+	&"bonus_pa",
+	&"bonus_pm",
+	&"emprise",
+	&"rouge",
+	&"bleu",
+	&"jaune",
+	&"vert",
+	&"mauve",
+	&"intensite",
+	&"densite_rouge",
+	&"densite_bleu",
+	&"densite_jaune",
+	&"densite_vert",
+	&"densite_mauve",
+	&"critique",
+	&"amplification"
+]
+
+const LIBELLES := [
+	"Vitalité",
+	"Concentration",
+	"Portée",
+	"PA max",
+	"PM max",
+	"Emprise",
+	"Puissance rouge",
+	"Puissance bleue",
+	"Puissance jaune",
+	"Puissance verte",
+	"Puissance mauve",
+	"Intensité",
+	"Densité rouge",
+	"Densité bleue",
+	"Densité jaune",
+	"Densité verte",
+	"Densité mauve",
+	"Critique",
+	"Amplification critique"
+]
+
 @export_group("Caractéristiques secondaires")
 @export var vitalite := 0
 @export var concentration := 0
@@ -49,3 +115,17 @@ func densite(couleur: int) -> int:
 		4: return densite_mauve
 
 	return 0
+
+
+func valeur(type: Type) -> int:
+	var propriete: StringName = PROPRIETES[type]
+	return int(get(propriete))
+
+
+func modifier(type: Type, variation: int) -> void:
+	var propriete: StringName = PROPRIETES[type]
+	set(propriete, valeur(type) + variation)
+
+
+static func nom_caracteristique(type: Type) -> String:
+	return LIBELLES[type]
