@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cgg2gkn4pc3kc"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_3ghi2"]
+[ext_resource type="Script" uid="uid://dkl4obpf1ddnr" path="res://sorts/effet_zone_persistante.gd" id="2_3ghi2"]
+[ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_4wwy5"]
+[ext_resource type="Texture2D" uid="uid://dbqwrf72ib6wy" path="res://icones/sorts/flambeur/trappe.png" id="3_4wwy5"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="5_hfmxl"]
+[ext_resource type="Script" uid="uid://b2285fw18v55j" path="res://sorts/zone_effet.gd" id="5_n1gya"]
+
+[sub_resource type="Resource" id="Resource_rr4vg"]
+script = ExtResource("2_4wwy5")
+degats_min = 27
+degats_max = 35
+couleur = 2
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
+[sub_resource type="Resource" id="Resource_q64u5"]
+script = ExtResource("2_3ghi2")
+nom = "Piegé"
+type = 1
+visibilite = 2
+declencheurs = 4
+effets_associes = Array[ExtResource("1_3ghi2")]([SubResource("Resource_rr4vg")])
+metadata/_custom_type_script = "uid://dkl4obpf1ddnr"
+
+[sub_resource type="Resource" id="Resource_4kda0"]
+script = ExtResource("5_n1gya")
+rayon_max = 5
+metadata/_custom_type_script = "uid://b2285fw18v55j"
+
+[resource]
+script = ExtResource("5_hfmxl")
+nom = "Éclat"
+icone = ExtResource("3_4wwy5")
+portee_max = 8
+portee_flexible = true
+zone_effet = SubResource("Resource_4kda0")
+lancers_par_tour = 2
+lancer_en_ligne = true
+effets = Array[ExtResource("1_3ghi2")]([SubResource("Resource_q64u5")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

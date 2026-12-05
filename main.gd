@@ -79,6 +79,8 @@ var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
 var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
+var vue_zones := ZonesPersistantesVue.new()
+
 
 func _ready():
 	mob.ajouter_bouclier(100, 999) # Testing
@@ -147,6 +149,7 @@ func _ready():
 	timeline.initialiser_infobulle($CanvasLayer)
 	mob.sorts.append(MORSURE)
 	mob.ia = IaAggressive.new()
+	add_child(vue_zones)
 	rafraichir()
 
 	if not tour_du_joueur():
@@ -453,13 +456,25 @@ func annuler_sort():
 
 
 func lancer_sort(cellule: Vector2i):
-	if not etat.lancer_sort(sort_selectionne, cellule):
+	if not etat.lancer_sort(
+		sort_selectionne,
+		cellule
+	):
 		return
 
-	nettoyer_morts()
 	sort_selectionne = null
+
 	await animer_deplacements_forces()
+
+	nettoyer_morts()
+
 	rafraichir()
+
+	if (
+		not etat.combat_termine()
+		and not tour_du_joueur()
+	):
+		await jouer_tours_adverses()
 
 
 func nettoyer_morts():
@@ -471,29 +486,63 @@ func nettoyer_morts():
 			socles.erase(entite)
 
 
-func deplacer_entite_active(destination: Vector2i):
+func deplacer_entite_active(
+	destination: Vector2i
+) -> void:
 	var entite := etat.entite_active()
-	var chemin := etat.deplacer(destination)
 
-	if chemin.is_empty():
+	if entite == null or etat.combat_termine():
 		return
 
-	var vue: EntiteVue = noeuds[entite]
-	vue.jouer_marche()
+	var chemin := etat.chemin_deplacement(
+		entite,
+		destination
+	)
 
-	var tween := create_tween()
+	if chemin.size() < 2:
+		return
+
+	var joueur := entite.equipe == 0
+
+	en_mouvement = true
+
+	effacer_dalles()
+	masquer_infos_survol()
 
 	for i in range(1, chemin.size()):
-		var depart := chemin[i - 1]
+		if etat.combat_termine():
+			break
+
+		if etat.entite_active() != entite:
+			break
+
+		if entite.pv <= 0:
+			break
+
+		var depart := entite.cellule
 		var arrivee := chemin[i]
 
-		var perte_emprise := maxi(
-			0, etat.cout_pas(entite, depart, arrivee) - 1
+		if grille.distance(depart, arrivee) != 1:
+			break
+
+		if not etat.cellule_libre(arrivee):
+			break
+
+		var cout := etat.cout_pas(
+			entite,
+			depart,
+			arrivee
 		)
 
-		tween.tween_callback(
-			vue.regarder.bind(arrivee - depart)
-		)
+		if entite.pm < cout:
+			break
+
+		var vue: EntiteVue = noeuds[entite]
+
+		vue.jouer_marche()
+		vue.regarder(arrivee - depart)
+
+		var tween := create_tween()
 
 		tween.tween_property(
 			vue,
@@ -502,20 +551,46 @@ func deplacer_entite_active(destination: Vector2i):
 			DUREE_PAR_CASE
 		)
 
-		if perte_emprise > 0:
-			var coup := Coup.variation(
-				entite,
-				Coup.Nature.PM,
-				-perte_emprise
-			)
+		await tween.finished
 
-			tween.tween_callback(
-				affichage_coups.afficher_un.bind(coup)
+		# Résoudre le déplacement et ses effets.
+		if not etat.deplacer_un_pas(entite, arrivee):
+			vue.position = position_entite(
+				entite.cellule
 			)
+			break
 
-	en_mouvement = true
-	effacer_dalles()
-	tween.finished.connect(fin_deplacement)
+		await animer_deplacements_forces()
+
+		en_mouvement = true
+
+		nettoyer_morts()
+
+		vue_zones.actualiser(
+			etat,
+			flambeur.equipe
+		)
+
+		hud.afficher(flambeur)
+
+		if entite.pv <= 0:
+			break
+
+		# Un piège a interrompu le trajet
+		# avec un déplacement forcé.
+		if entite.cellule != arrivee:
+			break
+
+	en_mouvement = false
+
+	rafraichir()
+
+	if (
+		joueur
+		and not etat.combat_termine()
+		and not tour_du_joueur()
+	):
+		await jouer_tours_adverses()
 
 
 func fin_deplacement():
@@ -531,6 +606,8 @@ func _on_fin_de_tour():
 
 	etat.fin_de_tour()
 
+	await animer_deplacements_forces()
+
 	nettoyer_morts()
 
 	temps_restant = DUREE_TOUR
@@ -538,6 +615,7 @@ func _on_fin_de_tour():
 	rafraichir()
 
 	await jouer_tours_adverses()
+	
 
 func jouer_tours_adverses() -> void:
 	while not etat.combat_termine() and not tour_du_joueur():
@@ -550,6 +628,8 @@ func jouer_tours_adverses() -> void:
 
 		if etat.entite_active() == entite:
 			etat.fin_de_tour()
+
+		await animer_deplacements_forces()
 
 		nettoyer_morts()
 		rafraichir()
@@ -582,12 +662,9 @@ func jouer_tour_ia():
 
 		match action["type"]:
 			"deplacer":
-				deplacer_entite_active(
+				await deplacer_entite_active(
 					action["cellule"]
 				)
-
-				while en_mouvement:
-					await get_tree().process_frame
 
 			"sort":
 				if not etat.lancer_sort(
@@ -596,9 +673,9 @@ func jouer_tour_ia():
 				):
 					return
 
-				nettoyer_morts()
-
 				await animer_deplacements_forces()
+
+				nettoyer_morts()
 
 				rafraichir()
 
@@ -610,6 +687,7 @@ func jouer_tour_ia():
 				return
 
 func rafraichir():
+	vue_zones.actualiser(etat, flambeur.equipe)
 	cache_previsualisations.clear()
 
 	hud.afficher(flambeur)

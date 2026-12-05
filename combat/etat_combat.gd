@@ -26,6 +26,7 @@ signal deplacement_force(
 
 var grille: Grille
 var entites: Array[Entite] = []
+var zones_persistantes: Array[ZonePersistante] = []
 var index_tour := 0
 var numero_tour := 1
 
@@ -223,26 +224,43 @@ func accessibles() -> Array[Vector2i]:
 
 func deplacer(destination: Vector2i) -> Array[Vector2i]:
 	var entite := entite_active()
-	var resultats := calculer_deplacements(entite)
-	var couts: Dictionary = resultats["couts"]
 
-	if not couts.has(destination):
+	if entite == null or combat_termine():
 		return []
 
-	var cout: int = couts[destination]
-
-	if cout < 1 or cout > entite.pm:
-		return []
-
-	var chemin := reconstruire_chemin(
-		entite, destination, resultats
+	var chemin := chemin_deplacement(
+		entite,
+		destination
 	)
 
-	entite.pm -= cout
-	entite.cellule = destination
-	mettre_a_jour_obstacles()
+	if chemin.size() < 2:
+		return []
 
-	return chemin
+	var parcouru: Array[Vector2i] = [
+		entite.cellule
+	]
+
+	for i in range(1, chemin.size()):
+		var suivante := chemin[i]
+
+		if not deplacer_un_pas(entite, suivante):
+			break
+
+		parcouru.append(suivante)
+
+		if entite.pv <= 0:
+			break
+
+		if entite.cellule != suivante:
+			break
+
+		if combat_termine():
+			break
+
+		if entite != entite_active():
+			break
+
+	return parcouru
 
 
 func cellule_libre(cellule: Vector2i) -> bool:
@@ -266,21 +284,34 @@ func deplacer_force(
 	if entite not in entites:
 		return false
 
+	if entite.pv <= 0:
+		return false
+
 	if not cellule_libre(destination):
 		return false
 
 	var depart := entite.cellule
 
 	grille.bloquer(depart, false)
+
 	entite.cellule = destination
+
 	mettre_a_jour_obstacles()
 
 	deplacement_force.emit(
-		entite, depart, destination, instantane
+		entite,
+		depart,
+		destination,
+		instantane
+	)
+
+	traiter_zones_deplacement(
+		entite,
+		depart,
+		destination
 	)
 
 	return true
-
 
 func deplacer_en_ligne(
 	entite: Entite,
@@ -290,18 +321,21 @@ func deplacer_en_ligne(
 	if absi(direction.x) + absi(direction.y) != 1:
 		return
 
-	var destination := entite.cellule
-
 	for i in maxi(0, nombre_cases):
-		var suivante := destination + direction
-
-		if not cellule_libre(suivante):
+		if entite.pv <= 0:
 			break
 
-		destination = suivante
+		var suivante := entite.cellule + direction
 
-	if destination != entite.cellule:
-		deplacer_force(entite, destination)
+		if not deplacer_force(
+			entite,
+			suivante
+		):
+			break
+
+		# Un piège ou glyphe a changé sa position.
+		if entite.cellule != suivante:
+			break
 		
 		
 func portee_max_effective(sort: Sort, lanceur: Entite) -> int:
@@ -354,10 +388,30 @@ func ciblage_valide(
 			if cible != lanceur:
 				return false
 
-	# Vérifier également les contraintes propres aux effets.
+	# Contraintes propres aux effets.
 	for effet in sort.effets:
+		if effet == null:
+			return false
+
 		if not effet.case_valide(self, lanceur, cellule):
 			return false
+
+		if effet is EffetZonePersistante:
+			var zone := cellules_zone(
+				sort,
+				lanceur.cellule,
+				cellule
+			)
+
+			var surface_valide := false
+
+			for case_zone in zone:
+				if not grille.est_infranchissable(case_zone):
+					surface_valide = true
+					break
+
+			if not surface_valide:
+				return false
 
 	return true
 	
@@ -445,7 +499,20 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	if cellule not in cellules_ciblables(sort):
 		return false
 
+	var zone := cellules_zone(
+		sort,
+		lanceur.cellule,
+		cellule
+	)
+
+	# Seules les zones déjà présentes peuvent
+	# réagir au lancement de ce sort.
+	var zones_avant: Array[ZonePersistante] = (
+		zones_persistantes.duplicate()
+	)
+
 	lanceur.pa -= sort.cout_pa
+
 	lanceur.lancers_ce_tour[sort] = (
 		lanceur.lancers_ce_tour.get(sort, 0) + 1
 	)
@@ -453,66 +520,57 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	if sort.relance > 0:
 		lanceur.relances[sort] = sort.relance
 
-	var zone := cellules_zone(
-		sort,
-		lanceur.cellule,
-		cellule
-	)
-
 	var touchees: Array[Entite] = []
 
 	for entite in entites:
-		if entite.cellule in zone:
+		if entite.pv > 0 and entite.cellule in zone:
 			touchees.append(entite)
 
-	var coups: Array[Coup] = []
+	# Effets directs.
+	appliquer_effets_aux_entites(
+		lanceur,
+		touchees,
+		sort.effets
+	)
 
-	for entite in touchees:
-		print("Sort : ", sort.nom, " | Nombre d'effets : ", sort.effets.size())
-
-		for effet in sort.effets:
-			print("Effet : ", effet.get_script().resource_path)
-			print("Filtre : ", effet.filtre, " | Autorisé : ", effet.concerne(lanceur, entite))
-
-			if effet.concerne(lanceur, entite):
-				var coup := effet.appliquer_en_combat(
-					self, lanceur, entite
-				)
-
-				if coup == null:
-					continue
-
-				if coup.bouclier_absorbe > 0:
-					var coup_bouclier := Coup.variation(
-						coup.cible,
-						Coup.Nature.BOUCLIER,
-						-coup.bouclier_absorbe
-					)
-
-					coup_bouclier.critique = coup.critique
-
-					coups.append(coup_bouclier)
-
-					# Le bouclier a absorbé tous les dégâts.
-					if coup.valeur == 0:
-						continue
-
-				coups.append(coup)
-
-	# Effets qui ciblent une case, même vide.
+	# Effets ciblant directement une case.
 	for effet in sort.effets:
+		if lanceur.pv <= 0:
+			break
+
+		if effet == null:
+			continue
+
+		if effet is EffetZonePersistante:
+			continue
+
 		effet.appliquer_sur_case(
-			self, lanceur, cellule
+			self,
+			lanceur,
+			cellule
 		)
 
-	coups_infliges.emit(coups)
+	# Réactions des anciennes zones au sort reçu.
+	traiter_zones_sort(zone, zones_avant)
 
-	for entite in touchees:
-		if entite.pv <= 0:
-			retirer(entite)
+	# Création des nouvelles zones.
+	for effet in sort.effets:
+		if lanceur.pv <= 0:
+			break
+
+		var effet_zone := effet as EffetZonePersistante
+
+		if effet_zone != null:
+			effet_zone.poser(
+				self,
+				lanceur,
+				zone
+			)
+
+	finaliser_action(lanceur)
 
 	return true
-
+	
 
 func retirer(entite: Entite) -> void:
 	var index := entites.find(entite)
@@ -550,11 +608,19 @@ func fin_de_tour() -> void:
 		Poison.Moment.FIN_TOUR
 	)
 
-	if sortant.pv <= 0:
-		# L'entité suivante prend automatiquement sa place.
-		retirer(sortant)
+	# Zones persistantes de fin de tour.
+	if sortant.pv > 0:
+		traiter_zones_tour(
+			sortant,
+			ZonePersistante.Declencheur.FIN_TOUR
+		)
 
-	else:
+	retirer_entites_mortes()
+
+	if combat_termine():
+		return
+
+	if sortant in entites:
 		sortant.pa = sortant.pa_max
 		sortant.pm = sortant.pm_max
 		sortant.lancers_ce_tour.clear()
@@ -566,19 +632,8 @@ func fin_de_tour() -> void:
 		if index_tour == 0:
 			numero_tour += 1
 
-	# Rechercher la prochaine entité capable de jouer.
-	while not combat_termine():
-		var entite := entite_active()
+	preparer_tour_actif()
 
-		commencer_tour(entite)
-
-		if entite.pv > 0:
-			break
-
-		# Le poison a tué l'entité avant qu'elle joue.
-		retirer(entite)
-
-	mettre_a_jour_obstacles()
 
 func mettre_a_jour_obstacles():
 	for entite in entites:
@@ -874,3 +929,346 @@ func combat_termine() -> bool:
 			return false
 
 	return true
+
+
+func expirer_zones() -> void:
+	for zone in zones_persistantes.duplicate():
+		if (
+			numero_tour >= zone.round_expiration
+			or zone.lanceur.pv <= 0
+		):
+			zones_persistantes.erase(zone)
+
+
+func appliquer_effets_aux_entites(
+	lanceur: Entite,
+	cibles: Array[Entite],
+	effets: Array[Effet]
+) -> void:
+	var coups: Array[Coup] = []
+
+	for cible in cibles:
+		for effet in effets:
+			if lanceur.pv <= 0:
+				break
+
+			if cible.pv <= 0 or cible not in entites:
+				break
+
+			if effet == null:
+				continue
+
+			if effet is EffetZonePersistante:
+				continue
+
+			if not effet.concerne(lanceur, cible):
+				continue
+
+			var coup := effet.appliquer_en_combat(
+				self,
+				lanceur,
+				cible
+			)
+
+			if coup == null:
+				continue
+
+			if coup.bouclier_absorbe > 0:
+				var coup_bouclier := Coup.variation(
+					coup.cible,
+					Coup.Nature.BOUCLIER,
+					-coup.bouclier_absorbe
+				)
+
+				coup_bouclier.critique = coup.critique
+
+				coups.append(coup_bouclier)
+
+				if coup.valeur == 0:
+					continue
+
+			coups.append(coup)
+
+	if not coups.is_empty():
+		coups_infliges.emit(coups)
+
+
+func activer_zone(
+	zone: ZonePersistante,
+	declencheurs: Array[Entite]
+) -> void:
+	if zone not in zones_persistantes:
+		return
+
+	if zone.en_declenchement:
+		return
+
+	if zone.lanceur.pv <= 0:
+		return
+
+	zone.en_declenchement = true
+
+	var cibles: Array[Entite] = []
+
+	if zone.cibles == ZonePersistante.Cibles.ZONE_ENTIERE:
+		for entite in entites:
+			if entite.pv <= 0:
+				continue
+
+			if entite.cellule in zone.cellules:
+				cibles.append(entite)
+
+	# Inclure également le déclencheur,
+	# notamment lorsqu'il sort de la zone.
+	for entite in declencheurs:
+		if entite.pv > 0 and entite not in cibles:
+			cibles.append(entite)
+
+	# Consommer le piège AVANT ses effets.
+	# Cela empêche les déclenchements récursifs.
+	if zone.type == ZonePersistante.Type.PIEGE:
+		zones_persistantes.erase(zone)
+
+	appliquer_effets_aux_entites(
+		zone.lanceur,
+		cibles,
+		zone.effets
+	)
+
+	zone.en_declenchement = false
+
+
+func traiter_zones_deplacement(
+	entite: Entite,
+	depart: Vector2i,
+	destination: Vector2i
+) -> void:
+	var zones_avant: Array[ZonePersistante] = (
+		zones_persistantes.duplicate()
+	)
+
+	var declencheurs: Array[Entite] = [entite]
+
+	# Les sorties sont traitées avant les entrées.
+	for evenement in [
+		ZonePersistante.Declencheur.SORTIE,
+		ZonePersistante.Declencheur.ENTREE
+	]:
+		for zone in zones_avant:
+			if entite.pv <= 0:
+				return
+
+			# Un effet a déplacé l'entité ailleurs.
+			if entite.cellule != destination:
+				return
+
+			if zone not in zones_persistantes:
+				continue
+
+			if not zone.reagit_a(evenement):
+				continue
+
+			if not zone.concerne(entite):
+				continue
+
+			var etait_dedans := (
+				depart in zone.cellules
+			)
+
+			var est_dedans := (
+				destination in zone.cellules
+			)
+
+			var entre := (
+				not etait_dedans and est_dedans
+			)
+
+			var sort := (
+				etait_dedans and not est_dedans
+			)
+
+			if (
+				evenement == ZonePersistante.Declencheur.ENTREE
+				and entre
+			):
+				activer_zone(zone, declencheurs)
+
+			elif (
+				evenement == ZonePersistante.Declencheur.SORTIE
+				and sort
+			):
+				activer_zone(zone, declencheurs)
+
+
+func traiter_zones_tour(
+	entite: Entite,
+	evenement: int
+) -> void:
+	var declencheurs: Array[Entite] = [entite]
+
+	for zone in zones_persistantes.duplicate():
+		if entite.pv <= 0:
+			break
+
+		if zone not in zones_persistantes:
+			continue
+
+		if not zone.reagit_a(evenement):
+			continue
+
+		if not zone.concerne(entite):
+			continue
+
+		if entite.cellule not in zone.cellules:
+			continue
+
+		activer_zone(zone, declencheurs)
+
+
+func traiter_zones_sort(
+	cellules_sort: Array[Vector2i],
+	zones_avant: Array[ZonePersistante]
+) -> void:
+	for zone in zones_avant:
+		if zone not in zones_persistantes:
+			continue
+
+		if not zone.reagit_a(
+			ZonePersistante.Declencheur.SORT_RECU
+		):
+			continue
+
+		var intersection: Array[Vector2i] = []
+
+		for cellule in cellules_sort:
+			if cellule in zone.cellules:
+				intersection.append(cellule)
+
+		if intersection.is_empty():
+			continue
+
+		var declencheurs: Array[Entite] = []
+
+		for entite in entites:
+			if (
+				entite.pv > 0
+				and entite.cellule in intersection
+			):
+				declencheurs.append(entite)
+
+		activer_zone(zone, declencheurs)
+
+
+func deplacer_un_pas(
+	entite: Entite,
+	destination: Vector2i
+) -> bool:
+	if combat_termine():
+		return false
+
+	if entite != entite_active():
+		return false
+
+	if entite.pv <= 0:
+		return false
+
+	if grille.distance(entite.cellule, destination) != 1:
+		return false
+
+	if not cellule_libre(destination):
+		return false
+
+	var depart := entite.cellule
+
+	var cout := cout_pas(
+		entite,
+		depart,
+		destination
+	)
+
+	if entite.pm < cout:
+		return false
+
+	entite.pm -= cout
+
+	grille.bloquer(depart, false)
+
+	entite.cellule = destination
+
+	mettre_a_jour_obstacles()
+
+	# Afficher les PM perdus à cause de l'Emprise.
+	if cout > 1:
+		var coups: Array[Coup] = [
+			Coup.variation(
+				entite,
+				Coup.Nature.PM,
+				-(cout - 1)
+			)
+		]
+
+		coups_infliges.emit(coups)
+
+	traiter_zones_deplacement(
+		entite,
+		depart,
+		destination
+	)
+
+	finaliser_action(entite)
+
+	return true
+
+
+func retirer_entites_mortes() -> void:
+	var active := entite_active()
+
+	# Retirer d'abord les autres entités pour
+	# préserver correctement l'ordre de jeu.
+	for entite in entites.duplicate():
+		if entite != active and entite.pv <= 0:
+			retirer(entite)
+
+	if active != null and active.pv <= 0:
+		retirer(active)
+
+	# Les zones de lanceurs morts disparaissent.
+	for zone in zones_persistantes.duplicate():
+		if zone.lanceur.pv <= 0:
+			zones_persistantes.erase(zone)
+
+
+func preparer_tour_actif() -> void:
+	while not combat_termine():
+		expirer_zones()
+
+		var entite := entite_active()
+
+		# Traitements existants : états, boucliers,
+		# caractéristiques et poisons.
+		commencer_tour(entite)
+
+		if entite.pv > 0:
+			traiter_zones_tour(
+				entite,
+				ZonePersistante.Declencheur.DEBUT_TOUR
+			)
+
+		retirer_entites_mortes()
+
+		if entite in entites:
+			break
+
+	mettre_a_jour_obstacles()
+
+
+func finaliser_action(acteur: Entite) -> void:
+	retirer_entites_mortes()
+
+	if combat_termine():
+		return
+
+	if acteur not in entites:
+		preparer_tour_actif()
+
+	mettre_a_jour_obstacles()
