@@ -143,6 +143,7 @@ func _ready():
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	barre_sorts.initialiser_infobulle($CanvasLayer)
+	timeline.initialiser_infobulle($CanvasLayer)
 	mob.sorts.append(MORSURE)
 	mob.ia = IaAggressive.new()
 	rafraichir()

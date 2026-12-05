@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://daxblvtqerf1v"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_ga2v6"]
+[ext_resource type="Script" uid="uid://wovpsseejlw6" path="res://sorts/effet_gain_pa.gd" id="2_b0uu4"]
+[ext_resource type="Script" uid="uid://bkcufm47k6sco" path="res://sorts/effet_gain_pm.gd" id="3_avasf"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_avasf"]
+[ext_resource type="Texture2D" uid="uid://ddycad0dsac04" path="res://icones/sorts/flambeur/mise_au_point.png" id="4_b0uu4"]
+
+[sub_resource type="Resource" id="Resource_mafdp"]
+script = ExtResource("2_b0uu4")
+filtre = 1
+metadata/_custom_type_script = "uid://wovpsseejlw6"
+
+[sub_resource type="Resource" id="Resource_e0unf"]
+script = ExtResource("3_avasf")
+nombre_pm = 1
+metadata/_custom_type_script = "uid://bkcufm47k6sco"
+
+[resource]
+script = ExtResource("4_avasf")
+nom = "Mmise au point"
+icone = ExtResource("4_b0uu4")
+cout_pa = 1
+portee_min = 0
+portee_max = 0
+rayon_zone = 2
+lancers_par_tour = 1
+relance = 2
+ciblage = 4
+effets = Array[ExtResource("1_ga2v6")]([SubResource("Resource_mafdp"), SubResource("Resource_e0unf")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"
