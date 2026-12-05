@@ -54,6 +54,11 @@ var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
 var materiaux_base := {}
+var mat_emprise := StandardMaterial3D.new()
+var mat_emprise_bloquee := StandardMaterial3D.new()
+
+var cache_previsualisations := {}
+var derniere_case_survolee := Vector2i(-1, -1)
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
 var portee_sans_vue: Array[Vector2i] = []
@@ -77,6 +82,9 @@ var affichage_coups: AffichageCoups
 func _ready():
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
+	mat_emprise.albedo_color = Color(0.85, 0.82, 0.35)
+	mat_emprise_bloquee.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_emprise_bloquee.albedo_color = Color(0.85, 0.2, 0.2, 0.55)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
 	mat_sans_vue.albedo_color = Color(0.35, 0.42, 0.55)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
@@ -340,18 +348,24 @@ func _process(delta):
 		socles[entite].position = noeuds[entite].position + Vector3(
 			0, HAUTEUR_SOCLE, 0
 		)
+
 	if tour_du_joueur():
 		temps_restant = max(0.0, temps_restant - delta)
+
 		if temps_restant <= 0.0:
 			_on_fin_de_tour()
+
 	bouton_fin_tour.mettre_a_jour(
-		temps_restant, DUREE_TOUR, tour_du_joueur(), etat.entite_active().nom
+		temps_restant,
+		DUREE_TOUR,
+		tour_du_joueur(),
+		etat.entite_active().nom
 	)
 
-func _unhandled_input(event):
-	if event is InputEventMouseMotion:
-		afficher_info_survol(clic_vers_cellule(event.position))
+	actualiser_survol()
 
+
+func _unhandled_input(event):
 	if en_mouvement or not tour_du_joueur():
 		return
 
@@ -361,18 +375,17 @@ func _unhandled_input(event):
 
 		elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
 			var index: int = posmod(event.keycode - KEY_1, 10)
+
 			if index < sorts_flambeur.size():
 				selectionner_sort(sorts_flambeur[index])
 
 		elif event.keycode == KEY_ESCAPE:
 			annuler_sort()
 
-	elif event is InputEventMouseMotion:
-		afficher_dalles(clic_vers_cellule(event.position))
-
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			annuler_sort()
+
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			clic_gauche(clic_vers_cellule(event.position))
 
@@ -542,14 +555,23 @@ func jouer_tour_ia():
 
 
 func rafraichir():
+	cache_previsualisations.clear()
+
 	hud.afficher(flambeur)
 	timeline.afficher(etat.ordre_de_jeu(), portraits)
-	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
+
+	barre_sorts.mettre_a_jour(
+		etat, flambeur, sort_selectionne
+	)
+
 	compteur_tours.text = "Tour %d" % etat.numero_tour
+
 	mettre_a_jour_socles()
+
 	accessibles.clear()
 	portee.clear()
 	portee_sans_vue.clear()
+
 	if tour_du_joueur():
 		if sort_selectionne != null:
 			for cellule in etat.cellules_a_portee(sort_selectionne):
@@ -559,9 +581,9 @@ func rafraichir():
 					portee_sans_vue.append(cellule)
 		else:
 			accessibles = etat.accessibles()
-	afficher_dalles(Vector2i(-1, -1))
+
 	actualiser_animations()
-	afficher_info_survol(clic_vers_cellule(get_viewport().get_mouse_position()))
+	actualiser_survol(true)
 
 
 func actualiser_animations():
@@ -589,30 +611,49 @@ func effacer_dalles():
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
 
-	for cellule in portee:
-		dalles[cellule].material_override = mat_portee
+	if en_mouvement:
+		return
 
-	for cellule in portee_sans_vue:
-		dalles[cellule].material_override = mat_sans_vue
+	# Priorité 1 : portée et zone du sort sélectionné.
+	if sort_selectionne != null:
+		for cellule in portee:
+			dalles[cellule].material_override = mat_portee
 
-	for cellule in accessibles:
-		dalles[cellule].material_override = mat_accessible
+		for cellule in portee_sans_vue:
+			dalles[cellule].material_override = mat_sans_vue
 
-	if sort_selectionne != null and survol in portee:
-		if etat.ciblage_valide(
-			sort_selectionne,
-			etat.entite_active(),
-			survol
-		):
-			var zone := grille.cellules_dans_rayon(
-				survol, 0, sort_selectionne.rayon_zone
-			)
+		if survol in portee:
+			if etat.ciblage_valide(
+				sort_selectionne,
+				etat.entite_active(),
+				survol
+			):
+				var zone := grille.cellules_dans_rayon(
+					survol, 0, sort_selectionne.rayon_zone
+				)
 
-			for cellule in zone:
-				dalles[cellule].material_override = mat_zone
+				for cellule in zone:
+					dalles[cellule].material_override = mat_zone
 
-	elif survol in accessibles:
-		var entite := etat.entite_active()
+		return
+
+	# Priorité 2 : déplacements de l'entité survolée.
+	var entite_survolee := etat.entite_sur(survol)
+
+	if entite_survolee != null:
+		afficher_previsualisation_deplacements(entite_survolee)
+		return
+
+	# Priorité 3 : déplacements habituels du joueur actif.
+	if not tour_du_joueur():
+		return
+
+	var entite := etat.entite_active()
+
+	afficher_previsualisation_deplacements(entite)
+
+	# Priorité 4 : chemin vers la case libre survolée.
+	if survol in accessibles:
 		var chemin := etat.chemin_deplacement(entite, survol)
 
 		for cellule in chemin.slice(1):
@@ -676,3 +717,47 @@ func animer_deplacements_forces() -> void:
 		effacer_dalles()
 		await tween.finished
 		en_mouvement = false
+
+
+func afficher_previsualisation_deplacements(entite: Entite) -> void:
+	if not cache_previsualisations.has(entite):
+		cache_previsualisations[entite] = (
+			etat.previsualiser_deplacements(entite)
+		)
+
+	var previsualisation: Dictionary = cache_previsualisations[entite]
+
+	for cellule in previsualisation:
+		match previsualisation[cellule]:
+			EtatCombat.TypeCaseDeplacement.NORMALE:
+				dalles[cellule].material_override = mat_accessible
+
+			EtatCombat.TypeCaseDeplacement.AVEC_EMPRISE:
+				dalles[cellule].material_override = mat_emprise
+
+			EtatCombat.TypeCaseDeplacement.BLOQUEE_EMPRISE:
+				dalles[cellule].material_override = mat_emprise_bloquee
+
+
+func actualiser_survol(force: bool = false) -> void:
+	if en_mouvement:
+		info_survol.masquer()
+		return
+
+	var cellule := Vector2i(-1, -1)
+
+	var souris := get_viewport().get_mouse_position()
+
+	if (
+		get_viewport().gui_get_hovered_control() == null
+		and get_viewport().get_visible_rect().has_point(souris)
+	):
+		cellule = clic_vers_cellule(souris)
+
+	if not force and cellule == derniere_case_survolee:
+		return
+
+	derniere_case_survolee = cellule
+
+	afficher_info_survol(cellule)
+	afficher_dalles(cellule)

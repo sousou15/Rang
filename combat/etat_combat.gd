@@ -2,6 +2,12 @@ class_name EtatCombat
 extends RefCounted
 
 
+enum TypeCaseDeplacement {
+	NORMALE,
+	AVEC_EMPRISE,
+	BLOQUEE_EMPRISE
+}
+
 const DIRECTIONS_DEPLACEMENT: Array[Vector2i] = [
 	Vector2i(1, 0),
 	Vector2i(-1, 0),
@@ -80,7 +86,10 @@ func cout_pas(
 	return 1 + emprise_max
 
 
-func calculer_deplacements(entite: Entite) -> Dictionary:
+func calculer_deplacements(
+	entite: Entite,
+	avec_emprise: bool = true
+) -> Dictionary:
 	var couts := {}
 	var precedents := {}
 	var ouverts: Array[Vector2i] = [entite.cellule]
@@ -88,7 +97,6 @@ func calculer_deplacements(entite: Entite) -> Dictionary:
 	couts[entite.cellule] = 0
 
 	while not ouverts.is_empty():
-		# Chercher la case dont le coût est le plus faible
 		var meilleur_index := 0
 
 		for i in range(1, ouverts.size()):
@@ -103,9 +111,12 @@ func calculer_deplacements(entite: Entite) -> Dictionary:
 			if not cellule_libre(voisine):
 				continue
 
-			var nouveau_cout: int = (
-				couts[cellule] + cout_pas(entite, cellule, voisine)
-			)
+			var cout_etape := 1
+
+			if avec_emprise:
+				cout_etape = cout_pas(entite, cellule, voisine)
+
+			var nouveau_cout: int = couts[cellule] + cout_etape
 
 			if nouveau_cout > entite.pm:
 				continue
@@ -145,6 +156,34 @@ func reconstruire_chemin(
 		chemin.push_front(cellule)
 
 	return chemin
+
+
+func previsualiser_deplacements(entite: Entite) -> Dictionary:
+	var resultat := {}
+
+	if entite == null or entite.pv <= 0 or entite.pm <= 0:
+		return resultat
+
+	var avec_emprise := calculer_deplacements(entite, true)
+	var sans_emprise := calculer_deplacements(entite, false)
+
+	var couts_reels: Dictionary = avec_emprise["couts"]
+	var couts_normaux: Dictionary = sans_emprise["couts"]
+
+	for cellule in couts_normaux:
+		if cellule == entite.cellule:
+			continue
+
+		if not couts_reels.has(cellule):
+			resultat[cellule] = TypeCaseDeplacement.BLOQUEE_EMPRISE
+
+		elif couts_reels[cellule] > couts_normaux[cellule]:
+			resultat[cellule] = TypeCaseDeplacement.AVEC_EMPRISE
+
+		else:
+			resultat[cellule] = TypeCaseDeplacement.NORMALE
+
+	return resultat
 
 
 func chemin_deplacement(
