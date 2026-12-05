@@ -442,8 +442,10 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	if sort.relance > 0:
 		lanceur.relances[sort] = sort.relance
 
-	var zone := grille.cellules_dans_rayon(
-		cellule, 0, sort.rayon_zone
+	var zone := cellules_zone(
+		sort,
+		lanceur.cellule,
+		cellule
 	)
 
 	var touchees: Array[Entite] = []
@@ -578,8 +580,10 @@ func previsualiser_degats(
 	if cellule not in cellules_ciblables(sort):
 		return resultat
 
-	var zone := grille.cellules_dans_rayon(
-		cellule, 0, sort.rayon_zone
+	var zone := cellules_zone(
+		sort,
+		lanceur.cellule,
+		cellule
 	)
 
 	var chance := clampi(
@@ -711,5 +715,26 @@ func previsualiser_degats(
 			"critique_conditionnel": mode_critique and chance < 100,
 			"approximatif": approximatif
 		}
+
+	return resultat
+
+
+func cellules_zone(
+	sort: Sort,
+	origine: Vector2i,
+	cible: Vector2i
+) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+
+	var zone := sort.zone_effective()
+
+	for cellule in zone.cellules(origine, cible):
+		if cellule.x < 0 or cellule.x >= grille.largeur:
+			continue
+
+		if cellule.y < 0 or cellule.y >= grille.hauteur:
+			continue
+
+		resultat.append(cellule)
 
 	return resultat

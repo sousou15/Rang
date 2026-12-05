@@ -74,14 +74,69 @@ func distance_ennemi_proche(
 
 # Premier sort lançable qui touche un ennemi depuis "origine"
 func meilleur_tir(
-	etat: EtatCombat, entite: Entite, origine: Vector2i, ennemis: Array[Entite]
+	etat: EtatCombat,
+	entite: Entite,
+	origine: Vector2i,
+	ennemis: Array[Entite]
 ) -> Dictionary:
 	for sort in entite.sorts:
 		if not etat.peut_lancer(entite, sort):
 			continue
+
+		var candidats: Array[Vector2i] = []
+
+		# Priorité aux tirs directs.
 		for ennemi in ennemis:
-			if peut_toucher(etat, entite, sort, origine, ennemi.cellule):
-				return {"sort": sort, "cellule": ennemi.cellule}
+			candidats.append(ennemi.cellule)
+
+		# Chercher également les tirs indirects de zone.
+		if sort.zone_effet != null or sort.rayon_zone > 0:
+			var cellules := etat.grille.cellules_dans_rayon(
+				origine,
+				sort.portee_min,
+				etat.portee_max_effective(sort, entite)
+			)
+
+			for cellule in cellules:
+				if cellule not in candidats:
+					candidats.append(cellule)
+
+		for cellule in candidats:
+			# Pendant une simulation de déplacement,
+			# éviter les ambiguïtés d'occupation.
+			if origine != entite.cellule:
+				if cellule == origine or cellule == entite.cellule:
+					continue
+
+			if not peut_toucher(
+				etat, entite, sort, origine, cellule
+			):
+				continue
+
+			var zone := etat.cellules_zone(
+				sort,
+				origine,
+				cellule
+			)
+
+			for ennemi in ennemis:
+				if ennemi.cellule not in zone:
+					continue
+
+				for effet in sort.effets:
+					if effet == null:
+						continue
+
+					if effet is EffetDeplacement:
+						if effet.type_deplacement == EffetDeplacement.TypeDeplacement.TELEPORTATION:
+							continue
+
+					if effet.concerne(entite, ennemi):
+						return {
+							"sort": sort,
+							"cellule": cellule
+						}
+
 	return {}
 
 
