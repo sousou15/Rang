@@ -11,6 +11,7 @@ enum Ciblage {
 }
 
 @export var nom := ""
+@export_multiline var description := ""
 @export var icone: Texture2D
 @export var cout_pa := 3
 @export var portee_min := 1

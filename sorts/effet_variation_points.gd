@@ -62,3 +62,22 @@ func appliquer_points(
 		nature,
 		variation_effective
 	)
+
+
+func infos_points(
+	nature: Coup.Nature,
+	variation: int
+) -> Dictionary:
+	var unite := "PA" if nature == Coup.Nature.PA else "PM"
+
+	var signe := "+" if variation >= 0 else "-"
+
+	return {
+		"type": unite.to_lower(),
+		"texte": "%s%d %s" % [
+			signe,
+			absi(variation),
+			unite
+		],
+		"detail": "Variation immédiate"
+	}

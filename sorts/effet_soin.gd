@@ -33,3 +33,16 @@ func appliquer(_lanceur: Entite, cible: Entite) -> Coup:
 		COULEUR_SOIN,
 		true
 	)
+
+
+func infos_infobulle(_lanceur: Entite) -> Dictionary:
+	var minimum := maxi(0, soins_min)
+	var maximum := maxi(minimum, soins_max)
+
+	return {
+		"type": "soin",
+		"texte": "+%d à %d PV" % [
+			minimum, maximum
+		],
+		"detail": "Limité aux PV manquants"
+	}
