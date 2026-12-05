@@ -561,3 +561,155 @@ func fin_de_tour():
 func mettre_a_jour_obstacles():
 	for entite in entites:
 		grille.bloquer(entite.cellule, entite != entite_active())
+
+
+func previsualiser_degats(
+	sort: Sort,
+	cellule: Vector2i,
+	critique: bool = false
+) -> Dictionary:
+	var resultat := {}
+
+	var lanceur := entite_active()
+
+	if not peut_lancer(lanceur, sort):
+		return resultat
+
+	if cellule not in cellules_ciblables(sort):
+		return resultat
+
+	var zone := grille.cellules_dans_rayon(
+		cellule, 0, sort.rayon_zone
+	)
+
+	var chance := clampi(
+		lanceur.caracteristiques.critique, 0, 100
+	)
+
+	var mode_critique := (
+		chance == 100 or (critique and chance > 0)
+	)
+
+	var lanceur_modifie := false
+
+	for cible in entites:
+		if cible.pv <= 0 or cible.cellule not in zone:
+			continue
+
+		var lignes: Array[Dictionary] = []
+
+		var bouclier_initial := cible.total_bouclier()
+
+		var bouclier_min := bouclier_initial
+		var bouclier_max := bouclier_initial
+
+		var total_brut_min := 0
+		var total_brut_max := 0
+
+		var modification_avant := lanceur_modifie
+		var approximatif := false
+
+		for effet in sort.effets:
+			if not effet.concerne(lanceur, cible):
+				continue
+
+			var effet_degats := effet as EffetDegats
+
+			if effet_degats == null:
+				if (
+					effet is EffetCaracteristique
+					or effet is EffetEtat
+					or effet is EffetBouclier
+					or effet is EffetSoin
+				):
+					modification_avant = true
+
+				if cible == lanceur and (
+					effet is EffetCaracteristique
+					or effet is EffetEtat
+				):
+					lanceur_modifie = true
+
+				continue
+
+			if modification_avant:
+				approximatif = true
+
+			var brut_min := effet_degats.calculer_degats(
+				lanceur,
+				cible,
+				effet_degats.degats_min,
+				mode_critique
+			)
+
+			var brut_max := effet_degats.calculer_degats(
+				lanceur,
+				cible,
+				effet_degats.degats_max,
+				mode_critique
+			)
+
+			# Dégâts après absorption du bouclier.
+			var perte_min := maxi(
+				0, brut_min - bouclier_max
+			)
+
+			var perte_max := maxi(
+				0, brut_max - bouclier_min
+			)
+
+			# Bouclier restant pour les lignes suivantes.
+			bouclier_min = maxi(
+				0, bouclier_min - brut_max
+			)
+
+			bouclier_max = maxi(
+				0, bouclier_max - brut_min
+			)
+
+			total_brut_min += brut_min
+			total_brut_max += brut_max
+
+			var densite := cible.caracteristiques.densite(
+				effet_degats.couleur
+			)
+
+			var coefficient := (
+				EffetDegats.multiplicateur_densite(densite)
+			)
+
+			var vulnerabilite := maxi(
+				0, roundi((coefficient - 1.0) * 100.0)
+			)
+
+			lignes.append({
+				"couleur": effet_degats.couleur,
+				"minimum": perte_min,
+				"maximum": perte_max,
+				"vulnerabilite": vulnerabilite
+			})
+
+		if lignes.is_empty():
+			continue
+
+		var total_min := maxi(
+			0, total_brut_min - bouclier_initial
+		)
+
+		var total_max := maxi(
+			0, total_brut_max - bouclier_initial
+		)
+
+		resultat[cible] = {
+			"lignes": lignes,
+			"bouclier_min": bouclier_initial - bouclier_max,
+			"bouclier_max": bouclier_initial - bouclier_min,
+			"total_min": total_min,
+			"total_max": total_max,
+			"fatal": total_min >= cible.pv and not approximatif,
+			"critique": mode_critique,
+			"critique_conditionnel": mode_critique and chance < 100,
+			"approximatif": approximatif
+		}
+
+	return resultat

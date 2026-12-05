@@ -25,7 +25,7 @@ bonus_pm = 1
 rouge = 100
 bleu = 50
 intensite = 20
-critique = 0
+critique = 25
 metadata/_custom_type_script = "uid://conhpna4sihi2"
 
 [resource]

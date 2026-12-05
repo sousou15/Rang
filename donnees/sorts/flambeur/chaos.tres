@@ -15,6 +15,10 @@ couleur = 4
 filtre = 2
 metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 
+[sub_resource type="Resource" id="Resource_kek77"]
+script = ExtResource("2_8j5d7")
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
 [sub_resource type="Resource" id="Resource_feo17"]
 script = ExtResource("3_pr3x4")
 metadata/_custom_type_script = "uid://7508nvauhfeq"
@@ -38,5 +42,5 @@ icone = ExtResource("4_8j5d7")
 cout_pa = 4
 portee_max = 4
 lancers_par_tour = 3
-effets = Array[ExtResource("1_pr3x4")]([SubResource("Resource_rcyvc"), SubResource("Resource_feo17"), SubResource("Resource_pr3x4"), SubResource("Resource_j8y6u")])
+effets = Array[ExtResource("1_pr3x4")]([SubResource("Resource_rcyvc"), SubResource("Resource_kek77"), SubResource("Resource_feo17"), SubResource("Resource_pr3x4"), SubResource("Resource_j8y6u")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

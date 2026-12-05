@@ -6,6 +6,13 @@ extends Effet
 @export_enum("Rouge", "Bleu", "Jaune", "Vert", "Mauve") var couleur := 0
 
 
+static func multiplicateur_densite(densite: int) -> float:
+	if densite >= 0:
+		return 100.0 / (100.0 + densite)
+
+	return 2.0 - 100.0 / (100.0 + absf(densite))
+
+
 func calculer_degats(
 	lanceur: Entite,
 	cible: Entite,
@@ -18,7 +25,7 @@ func calculer_degats(
 
 	if cible != null:
 		densite = cible.caracteristiques.densite(couleur)
-		print("Dégâts sur ", cible.nom, " | Couleur : ", couleur, " | Densité : ", densite)
+
 	var bonus_aura := lanceur.bonus_degats(couleur)
 
 	var multiplicateur := maxf(
@@ -27,14 +34,9 @@ func calculer_degats(
 
 	var degats_bruts := jet * multiplicateur + bonus_aura
 
-	var reduction := 1.0
-
-	if densite >= 0:
-		reduction = 100.0 / (100.0 + densite)
-	else:
-		reduction = 2.0 - 100.0 / (100.0 + absf(densite))
-
-	var degats := degats_bruts * reduction
+	var degats := (
+		degats_bruts * multiplicateur_densite(densite)
+	)
 
 	if critique:
 		var amplification := lanceur.caracteristiques.amplification
