@@ -19,7 +19,18 @@ var numero_tour := 1
 
 func _init(p_grille: Grille, p_entites: Array[Entite]):
 	grille = p_grille
-	entites = p_entites
+	entites = p_entites.duplicate()
+
+	entites.sort_custom(func(a: Entite, b: Entite) -> bool:
+		var concentration_a := a.caracteristiques.concentration
+		var concentration_b := b.caracteristiques.concentration
+
+		if concentration_a == concentration_b:
+			return p_entites.find(a) < p_entites.find(b)
+
+		return concentration_a > concentration_b
+	)
+
 	mettre_a_jour_obstacles()
 
 
@@ -114,13 +125,25 @@ func deplacer_en_ligne(
 	if destination != entite.cellule:
 		deplacer_force(entite, destination)
 		
+		
+func portee_max_effective(sort: Sort, lanceur: Entite) -> int:
+	if not sort.portee_flexible:
+		return sort.portee_max
 
+	return maxi(
+		sort.portee_min,
+		sort.portee_max + lanceur.caracteristiques.portee
+	)
+	
+	
 func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	var lanceur := entite_active()
 	var resultat: Array[Vector2i] = []
 
 	for cellule in grille.cellules_dans_rayon(
-		lanceur.cellule, sort.portee_min, sort.portee_max
+		lanceur.cellule,
+		sort.portee_min,
+		portee_max_effective(sort, lanceur)
 	):
 		if cellule in grille.obstacles:
 			continue

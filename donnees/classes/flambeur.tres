@@ -12,6 +12,11 @@
 
 [sub_resource type="Resource" id="Resource_kek77"]
 script = ExtResource("1_v6a58")
+vitalite = 200
+concentration = 100
+portee = 2
+bonus_pa = 2
+bonus_pm = 1
 rouge = 100
 bleu = 50
 intensite = 20
