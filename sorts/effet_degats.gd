@@ -14,7 +14,13 @@ func calculer_degats(
 ) -> int:
 	var puissance := lanceur.caracteristiques.puissance(couleur)
 	var intensite := lanceur.caracteristiques.intensite
-	var densite := maxi(0, cible.caracteristiques.densite(couleur))
+	var densite := 0
+
+	if cible != null:
+		densite = maxi(
+			0, cible.caracteristiques.densite(couleur)
+		)
+
 	var bonus_aura := lanceur.bonus_degats(couleur)
 
 	var multiplicateur := maxf(
@@ -31,6 +37,40 @@ func calculer_degats(
 		degats *= 1.0 + maxf(0.0, amplification) / 100.0
 
 	return maxi(0, roundi(degats))
+
+
+func infos_infobulle(lanceur: Entite) -> Dictionary:
+	var minimum := calculer_degats(
+		lanceur, null, degats_min
+	)
+
+	var maximum := calculer_degats(
+		lanceur, null, degats_max
+	)
+
+	var critique_min := calculer_degats(
+		lanceur, null, degats_min, true
+	)
+
+	var critique_max := calculer_degats(
+		lanceur, null, degats_max, true
+	)
+
+	return {
+		"type": "degats",
+		"couleur": couleur,
+		"texte": "%d à %d dégâts %s" % [
+			minimum,
+			maximum,
+			NOMS_COULEURS[couleur]
+		],
+		"detail": "Base : %d–%d | Critique : %d–%d" % [
+			degats_min,
+			degats_max,
+			critique_min,
+			critique_max
+		]
+	}
 
 
 func appliquer(lanceur: Entite, cible: Entite) -> Coup:

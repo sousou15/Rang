@@ -5,6 +5,10 @@ enum Filtre { ENNEMIS, ALLIES, TOUS }
 
 @export var filtre := Filtre.ENNEMIS
 
+const NOMS_COULEURS := [
+	"rouges", "bleus", "jaunes", "verts", "mauves"
+]
+
 
 func concerne(lanceur: Entite, entite: Entite) -> bool:
 	match filtre:
@@ -35,3 +39,21 @@ func case_valide(
 	_etat: EtatCombat, _lanceur: Entite, _cellule: Vector2i
 ) -> bool:
 	return true
+
+
+func nom_filtre() -> String:
+	match filtre:
+		Filtre.ENNEMIS:
+			return "Ennemis"
+		Filtre.ALLIES:
+			return "Alliés"
+		Filtre.TOUS:
+			return "Tous"
+	return ""
+
+
+func infos_infobulle(_lanceur: Entite) -> Dictionary:
+	return {
+		"type": "neutre",
+		"texte": "Effet non renseigné"
+	}

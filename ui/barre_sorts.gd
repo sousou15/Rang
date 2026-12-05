@@ -19,6 +19,16 @@ const COULEUR_CASE_SURVOL := Color(0.26, 0.18, 0.34)
 const COULEUR_BORD_CASE := Color(0.46, 0.34, 0.58)
 const COULEUR_BORD_VIDE := Color(0.3, 0.23, 0.38)
 const COULEUR_SELECTION := Color(1.0, 0.82, 0.3)
+const DELAI_INFOBULLE := 0.25
+
+var infobulle: InfobulleSort
+var etat_infobulle: EtatCombat
+var lanceur_infobulle: Entite
+var sort_survole: Sort = null
+
+var temps_survol := 0.0
+var dernier_alt := false
+var actualiser_infobulle := true
 
 var boutons := {}
 var grille_cases := GridContainer.new()
@@ -61,15 +71,28 @@ func afficher_sorts(sorts: Array[Sort]) -> void:
 
 func creer_case_sort(sort: Sort) -> Button:
 	var bouton := Button.new()
-	bouton.custom_minimum_size = Vector2(TAILLE_CASE, TAILLE_CASE)
+
+	bouton.custom_minimum_size = Vector2(
+		TAILLE_CASE, TAILLE_CASE
+	)
+
 	bouton.focus_mode = Control.FOCUS_NONE
 	bouton.clip_text = true
 	bouton.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bouton.tooltip_text = sort.nom
-	bouton.add_theme_font_size_override("font_size", 10)
 
-	appliquer_style(bouton, style_normal, style_survol)
-	bouton.add_theme_stylebox_override("disabled", style_vide)
+	bouton.tooltip_text = ""
+
+	bouton.add_theme_font_size_override(
+		"font_size", 10
+	)
+
+	appliquer_style(
+		bouton, style_normal, style_survol
+	)
+
+	bouton.add_theme_stylebox_override(
+		"disabled", style_vide
+	)
 
 	if sort.icone != null:
 		ajouter_icone(bouton, sort.icone)
@@ -77,7 +100,10 @@ func creer_case_sort(sort: Sort) -> Button:
 	else:
 		bouton.text = sort.nom
 
-	bouton.pressed.connect(func(): sort_clique.emit(sort))
+	bouton.pressed.connect(
+		func(): sort_clique.emit(sort)
+	)
+
 	return bouton
 
 
@@ -153,33 +179,154 @@ func appliquer_style(bouton: Button, normal: StyleBox, survol: StyleBox) -> void
 	bouton.add_theme_stylebox_override("pressed", survol)
 
 
-func mettre_a_jour(etat: EtatCombat, lanceur: Entite, selectionne: Sort) -> void:
+func mettre_a_jour(
+		etat: EtatCombat,
+		lanceur: Entite,
+		selectionne: Sort
+	) -> void:
+	etat_infobulle = etat
+	lanceur_infobulle = lanceur
+	actualiser_infobulle = true
+
 	for sort in boutons:
 		var bouton: Button = boutons[sort]
-		bouton.disabled = not etat.peut_lancer(lanceur, sort)
+
+		bouton.disabled = not etat.peut_lancer(
+			lanceur, sort
+		)
 
 		var tours: int = lanceur.relances.get(sort, 0)
-		var icone := bouton.get_node_or_null("Icone") as TextureRect
-		var label_relance := bouton.get_node_or_null("Relance") as Label
+
+		var icone := bouton.get_node_or_null(
+			"Icone"
+		) as TextureRect
+
+		var label_relance := bouton.get_node_or_null(
+			"Relance"
+		) as Label
 
 		if icone != null:
-			# Assombrir les sorts inutilisables
 			if bouton.disabled:
 				icone.modulate = Color(0.35, 0.35, 0.35)
 			else:
 				icone.modulate = Color.WHITE
 
-			# Afficher les tours de relance
 			label_relance.visible = tours > 0
 			label_relance.text = str(tours)
+
 		else:
-			# Sort sans icône
 			if tours > 0:
 				bouton.text = str(tours)
 			else:
 				bouton.text = sort.nom
 
 		if sort == selectionne:
-			appliquer_style(bouton, style_choisi, style_choisi)
+			appliquer_style(
+				bouton, style_choisi, style_choisi
+			)
 		else:
-			appliquer_style(bouton, style_normal, style_survol)
+			appliquer_style(
+				bouton, style_normal, style_survol
+			)
+
+
+func initialiser_infobulle(parent: Node) -> void:
+	if infobulle != null:
+		return
+
+	infobulle = InfobulleSort.new()
+	parent.add_child(infobulle)
+	
+
+func _process(delta: float) -> void:
+	if infobulle == null:
+		return
+
+	if etat_infobulle == null or lanceur_infobulle == null:
+		return
+
+	if not is_visible_in_tree():
+		masquer_infobulle()
+		return
+
+	var souris := get_global_mouse_position()
+
+	var survole: Sort = null
+	var bouton_survole: Button = null
+
+	for sort in boutons:
+		var bouton: Button = boutons[sort]
+
+		if bouton.get_global_rect().has_point(souris):
+			survole = sort
+			bouton_survole = bouton
+			break
+
+	if survole == null:
+		masquer_infobulle()
+		return
+
+	if survole != sort_survole:
+		sort_survole = survole
+		temps_survol = 0.0
+		actualiser_infobulle = true
+		infobulle.hide()
+
+	temps_survol += delta
+
+	if temps_survol < DELAI_INFOBULLE:
+		return
+
+	var alt := Input.is_key_pressed(KEY_ALT)
+
+	if (
+		actualiser_infobulle
+		or alt != dernier_alt
+		or not infobulle.visible
+	):
+		infobulle.afficher(
+			sort_survole,
+			lanceur_infobulle,
+			etat_infobulle,
+			alt
+		)
+
+		dernier_alt = alt
+		actualiser_infobulle = false
+
+	positionner_infobulle(bouton_survole)
+	
+
+func masquer_infobulle() -> void:
+	sort_survole = null
+	temps_survol = 0.0
+
+	if infobulle != null:
+		infobulle.hide()
+
+
+func positionner_infobulle(bouton: Button) -> void:
+	var rectangle := bouton.get_global_rect()
+	var ecran := get_viewport_rect().size
+
+	var x := (
+		rectangle.position.x
+		+ rectangle.size.x / 2.0
+		- infobulle.size.x / 2.0
+	)
+
+	var y := (
+		rectangle.position.y
+		- infobulle.size.y
+		- 10.0
+	)
+
+	x = clampf(
+		x,
+		8.0,
+		maxf(8.0, ecran.x - infobulle.size.x - 8.0)
+	)
+
+	y = maxf(8.0, y)
+
+	infobulle.position = Vector2(x, y)

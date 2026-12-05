@@ -60,3 +60,31 @@ func case_valide(
 		return etat.cellule_libre(cellule)
 
 	return true
+
+
+func infos_infobulle(_lanceur: Entite) -> Dictionary:
+	var texte := ""
+
+	match type_deplacement:
+		TypeDeplacement.POUSSEE:
+			texte = "Pousse de %d case(s)" % nombre_cases
+
+		TypeDeplacement.ATTRACTION:
+			texte = "Attire de %d case(s)" % nombre_cases
+
+		TypeDeplacement.RAPPROCHEMENT:
+			texte = "Rapproche de %d case(s)" % nombre_cases
+
+		TypeDeplacement.TELEPORTATION:
+			return {
+				"type": "neutre",
+				"texte": "Téléporte sur la case ciblée",
+				"afficher_filtre": false,
+				"detail": "Destination libre obligatoire"
+			}
+
+	return {
+		"type": "neutre",
+		"texte": texte,
+		"detail": "Déplacement sans consommation de PM"
+	}
