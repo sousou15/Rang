@@ -75,11 +75,17 @@ func infos_infobulle(lanceur: Entite) -> Dictionary:
 
 func appliquer(lanceur: Entite, cible: Entite) -> Coup:
 	var jet := randi_range(degats_min, degats_max)
-	var chance := clampi(lanceur.caracteristiques.critique, 0, 100)
+
+	var chance := clampi(
+		lanceur.caracteristiques.critique, 0, 100
+	)
+
 	var critique := randi_range(1, 100) <= chance
 
-	var degats := calculer_degats(lanceur, cible, jet, critique)
+	var degats := calculer_degats(
+		lanceur, cible, jet, critique
+	)
 
-	cible.pv = maxi(0, cible.pv - degats)
-
-	return Coup.new(cible, degats, couleur, false, critique)
+	return cible.recevoir_degats(
+		degats, couleur, critique
+	)

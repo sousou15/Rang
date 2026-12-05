@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://d0msj534p0408"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_7td74"]
+[ext_resource type="Script" uid="uid://b5n687v4lx767" path="res://sorts/effet_bouclier.gd" id="2_7td74"]
+[ext_resource type="Texture2D" uid="uid://bfh65tv56aly5" path="res://icones/sorts/flambeur/rondache.png" id="3_jqftu"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_2e43e"]
+
+[sub_resource type="Resource" id="Resource_ddhar"]
+script = ExtResource("2_7td74")
+points = 500
+metadata/_custom_type_script = "uid://b5n687v4lx767"
+
+[resource]
+script = ExtResource("4_2e43e")
+nom = "Rondache"
+icone = ExtResource("3_jqftu")
+portee_min = 0
+portee_max = 0
+lancers_par_tour = 1
+relance = 4
+ciblage = 4
+effets = Array[ExtResource("1_7td74")]([SubResource("Resource_ddhar")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

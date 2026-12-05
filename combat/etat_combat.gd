@@ -435,7 +435,9 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 		return false
 
 	lanceur.pa -= sort.cout_pa
-	lanceur.lancers_ce_tour[sort] = lanceur.lancers_ce_tour.get(sort, 0) + 1
+	lanceur.lancers_ce_tour[sort] = (
+		lanceur.lancers_ce_tour.get(sort, 0) + 1
+	)
 
 	if sort.relance > 0:
 		lanceur.relances[sort] = sort.relance
@@ -459,12 +461,31 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 					self, lanceur, entite
 				)
 
-				if coup != null:
-					coups.append(coup)
+				if coup == null:
+					continue
 
-	# Effets qui ciblent une case, même vide
+				if coup.bouclier_absorbe > 0:
+					var coup_bouclier := Coup.variation(
+						coup.cible,
+						Coup.Nature.BOUCLIER,
+						-coup.bouclier_absorbe
+					)
+
+					coup_bouclier.critique = coup.critique
+
+					coups.append(coup_bouclier)
+
+					# Le bouclier a absorbé tous les dégâts.
+					if coup.valeur == 0:
+						continue
+
+				coups.append(coup)
+
+	# Effets qui ciblent une case, même vide.
 	for effet in sort.effets:
-		effet.appliquer_sur_case(self, lanceur, cellule)
+		effet.appliquer_sur_case(
+			self, lanceur, cellule
+		)
 
 	coups_infliges.emit(coups)
 
@@ -485,25 +506,47 @@ func retirer(entite: Entite):
 
 
 func fin_de_tour():
-	# Celui qui termine récupère ses PA, PM et lancers, comme dans Dofus
 	var sortant := entite_active()
+
 	sortant.pa = sortant.pa_max
 	sortant.pm = sortant.pm_max
 	sortant.lancers_ce_tour.clear()
 
 	index_tour = (index_tour + 1) % entites.size()
+
 	if index_tour == 0:
 		numero_tour += 1
-	# Celui qui commence : relances et durée des états
+
 	var entite := entite_active()
+
+	# Relances des sorts.
 	for sort in entite.relances.keys():
 		entite.relances[sort] -= 1
+
 		if entite.relances[sort] <= 0:
 			entite.relances.erase(sort)
+
+	# Durée des états.
 	for etat_actif in entite.etats.duplicate():
 		etat_actif.tours_restants -= 1
+
 		if etat_actif.tours_restants <= 0:
 			entite.etats.erase(etat_actif)
+
+	# Durée des boucliers.
+	var points_expires := entite.diminuer_duree_boucliers()
+
+	if points_expires > 0:
+		var coups: Array[Coup] = [
+			Coup.variation(
+				entite,
+				Coup.Nature.BOUCLIER,
+				-points_expires
+			)
+		]
+
+		coups_infliges.emit(coups)
+
 	mettre_a_jour_obstacles()
 
 
