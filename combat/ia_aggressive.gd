@@ -56,9 +56,12 @@ func ennemis_de(etat: EtatCombat, entite: Entite) -> Array[Entite]:
 	return resultat
 
 
-func cout_deplacement(etat: EtatCombat, entite: Entite, cellule: Vector2i) -> int:
-	return etat.grille.chemin(entite.cellule, cellule).size() - 1
-
+func cout_deplacement(
+	etat: EtatCombat,
+	entite: Entite,
+	cellule: Vector2i
+) -> int:
+	return etat.cout_deplacement(entite, cellule)
 
 func distance_ennemi_proche(
 	etat: EtatCombat, cellule: Vector2i, ennemis: Array[Entite]

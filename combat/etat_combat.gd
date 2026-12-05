@@ -2,6 +2,13 @@ class_name EtatCombat
 extends RefCounted
 
 
+const DIRECTIONS_DEPLACEMENT: Array[Vector2i] = [
+	Vector2i(1, 0),
+	Vector2i(-1, 0),
+	Vector2i(0, 1),
+	Vector2i(0, -1)
+]
+
 # Un "signal" Godot : un événement auquel d'autres objets s'abonnent
 signal coups_infliges(coups: Array[Coup])
 signal deplacement_force(
@@ -50,20 +57,149 @@ func entite_sur(cellule: Vector2i) -> Entite:
 	return null
 
 
+func cout_pas(
+	entite: Entite,
+	depart: Vector2i,
+	destination: Vector2i
+) -> int:
+	var emprise_max := 0
+
+	for ennemi in entites:
+		if ennemi.equipe == entite.equipe or ennemi.pv <= 0:
+			continue
+
+		var au_contact := grille.distance(depart, ennemi.cellule) == 1
+		var quitte_contact := grille.distance(destination, ennemi.cellule) > 1
+
+		if au_contact and quitte_contact:
+			emprise_max = maxi(
+				emprise_max,
+				ennemi.caracteristiques.emprise
+			)
+
+	return 1 + emprise_max
+
+
+func calculer_deplacements(entite: Entite) -> Dictionary:
+	var couts := {}
+	var precedents := {}
+	var ouverts: Array[Vector2i] = [entite.cellule]
+
+	couts[entite.cellule] = 0
+
+	while not ouverts.is_empty():
+		# Chercher la case dont le coût est le plus faible
+		var meilleur_index := 0
+
+		for i in range(1, ouverts.size()):
+			if couts[ouverts[i]] < couts[ouverts[meilleur_index]]:
+				meilleur_index = i
+
+		var cellule: Vector2i = ouverts.pop_at(meilleur_index)
+
+		for direction in DIRECTIONS_DEPLACEMENT:
+			var voisine := cellule + direction
+
+			if not cellule_libre(voisine):
+				continue
+
+			var nouveau_cout: int = (
+				couts[cellule] + cout_pas(entite, cellule, voisine)
+			)
+
+			if nouveau_cout > entite.pm:
+				continue
+
+			if couts.has(voisine):
+				if nouveau_cout >= couts[voisine]:
+					continue
+
+			couts[voisine] = nouveau_cout
+			precedents[voisine] = cellule
+
+			if voisine not in ouverts:
+				ouverts.append(voisine)
+
+	return {
+		"couts": couts,
+		"precedents": precedents
+	}
+
+
+func reconstruire_chemin(
+	entite: Entite,
+	destination: Vector2i,
+	resultats: Dictionary
+) -> Array[Vector2i]:
+	var couts: Dictionary = resultats["couts"]
+	var precedents: Dictionary = resultats["precedents"]
+
+	if not couts.has(destination):
+		return []
+
+	var chemin: Array[Vector2i] = [destination]
+	var cellule := destination
+
+	while cellule != entite.cellule:
+		cellule = precedents[cellule]
+		chemin.push_front(cellule)
+
+	return chemin
+
+
+func chemin_deplacement(
+	entite: Entite,
+	destination: Vector2i
+) -> Array[Vector2i]:
+	return reconstruire_chemin(
+		entite, destination, calculer_deplacements(entite)
+	)
+
+
+func cout_deplacement(
+	entite: Entite,
+	destination: Vector2i
+) -> int:
+	var resultats := calculer_deplacements(entite)
+	var couts: Dictionary = resultats["couts"]
+
+	return couts.get(destination, -1)
+
+
 func accessibles() -> Array[Vector2i]:
 	var entite := entite_active()
-	return grille.accessibles(entite.cellule, entite.pm)
+	var resultats := calculer_deplacements(entite)
+	var couts: Dictionary = resultats["couts"]
+	var resultat: Array[Vector2i] = []
+
+	for cellule in couts:
+		if cellule != entite.cellule:
+			resultat.append(cellule)
+
+	return resultat
 
 
 func deplacer(destination: Vector2i) -> Array[Vector2i]:
 	var entite := entite_active()
-	var chemin := grille.chemin(entite.cellule, destination)
-	var cout := chemin.size() - 1
+	var resultats := calculer_deplacements(entite)
+	var couts: Dictionary = resultats["couts"]
+
+	if not couts.has(destination):
+		return []
+
+	var cout: int = couts[destination]
+
 	if cout < 1 or cout > entite.pm:
 		return []
+
+	var chemin := reconstruire_chemin(
+		entite, destination, resultats
+	)
+
 	entite.pm -= cout
 	entite.cellule = destination
 	mettre_a_jour_obstacles()
+
 	return chemin
 
 

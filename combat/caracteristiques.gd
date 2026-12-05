@@ -7,6 +7,7 @@ extends Resource
 @export var portee := 0
 @export var bonus_pa := 0
 @export var bonus_pm := 0
+@export_range(0, 10, 1, "or_greater") var emprise := 1
 
 @export_group("Couleurs")
 @export var rouge := 0
