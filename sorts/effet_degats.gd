@@ -17,10 +17,8 @@ func calculer_degats(
 	var densite := 0
 
 	if cible != null:
-		densite = maxi(
-			0, cible.caracteristiques.densite(couleur)
-		)
-
+		densite = cible.caracteristiques.densite(couleur)
+		print("Dégâts sur ", cible.nom, " | Couleur : ", couleur, " | Densité : ", densite)
 	var bonus_aura := lanceur.bonus_degats(couleur)
 
 	var multiplicateur := maxf(
@@ -28,7 +26,13 @@ func calculer_degats(
 	)
 
 	var degats_bruts := jet * multiplicateur + bonus_aura
-	var reduction := 100.0 / (100.0 + densite)
+
+	var reduction := 1.0
+
+	if densite >= 0:
+		reduction = 100.0 / (100.0 + densite)
+	else:
+		reduction = 2.0 - 100.0 / (100.0 + absf(densite))
 
 	var degats := degats_bruts * reduction
 
@@ -86,6 +90,16 @@ func appliquer(lanceur: Entite, cible: Entite) -> Coup:
 		lanceur, cible, jet, critique
 	)
 
-	return cible.recevoir_degats(
-		degats, couleur, critique
+	var absorbes := cible.recevoir_degats(degats)
+
+	var coup := Coup.new(
+		cible,
+		degats - absorbes,
+		couleur,
+		false,
+		critique
 	)
+
+	coup.bouclier_absorbe = absorbes
+
+	return coup

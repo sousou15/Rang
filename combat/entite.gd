@@ -18,7 +18,13 @@ var sorts: Array[Sort] = []
 var ia: Ia = null
 
 var caracteristiques := Caracteristiques.new()
+var caracteristiques_base: Caracteristiques
 
+var modificateurs_caracteristiques: Array[ModificateurCaracteristique] = []
+
+var pv_base: int
+var pa_base: int
+var pm_base: int
 
 func _init(
 	p_nom: String,
@@ -27,17 +33,28 @@ func _init(
 	p_pm: int,
 	p_cellule: Vector2i,
 	p_equipe: int,
+	p_caracteristiques: Caracteristiques = null
 ):
 	nom = p_nom
-	pv_max = p_pv
-	pv = p_pv
-	pa_max = p_pa
-	pa = p_pa
-	pm_max = p_pm
-	pm = p_pm
 	cellule = p_cellule
 	equipe = p_equipe
 
+	pv_base = p_pv
+	pa_base = p_pa
+	pm_base = p_pm
+
+	if p_caracteristiques != null:
+		caracteristiques_base = (
+			p_caracteristiques.duplicate(true) as Caracteristiques
+		)
+	else:
+		caracteristiques_base = Caracteristiques.new()
+
+	actualiser_caracteristiques()
+
+	pv = pv_max
+	pa = pa_max
+	pm = pm_max
 
 func bonus_degats(couleur: int) -> int:
 	var total := 0
@@ -65,11 +82,7 @@ func ajouter_bouclier(points: int, duree: int) -> int:
 	return points
 
 
-func recevoir_degats(
-	quantite: int,
-	couleur: int,
-	critique: bool = false
-) -> Coup:
+func recevoir_degats(quantite: int) -> int:
 	var restants := maxi(0, quantite)
 	var absorbes := 0
 
@@ -89,13 +102,7 @@ func recevoir_degats(
 
 	pv = maxi(0, pv - restants)
 
-	var coup := Coup.new(
-		self, restants, couleur, false, critique
-	)
-
-	coup.bouclier_absorbe = absorbes
-
-	return coup
+	return absorbes
 
 
 func diminuer_duree_boucliers() -> int:
@@ -111,3 +118,80 @@ func diminuer_duree_boucliers() -> int:
 			boucliers.remove_at(i)
 
 	return points_expires
+
+
+func actualiser_caracteristiques() -> void:
+	var ancien_pa_max := pa_max
+	var ancien_pm_max := pm_max
+
+	caracteristiques = (
+		caracteristiques_base.duplicate(true) as Caracteristiques
+	)
+
+	for modificateur in modificateurs_caracteristiques:
+		caracteristiques.modifier(
+			modificateur.caracteristique,
+			modificateur.variation
+		)
+
+	pv_max = maxi(
+		1, pv_base + caracteristiques.vitalite
+	)
+
+	pa_max = maxi(
+		0, pa_base + caracteristiques.bonus_pa
+	)
+
+	pm_max = maxi(
+		0, pm_base + caracteristiques.bonus_pm
+	)
+
+	# Modifier les PA et PM disponibles selon
+	# la variation de leurs maximums.
+	pa = maxi(0, pa + pa_max - ancien_pa_max)
+	pm = maxi(0, pm + pm_max - ancien_pm_max)
+
+	# La vitalité modifie les PV maximums,
+	# mais ne constitue pas un soin.
+	pv = clampi(pv, 0, pv_max)
+	
+	
+func ajouter_modificateur(
+	type: Caracteristiques.Type,
+	variation: int,
+	duree: int
+) -> bool:
+	if pv <= 0 or variation == 0 or duree <= 0:
+		return false
+
+	var modificateur := ModificateurCaracteristique.new(
+		type,
+		variation,
+		duree
+	)
+
+	modificateurs_caracteristiques.append(modificateur)
+
+	actualiser_caracteristiques()
+
+	return true	
+
+
+func diminuer_duree_modificateurs() -> void:
+	var modification := false
+
+	for i in range(
+		modificateurs_caracteristiques.size() - 1,
+		-1,
+		-1
+	):
+		var modificateur := modificateurs_caracteristiques[i]
+
+		modificateur.tours_restants -= 1
+
+		if modificateur.tours_restants <= 0:
+			modificateurs_caracteristiques.remove_at(i)
+			modification = true
+
+	if modification:
+		actualiser_caracteristiques()

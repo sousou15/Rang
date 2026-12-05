@@ -455,7 +455,12 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	var coups: Array[Coup] = []
 
 	for entite in touchees:
+		print("Sort : ", sort.nom, " | Nombre d'effets : ", sort.effets.size())
+
 		for effet in sort.effets:
+			print("Effet : ", effet.get_script().resource_path)
+			print("Filtre : ", effet.filtre, " | Autorisé : ", effet.concerne(lanceur, entite))
+
 			if effet.concerne(lanceur, entite):
 				var coup := effet.appliquer_en_combat(
 					self, lanceur, entite
@@ -532,6 +537,9 @@ func fin_de_tour():
 
 		if etat_actif.tours_restants <= 0:
 			entite.etats.erase(etat_actif)
+
+	# Durée des modifications de caractéristiques.
+	entite.diminuer_duree_modificateurs()
 
 	# Durée des boucliers.
 	var points_expires := entite.diminuer_duree_boucliers()
