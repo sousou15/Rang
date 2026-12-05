@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://c0vgcrbb80mxd"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_vt4ac"]
+[ext_resource type="Script" uid="uid://bkcufm47k6sco" path="res://sorts/effet_gain_pm.gd" id="3_j2ncb"]
+[ext_resource type="Script" uid="uid://ck0wsctidgd8v" path="res://sorts/effet_poison.gd" id="3_kf8or"]
+[ext_resource type="Texture2D" uid="uid://bi3lb8ymw0jbh" path="res://icones/sorts/flambeur/dard.png" id="4_j2ncb"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="5_c23ra"]
+[ext_resource type="Script" uid="uid://b2285fw18v55j" path="res://sorts/zone_effet.gd" id="6_6k3yv"]
+
+[sub_resource type="Resource" id="Resource_gw0gv"]
+script = ExtResource("3_j2ncb")
+metadata/_custom_type_script = "uid://bkcufm47k6sco"
+
+[sub_resource type="Resource" id="Resource_cr8pp"]
+script = ExtResource("3_kf8or")
+metadata/_custom_type_script = "uid://ck0wsctidgd8v"
+
+[sub_resource type="Resource" id="Resource_6y0j4"]
+script = ExtResource("3_kf8or")
+degats_min = 4
+degats_max = 8
+moment = 1
+metadata/_custom_type_script = "uid://ck0wsctidgd8v"
+
+[sub_resource type="Resource" id="Resource_5aem8"]
+script = ExtResource("6_6k3yv")
+forme = 9
+metadata/_custom_type_script = "uid://b2285fw18v55j"
+
+[resource]
+script = ExtResource("5_c23ra")
+nom = "Éclat"
+icone = ExtResource("4_j2ncb")
+cout_pa = 2
+portee_max = 5
+zone_effet = SubResource("Resource_5aem8")
+lancers_par_tour = 2
+effets = Array[ExtResource("1_vt4ac")]([SubResource("Resource_gw0gv"), SubResource("Resource_cr8pp"), SubResource("Resource_6y0j4")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

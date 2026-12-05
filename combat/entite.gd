@@ -4,6 +4,7 @@ extends RefCounted
 var nom: String
 var pv_max: int
 var boucliers: Array[Bouclier] = []
+var poisons: Array[Poison] = []
 var pv: int
 var pa_max: int
 var pa: int

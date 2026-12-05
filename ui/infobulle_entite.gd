@@ -167,6 +167,7 @@ func creer_effets(
 		entite.etats.size()
 		+ entite.boucliers.size()
 		+ entite.modificateurs_caracteristiques.size()
+		+ entite.poisons.size()
 	)
 
 	ajouter_texte(
@@ -199,7 +200,9 @@ func creer_effets(
 				etat.nom,
 				signe,
 				absi(etat.bonus_degats),
-				Effet.NOMS_COULEURS[clampi(etat.couleur, 0, 4)]
+				Effet.NOMS_COULEURS[
+					clampi(etat.couleur, 0, 4)
+				]
 			],
 			couleur,
 			etat.tours_restants
@@ -222,7 +225,8 @@ func creer_effets(
 		var signe := "+" if variation >= 0 else "-"
 
 		var couleur := (
-			COULEUR_BONUS if variation >= 0 else COULEUR_MALUS
+			COULEUR_BONUS if variation >= 0
+			else COULEUR_MALUS
 		)
 
 		var nom := Caracteristiques.nom_caracteristique(
@@ -249,6 +253,41 @@ func creer_effets(
 			modificateur.tours_restants
 		)
 
+	# Poisons actifs.
+	for poison in entite.poisons:
+		var couleur: Color = COULEURS[
+			clampi(poison.couleur, 0, 4)
+		]
+
+		var densite := entite.caracteristiques.densite(
+			poison.couleur
+		)
+
+		var coefficient := (
+			EffetDegats.multiplicateur_densite(densite)
+		)
+
+		var minimum := poison.calculer_degats(
+			poison.degats_min,
+			coefficient
+		)
+
+		var maximum := poison.calculer_degats(
+			poison.degats_max,
+			coefficient
+		)
+
+		ajouter_effet(
+			parent,
+			"%s : %d–%d / tour\n%s" % [
+				poison.nom,
+				minimum,
+				maximum,
+				poison.nom_moment()
+			],
+			couleur,
+			poison.tours_restants
+		)
 
 func ajouter_effet(
 	parent: VBoxContainer,
