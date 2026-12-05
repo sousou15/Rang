@@ -10,7 +10,7 @@ var soin: bool
 var critique: bool
 var nature: Nature
 var gain: bool
-
+var bouclier_absorbe := 0
 
 func _init(
 	p_cible: Entite,

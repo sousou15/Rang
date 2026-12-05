@@ -21,13 +21,37 @@ func _ready():
 
 # point_ecran : position à l'écran du sommet de la tête de l'entité
 func afficher(entite: Entite, point_ecran: Vector2):
-	etiquette.text = "%s\n%d / %d PV" % [entite.nom, entite.pv, entite.pv_max]
+	var texte := "%s\n%d / %d PV" % [
+		entite.nom,
+		entite.pv,
+		entite.pv_max
+	]
+
+	var bouclier := entite.total_bouclier()
+
+	if bouclier > 0:
+		texte += "\n%d Bouclier" % bouclier
+
+	etiquette.text = texte
+
 	visible = true
 	size = get_combined_minimum_size()
-	var pos := point_ecran - Vector2(size.x / 2.0, size.y + 6.0)
+
+	var pos := point_ecran - Vector2(
+		size.x / 2.0,
+		size.y + 6.0
+	)
+
 	var ecran := get_viewport_rect().size
-	pos.x = clampf(pos.x, 0.0, ecran.x - size.x)
-	pos.y = clampf(pos.y, 0.0, ecran.y - size.y)
+
+	pos.x = clampf(
+		pos.x, 0.0, ecran.x - size.x
+	)
+
+	pos.y = clampf(
+		pos.y, 0.0, ecran.y - size.y
+	)
+
 	position = pos
 
 
