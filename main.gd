@@ -659,7 +659,7 @@ func afficher_dalles(survol: Vector2i):
 	if en_mouvement:
 		return
 
-	# Priorité 1 : portée et zone du sort sélectionné.
+	# Portée et zone du sort sélectionné.
 	if sort_selectionne != null:
 		for cellule in portee:
 			dalles[cellule].material_override = mat_portee
@@ -673,8 +673,10 @@ func afficher_dalles(survol: Vector2i):
 				etat.entite_active(),
 				survol
 			):
-				var zone := grille.cellules_dans_rayon(
-					survol, 0, sort_selectionne.rayon_zone
+				var zone := etat.cellules_zone(
+					sort_selectionne,
+					etat.entite_active().cellule,
+					survol
 				)
 
 				for cellule in zone:
@@ -682,14 +684,15 @@ func afficher_dalles(survol: Vector2i):
 
 		return
 
-	# Priorité 2 : déplacements de l'entité survolée.
+	# Déplacements de l'entité survolée.
 	var entite_survolee := etat.entite_sur(survol)
 
 	if entite_survolee != null:
-		afficher_previsualisation_deplacements(entite_survolee)
+		afficher_previsualisation_deplacements(
+			entite_survolee
+		)
 		return
 
-	# Priorité 3 : déplacements habituels du joueur actif.
 	if not tour_du_joueur():
 		return
 
@@ -697,9 +700,12 @@ func afficher_dalles(survol: Vector2i):
 
 	afficher_previsualisation_deplacements(entite)
 
-	# Priorité 4 : chemin vers la case libre survolée.
+	# Chemin vers la case libre survolée.
 	if survol in accessibles:
-		var chemin := etat.chemin_deplacement(entite, survol)
+		var chemin := etat.chemin_deplacement(
+			entite,
+			survol
+		)
 
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin

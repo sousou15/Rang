@@ -17,10 +17,26 @@ enum Ciblage {
 @export var portee_min := 1
 @export var portee_max := 1
 @export var portee_flexible := false
+
 @export var rayon_zone := 0
+@export var zone_effet: ZoneEffet
+
 @export var lancers_par_tour := 0
 @export var relance := 0
 @export var ligne_de_vue := true
 @export var lancer_en_ligne := false
 @export var ciblage := Ciblage.TOUTES_CASES
 @export var effets: Array[Effet] = []
+
+
+func zone_effective() -> ZoneEffet:
+	if zone_effet != null:
+		return zone_effet
+
+	# Compatibilité avec les anciens sorts.
+	var zone := ZoneEffet.new()
+
+	zone.forme = ZoneEffet.Forme.LOSANGE
+	zone.rayon_max = rayon_zone
+
+	return zone

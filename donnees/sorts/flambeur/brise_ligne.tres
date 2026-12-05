@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://ceskmxuh4u8w7" path="res://sorts/effet_deplacement.gd" id="3_g1x75"]
 [ext_resource type="Texture2D" uid="uid://b6w6l5djj11h" path="res://icones/sorts/flambeur/brise_de_ligne.png" id="3_qcyn7"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_lk2hx"]
+[ext_resource type="Script" uid="uid://b2285fw18v55j" path="res://sorts/zone_effet.gd" id="6_2v67o"]
 
 [sub_resource type="Resource" id="Resource_qtbhk"]
 script = ExtResource("2_g1x75")
@@ -18,12 +19,19 @@ script = ExtResource("3_g1x75")
 filtre = 2
 metadata/_custom_type_script = "uid://ceskmxuh4u8w7"
 
+[sub_resource type="Resource" id="Resource_kai4r"]
+script = ExtResource("6_2v67o")
+forme = 10
+rayon_max = 4
+metadata/_custom_type_script = "uid://b2285fw18v55j"
+
 [resource]
 script = ExtResource("4_lk2hx")
 nom = "Brise Ligne"
 icone = ExtResource("3_qcyn7")
 portee_max = 4
 portee_flexible = true
+zone_effet = SubResource("Resource_kai4r")
 lancers_par_tour = 2
 lancer_en_ligne = true
 effets = Array[ExtResource("1_qcyn7")]([SubResource("Resource_qtbhk"), SubResource("Resource_kek77")])

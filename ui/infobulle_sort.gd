@@ -298,8 +298,15 @@ func creer_zone(
 	parent.add_child(ligne)
 
 	var informations := VBoxContainer.new()
-	informations.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	informations.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	informations.size_flags_horizontal = (
+		Control.SIZE_EXPAND_FILL
+	)
+
+	informations.alignment = (
+		BoxContainer.ALIGNMENT_CENTER
+	)
+
 	ligne.add_child(informations)
 
 	ajouter_texte(informations, "Ciblage", DORE, 15)
@@ -311,17 +318,45 @@ func creer_zone(
 		14
 	)
 
-	ajouter_texte(informations, "Zone d'effet", DORE, 15)
+	ajouter_texte(
+		informations,
+		"Zone d'effet",
+		DORE,
+		15
+	)
+
+	var zone := sort.zone_effective()
+	var cases := zone.decalages()
+
+	var nom := zone.nom_forme()
+
+	if cases.size() == 1 and cases.has(Vector2i.ZERO):
+		nom = "Monocible"
 
 	ajouter_texte(
 		informations,
-		"Monocible" if sort.rayon_zone == 0
-			else "Losange — rayon %d" % sort.rayon_zone,
-		SECONDAIRE,
-		13
+		nom,
+		TEXTE,
+		14
 	)
 
-	ligne.add_child(ApercuZone.new(sort.rayon_zone))
+	ajouter_texte(
+		informations,
+		"%d case(s)" % cases.size(),
+		SECONDAIRE,
+		12
+	)
+
+	ajouter_texte(
+		informations,
+		"Origine : lanceur"
+			if zone.origine == ZoneEffet.Origine.LANCEUR
+			else "Origine : cible",
+		SECONDAIRE,
+		12
+	)
+
+	ligne.add_child(ApercuZone.new(cases))
 
 
 func creer_details(
