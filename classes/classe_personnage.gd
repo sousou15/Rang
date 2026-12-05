@@ -11,10 +11,21 @@ extends Resource
 
 
 func creer_entite(cellule: Vector2i, equipe: int) -> Entite:
-	var entite := Entite.new(nom, pv, pa, pm, cellule, equipe)
-	entite.sorts.assign(sorts)
+	var stats := Caracteristiques.new()
 
 	if caracteristiques != null:
-		entite.caracteristiques = caracteristiques.duplicate(true) as Caracteristiques
+		stats = caracteristiques.duplicate(true) as Caracteristiques
+
+	var entite := Entite.new(
+		nom,
+		maxi(1, pv + stats.vitalite),
+		maxi(0, pa + stats.bonus_pa),
+		maxi(0, pm + stats.bonus_pm),
+		cellule,
+		equipe
+	)
+
+	entite.caracteristiques = stats
+	entite.sorts.assign(sorts)
 
 	return entite

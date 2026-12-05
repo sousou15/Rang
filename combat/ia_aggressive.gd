@@ -83,15 +83,31 @@ func meilleur_tir(
 
 
 func peut_toucher(
-	etat: EtatCombat, entite: Entite, sort: Sort, origine: Vector2i, cible: Vector2i
+	etat: EtatCombat,
+	entite: Entite,
+	sort: Sort,
+	origine: Vector2i,
+	cible: Vector2i
 ) -> bool:
 	var grille := etat.grille
-	if cible not in grille.cellules_dans_rayon(origine, sort.portee_min, sort.portee_max):
+	var portee_max := etat.portee_max_effective(sort, entite)
+
+	if cible not in grille.cellules_dans_rayon(
+		origine, sort.portee_min, portee_max
+	):
 		return false
+
+	if sort.lancer_en_ligne:
+		if cible.x != origine.x and cible.y != origine.y:
+			return false
+
 	if not sort.ligne_de_vue:
 		return true
+
 	var bloqueurs: Array[Vector2i] = grille.obstacles.duplicate()
+
 	for autre in etat.entites:
 		if autre != entite:
 			bloqueurs.append(autre.cellule)
+
 	return grille.vue_degagee(origine, cible, bloqueurs)

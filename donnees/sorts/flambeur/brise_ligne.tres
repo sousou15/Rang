@@ -22,6 +22,7 @@ script = ExtResource("4_lk2hx")
 nom = "Flambade"
 icone = ExtResource("3_qcyn7")
 portee_max = 4
+portee_flexible = true
 lancers_par_tour = 2
 lancer_en_ligne = true
 effets = Array[ExtResource("1_qcyn7")]([SubResource("Resource_qtbhk"), SubResource("Resource_kek77")])

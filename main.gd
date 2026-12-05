@@ -133,9 +133,11 @@ func _ready():
 	barre_sorts.afficher_sorts(sorts_flambeur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
-	rafraichir()
-	mob.sorts = [MORSURE]
 	mob.ia = IaAggressive.new()
+	rafraichir()
+
+	if not tour_du_joueur():
+		await jouer_tours_adverses()
 
 # Couleur affichée telle quelle, sans effet de la lumière
 func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
@@ -447,16 +449,26 @@ func fin_deplacement():
 func _on_fin_de_tour():
 	if en_mouvement or not tour_du_joueur():
 		return
+
 	sort_selectionne = null
 	etat.fin_de_tour()
 	rafraichir()
-	while not tour_du_joueur():
+
+	await jouer_tours_adverses()
+
+func jouer_tours_adverses() -> void:
+	while flambeur in etat.entites and not tour_du_joueur():
 		await jouer_tour_ia()
+
+		if flambeur not in etat.entites:
+			return
+
 		etat.fin_de_tour()
 		rafraichir()
+
 	temps_restant = DUREE_TOUR
-
-
+	
+	
 func jouer_tour_ia():
 	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
 
