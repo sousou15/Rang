@@ -48,6 +48,9 @@ func _init(p_grille: Grille, p_entites: Array[Entite]):
 
 
 func entite_active() -> Entite:
+	if entites.is_empty():
+		return null
+
 	return entites[index_tour]
 	
 func ordre_de_jeu() -> Array[Entite]:
@@ -408,7 +411,10 @@ func cellules_ciblables(sort: Sort) -> Array[Vector2i]:
 
 
 func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
-	if sort == null:
+	if lanceur == null or sort == null:
+		return false
+
+	if lanceur.pv <= 0 or combat_termine():
 		return false
 
 	if lanceur.pa < sort.cout_pa:
@@ -417,9 +423,14 @@ func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
 	if lanceur.relances.get(sort, 0) > 0:
 		return false
 
-	var deja_lances: int = lanceur.lancers_ce_tour.get(sort, 0)
+	var deja_lances: int = lanceur.lancers_ce_tour.get(
+		sort, 0
+	)
 
-	if sort.lancers_par_tour > 0 and deja_lances >= sort.lancers_par_tour:
+	if (
+		sort.lancers_par_tour > 0
+		and deja_lances >= sort.lancers_par_tour
+	):
 		return false
 
 	return true
@@ -503,62 +514,71 @@ func lancer_sort(sort: Sort, cellule: Vector2i) -> bool:
 	return true
 
 
-func retirer(entite: Entite):
+func retirer(entite: Entite) -> void:
 	var index := entites.find(entite)
+
+	if index == -1:
+		return
+
 	entites.erase(entite)
+
+	grille.bloquer(entite.cellule, false)
+
+	if entites.is_empty():
+		index_tour = 0
+		return
+
 	if index < index_tour:
 		index_tour -= 1
-	grille.bloquer(entite.cellule, false)
-	mettre_a_jour_obstacles()
 
-
-func fin_de_tour():
-	var sortant := entite_active()
-
-	sortant.pa = sortant.pa_max
-	sortant.pm = sortant.pm_max
-	sortant.lancers_ce_tour.clear()
-
-	index_tour = (index_tour + 1) % entites.size()
-
-	if index_tour == 0:
+	if index_tour >= entites.size():
+		index_tour = 0
 		numero_tour += 1
 
-	var entite := entite_active()
-
-	# Relances des sorts.
-	for sort in entite.relances.keys():
-		entite.relances[sort] -= 1
-
-		if entite.relances[sort] <= 0:
-			entite.relances.erase(sort)
-
-	# Durée des états.
-	for etat_actif in entite.etats.duplicate():
-		etat_actif.tours_restants -= 1
-
-		if etat_actif.tours_restants <= 0:
-			entite.etats.erase(etat_actif)
-
-	# Durée des modifications de caractéristiques.
-	entite.diminuer_duree_modificateurs()
-
-	# Durée des boucliers.
-	var points_expires := entite.diminuer_duree_boucliers()
-
-	if points_expires > 0:
-		var coups: Array[Coup] = [
-			Coup.variation(
-				entite,
-				Coup.Nature.BOUCLIER,
-				-points_expires
-			)
-		]
-
-		coups_infliges.emit(coups)
-
 	mettre_a_jour_obstacles()
 
+
+func fin_de_tour() -> void:
+	if combat_termine():
+		return
+
+	var sortant := entite_active()
+
+	# Poisons de fin de tour.
+	declencher_poisons(
+		sortant,
+		Poison.Moment.FIN_TOUR
+	)
+
+	if sortant.pv <= 0:
+		# L'entité suivante prend automatiquement sa place.
+		retirer(sortant)
+
+	else:
+		sortant.pa = sortant.pa_max
+		sortant.pm = sortant.pm_max
+		sortant.lancers_ce_tour.clear()
+
+		index_tour = (
+			(index_tour + 1) % entites.size()
+		)
+
+		if index_tour == 0:
+			numero_tour += 1
+
+	# Rechercher la prochaine entité capable de jouer.
+	while not combat_termine():
+		var entite := entite_active()
+
+		commencer_tour(entite)
+
+		if entite.pv > 0:
+			break
+
+		# Le poison a tué l'entité avant qu'elle joue.
+		retirer(entite)
+
+	mettre_a_jour_obstacles()
 
 func mettre_a_jour_obstacles():
 	for entite in entites:
@@ -738,3 +758,119 @@ func cellules_zone(
 		resultat.append(cellule)
 
 	return resultat
+
+
+func declencher_poisons(
+	entite: Entite,
+	moment: Poison.Moment
+) -> void:
+	var coups: Array[Coup] = []
+
+	for poison: Poison in entite.poisons.duplicate():
+		if entite.pv <= 0:
+			break
+
+		if poison.moment != moment:
+			continue
+
+		var jet := randi_range(
+			poison.degats_min,
+			poison.degats_max
+		)
+
+		var densite := entite.caracteristiques.densite(
+			poison.couleur
+		)
+
+		var coefficient := (
+			EffetDegats.multiplicateur_densite(densite)
+		)
+
+		var degats := poison.calculer_degats(
+			jet,
+			coefficient
+		)
+
+		var absorbes := entite.recevoir_degats(degats)
+
+		if absorbes > 0:
+			coups.append(
+				Coup.variation(
+					entite,
+					Coup.Nature.BOUCLIER,
+					-absorbes
+				)
+			)
+
+		var perte_pv := degats - absorbes
+
+		if perte_pv > 0:
+			coups.append(
+				Coup.new(
+					entite,
+					perte_pv,
+					poison.couleur
+				)
+			)
+
+		poison.tours_restants -= 1
+
+		if poison.tours_restants <= 0:
+			entite.poisons.erase(poison)
+
+	if not coups.is_empty():
+		coups_infliges.emit(coups)
+		
+
+func commencer_tour(entite: Entite) -> void:
+	# Relances des sorts.
+	for sort in entite.relances.keys():
+		entite.relances[sort] -= 1
+
+		if entite.relances[sort] <= 0:
+			entite.relances.erase(sort)
+
+	# Durée des états.
+	for etat_actif in entite.etats.duplicate():
+		etat_actif.tours_restants -= 1
+
+		if etat_actif.tours_restants <= 0:
+			entite.etats.erase(etat_actif)
+
+	# Durée des caractéristiques temporaires.
+	entite.diminuer_duree_modificateurs()
+
+	# Expiration des boucliers.
+	var points_expires := (
+		entite.diminuer_duree_boucliers()
+	)
+
+	if points_expires > 0:
+		var coups: Array[Coup] = [
+			Coup.variation(
+				entite,
+				Coup.Nature.BOUCLIER,
+				-points_expires
+			)
+		]
+
+		coups_infliges.emit(coups)
+
+	# Poisons de début de tour.
+	declencher_poisons(
+		entite,
+		Poison.Moment.DEBUT_TOUR
+	)
+
+
+func combat_termine() -> bool:
+	if entites.is_empty():
+		return true
+
+	var equipe := entites[0].equipe
+
+	for entite in entites:
+		if entite.equipe != equipe:
+			return false
+
+	return true

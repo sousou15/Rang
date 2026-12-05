@@ -348,15 +348,32 @@ func creer_eau(cellule: Vector2i):
 
 func _process(delta):
 	for entite in socles:
-		socles[entite].position = noeuds[entite].position + Vector3(
-			0, HAUTEUR_SOCLE, 0
+		socles[entite].position = (
+			noeuds[entite].position
+			+ Vector3(0, HAUTEUR_SOCLE, 0)
 		)
 
 	if tour_du_joueur():
-		temps_restant = max(0.0, temps_restant - delta)
+		temps_restant = maxf(
+			0.0,
+			temps_restant - delta
+		)
 
 		if temps_restant <= 0.0:
 			_on_fin_de_tour()
+
+	if etat.combat_termine():
+		bouton_fin_tour.mettre_a_jour(
+			0.0,
+			DUREE_TOUR,
+			false,
+			""
+		)
+
+		bouton_fin_tour.tooltip_text = "Combat terminé"
+
+		actualiser_survol()
+		return
 
 	bouton_fin_tour.mettre_a_jour(
 		temps_restant,
@@ -417,6 +434,9 @@ func clic_gauche(cellule: Vector2i):
 
 
 func tour_du_joueur() -> bool:
+	if etat.combat_termine():
+		return false
+
 	return etat.entite_active().equipe == 0
 
 
@@ -508,54 +528,86 @@ func _on_fin_de_tour():
 		return
 
 	sort_selectionne = null
+
 	etat.fin_de_tour()
+
+	nettoyer_morts()
+
+	temps_restant = DUREE_TOUR
+
 	rafraichir()
 
 	await jouer_tours_adverses()
 
 func jouer_tours_adverses() -> void:
-	while flambeur in etat.entites and not tour_du_joueur():
+	while not etat.combat_termine() and not tour_du_joueur():
+		var entite := etat.entite_active()
+
 		await jouer_tour_ia()
 
-		if flambeur not in etat.entites:
+		if etat.combat_termine():
 			return
 
-		etat.fin_de_tour()
+		if etat.entite_active() == entite:
+			etat.fin_de_tour()
+
+		nettoyer_morts()
 		rafraichir()
 
 	temps_restant = DUREE_TOUR
 	
 	
 func jouer_tour_ia():
-	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
+	await get_tree().create_timer(
+		DUREE_MIN_TOUR_IA
+	).timeout
 
-	var ia := etat.entite_active().ia
+	if etat.combat_termine():
+		return
+
+	var acteur := etat.entite_active()
+	var ia := acteur.ia
 
 	if ia == null:
 		return
 
 	for i in 20:
+		if etat.combat_termine():
+			return
+
+		if etat.entite_active() != acteur:
+			return
+
 		var action := ia.prochaine_action(etat)
 
 		match action["type"]:
 			"deplacer":
-				deplacer_entite_active(action["cellule"])
+				deplacer_entite_active(
+					action["cellule"]
+				)
 
 				while en_mouvement:
 					await get_tree().process_frame
 
 			"sort":
-				if not etat.lancer_sort(action["sort"], action["cellule"]):
+				if not etat.lancer_sort(
+					action["sort"],
+					action["cellule"]
+				):
 					return
 
 				nettoyer_morts()
+
 				await animer_deplacements_forces()
+
 				rafraichir()
-				await get_tree().create_timer(PAUSE_ACTION_IA).timeout
+
+				await get_tree().create_timer(
+					PAUSE_ACTION_IA
+				).timeout
 
 			_:
 				return
-
 
 func rafraichir():
 	cache_previsualisations.clear()

@@ -448,7 +448,9 @@ func nom_ciblage(ciblage: Sort.Ciblage) -> String:
 
 
 func couleur_effet(infos: Dictionary) -> Color:
-	var type_effet: String = infos.get("type", "neutre")
+	var type_effet: String = infos.get(
+		"type", "neutre"
+	)
 
 	match type_effet:
 		"pa":
@@ -463,9 +465,12 @@ func couleur_effet(infos: Dictionary) -> Color:
 		"bouclier":
 			return COULEURS[4]
 
-		"degats", "etat":
+		"degats", "etat", "poison":
 			var index: int = infos.get("couleur", 0)
-			return COULEURS[clampi(index, 0, 4)]
+
+			return COULEURS[
+				clampi(index, 0, 4)
+			]
 
 	return TEXTE
 
