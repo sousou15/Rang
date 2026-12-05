@@ -19,7 +19,7 @@ metadata/_custom_type_script = "uid://ceskmxuh4u8w7"
 
 [resource]
 script = ExtResource("4_lk2hx")
-nom = "Flambade"
+nom = "Brise Ligne"
 icone = ExtResource("3_qcyn7")
 portee_max = 4
 portee_flexible = true

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://bo1cgk0dm7hjr"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_71881"]
+[ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_ksj10"]
+[ext_resource type="Script" uid="uid://qiuoxk4wdq3x" path="res://sorts/effet_retrait_pm.gd" id="3_ksj10"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_bjw4m"]
+[ext_resource type="Texture2D" uid="uid://cqu3fqsb843ap" path="res://icones/sorts/flambeur/emprise_viscerale.png" id="4_rd66f"]
+
+[sub_resource type="Resource" id="Resource_rcyvc"]
+script = ExtResource("2_ksj10")
+degats_min = 10
+degats_max = 13
+couleur = 3
+metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
+
+[sub_resource type="Resource" id="Resource_s5737"]
+script = ExtResource("3_ksj10")
+metadata/_custom_type_script = "uid://qiuoxk4wdq3x"
+
+[resource]
+script = ExtResource("4_bjw4m")
+nom = "Emprise viscérale"
+icone = ExtResource("4_rd66f")
+portee_max = 4
+lancers_par_tour = 3
+effets = Array[ExtResource("1_71881")]([SubResource("Resource_rcyvc"), SubResource("Resource_s5737")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"

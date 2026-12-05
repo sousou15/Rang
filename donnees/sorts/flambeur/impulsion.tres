@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="Sort" format=3 uid="uid://cyr642ne5hmot"]
+
+[ext_resource type="Script" uid="uid://1qwnxg7sucod" path="res://sorts/effet.gd" id="1_of5re"]
+[ext_resource type="Script" uid="uid://ceskmxuh4u8w7" path="res://sorts/effet_deplacement.gd" id="2_of5re"]
+[ext_resource type="Texture2D" uid="uid://drm4ijddeq8os" path="res://icones/sorts/flambeur/impulsion.png" id="3_j8px2"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_gbkwj"]
+
+[sub_resource type="Resource" id="Resource_olpdk"]
+script = ExtResource("2_of5re")
+type_deplacement = 2
+metadata/_custom_type_script = "uid://ceskmxuh4u8w7"
+
+[resource]
+script = ExtResource("4_gbkwj")
+nom = "Impulsion"
+icone = ExtResource("3_j8px2")
+cout_pa = 5
+portee_min = 2
+portee_max = 6
+lancers_par_tour = 1
+relance = 1
+ligne_de_vue = false
+effets = Array[ExtResource("1_of5re")]([SubResource("Resource_olpdk")])
+metadata/_custom_type_script = "uid://cbq460cn47k7o"
