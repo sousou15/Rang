@@ -20,5 +20,6 @@ portee_max = 6
 lancers_par_tour = 1
 relance = 1
 ligne_de_vue = false
+ciblage = 1
 effets = Array[ExtResource("1_of5re")]([SubResource("Resource_olpdk")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

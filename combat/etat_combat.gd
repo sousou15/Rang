@@ -271,6 +271,54 @@ func portee_max_effective(sort: Sort, lanceur: Entite) -> int:
 		sort.portee_max + lanceur.caracteristiques.portee
 	)
 	
+
+func ciblage_valide(
+	sort: Sort,
+	lanceur: Entite,
+	cellule: Vector2i
+) -> bool:
+	if sort == null:
+		return false
+
+	if cellule.x < 0 or cellule.x >= grille.largeur:
+		return false
+
+	if cellule.y < 0 or cellule.y >= grille.hauteur:
+		return false
+
+	if cellule in grille.obstacles:
+		return false
+
+	var cible := entite_sur(cellule)
+
+	match sort.ciblage:
+		Sort.Ciblage.CASE_LIBRE:
+			if not cellule_libre(cellule):
+				return false
+
+		Sort.Ciblage.CASE_OCCUPEE:
+			if cible == null:
+				return false
+
+		Sort.Ciblage.ENNEMI:
+			if cible == null or cible.equipe == lanceur.equipe:
+				return false
+
+		Sort.Ciblage.ALLIE:
+			if cible == null or cible.equipe != lanceur.equipe:
+				return false
+
+		Sort.Ciblage.LANCEUR:
+			if cible != lanceur:
+				return false
+
+	# Vérifier également les contraintes propres aux effets.
+	for effet in sort.effets:
+		if not effet.case_valide(self, lanceur, cellule):
+			return false
+
+	return true
+	
 	
 func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 	var lanceur := entite_active()
@@ -288,15 +336,7 @@ func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 			if cellule.x != lanceur.cellule.x and cellule.y != lanceur.cellule.y:
 				continue
 
-		var valide := true
-
-		for effet in sort.effets:
-			if not effet.case_valide(self, lanceur, cellule):
-				valide = false
-				break
-
-		if valide:
-			resultat.append(cellule)
+		resultat.append(cellule)
 
 	return resultat
 
@@ -313,21 +353,36 @@ func a_ligne_de_vue(sort: Sort, cellule: Vector2i) -> bool:
 
 
 func cellules_ciblables(sort: Sort) -> Array[Vector2i]:
+	var lanceur := entite_active()
 	var resultat: Array[Vector2i] = []
+
 	for cellule in cellules_a_portee(sort):
-		if a_ligne_de_vue(sort, cellule):
-			resultat.append(cellule)
+		if not ciblage_valide(sort, lanceur, cellule):
+			continue
+
+		if not a_ligne_de_vue(sort, cellule):
+			continue
+
+		resultat.append(cellule)
+
 	return resultat
 
 
 func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
+	if sort == null:
+		return false
+
 	if lanceur.pa < sort.cout_pa:
 		return false
+
 	if lanceur.relances.get(sort, 0) > 0:
 		return false
+
 	var deja_lances: int = lanceur.lancers_ce_tour.get(sort, 0)
+
 	if sort.lancers_par_tour > 0 and deja_lances >= sort.lancers_par_tour:
 		return false
+
 	return true
 
 

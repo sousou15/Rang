@@ -20,5 +20,6 @@ portee_min = 0
 portee_max = 0
 lancers_par_tour = 1
 relance = 4
+ciblage = 4
 effets = Array[ExtResource("1_snemj")]([SubResource("Resource_13qp8")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

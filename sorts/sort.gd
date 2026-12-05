@@ -1,6 +1,15 @@
 class_name Sort
 extends Resource
 
+enum Ciblage {
+	TOUTES_CASES,
+	CASE_LIBRE,
+	CASE_OCCUPEE,
+	ENNEMI,
+	ALLIE,
+	LANCEUR
+}
+
 @export var nom := ""
 @export var icone: Texture2D
 @export var cout_pa := 3
@@ -12,4 +21,5 @@ extends Resource
 @export var relance := 0
 @export var ligne_de_vue := true
 @export var lancer_en_ligne := false
+@export var ciblage := Ciblage.TOUTES_CASES
 @export var effets: Array[Effet] = []
