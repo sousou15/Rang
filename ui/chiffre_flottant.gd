@@ -9,6 +9,9 @@ const COULEURS: Array[Color] = [
 ]
 const COULEUR_DEGATS := Color(1.0, 0.9, 0.25)
 const COULEUR_SOIN := Color(0.45, 1.0, 0.45)
+const COULEUR_PM := Color(0.45, 1.0, 0.45)
+const COULEUR_PA := Color(0.35, 0.65, 1.0)
+const COULEUR_BOUCLIER := Color(0.75, 0.5, 1.0)
 const COULEUR_CONTOUR := Color(0.1, 0.06, 0.12)
 const DUREE := 0.9
 const DUREE_TACHE := 0.6
@@ -29,9 +32,14 @@ func _init(p_coup: Coup, p_position: Vector2, p_delai: float):
 
 
 func _ready():
-	var tache := creer_tache()
-	add_child(tache)
+	var tache: Control = null
+
+	if coup.nature == Coup.Nature.PV:
+		tache = creer_tache()
+		add_child(tache)
+
 	add_child(creer_texte())
+
 	hide()
 	animer(tache)
 
@@ -63,30 +71,94 @@ func creer_tache() -> Control:
 
 func creer_texte() -> Label:
 	var texte := Label.new()
-	texte.text = ("+%d" if coup.soin else "%d") % coup.valeur
+	var couleur := COULEUR_DEGATS
+	var taille := 46 if coup.critique else 32
+
+	match coup.nature:
+		Coup.Nature.PV:
+			texte.text = (
+				"+%d" if coup.soin else "%d"
+			) % coup.valeur
+
+			if coup.soin:
+				couleur = COULEUR_SOIN
+
+		Coup.Nature.PA:
+			couleur = COULEUR_PA
+
+		Coup.Nature.PM:
+			couleur = COULEUR_PM
+
+		Coup.Nature.BOUCLIER:
+			couleur = COULEUR_BOUCLIER
+
+	if coup.nature != Coup.Nature.PV:
+		texte.text = (
+			"+%d" if coup.gain else "-%d"
+		) % coup.valeur
+
 	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texte.size = TAILLE_TEXTE
 	texte.position = -TAILLE_TEXTE / 2.0
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	var taille := 46 if coup.critique else 32
-
 	texte.add_theme_font_size_override("font_size", taille)
+	texte.add_theme_color_override("font_color", couleur)
 	texte.add_theme_color_override(
-		"font_color", COULEUR_SOIN if coup.soin else COULEUR_DEGATS
+		"font_outline_color", COULEUR_CONTOUR
 	)
-	texte.add_theme_color_override("font_outline_color", COULEUR_CONTOUR)
 	texte.add_theme_constant_override("outline_size", 10)
+
+	if coup.nature != Coup.Nature.PV:
+		ajouter_embleme(texte, couleur, taille)
 
 	return texte
 
+func ajouter_embleme(
+	texte: Label,
+	couleur: Color,
+	taille: int
+) -> void:
+	var forme := Embleme.Forme.ETOILE
 
+	match coup.nature:
+		Coup.Nature.PM:
+			forme = Embleme.Forme.BOTTE
+		Coup.Nature.BOUCLIER:
+			forme = Embleme.Forme.BOUCLIER
+
+	var embleme := Embleme.new(forme)
+	embleme.teinte = couleur
+	embleme.scale = Vector2.ONE * 0.065
+
+	var police := texte.get_theme_font("font")
+	var largeur := police.get_string_size(
+		texte.text,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		taille
+	).x
+
+	texte.size = Vector2(largeur + 4.0, TAILLE_TEXTE.y)
+	texte.position = Vector2(
+		-(texte.size.x + 36.0) / 2.0,
+		-TAILLE_TEXTE.y / 2.0
+	)
+
+	embleme.position = Vector2(
+		texte.size.x + 21.0,
+		TAILLE_TEXTE.y / 2.0
+	)
+
+	texte.add_child(embleme)
+	
+	
 # Un Tween anime une propriété dans le temps ; ici trois en parallèle
 func animer(tache: Control):
 	var force_pop := 1.65 if coup.critique else 1.3
 
-	if coup.critique:
+	if coup.critique and tache != null:
 		tache.scale = Vector2.ONE * 1.3
 
 	var pop := create_tween()
@@ -97,16 +169,19 @@ func animer(tache: Control):
 		self, "scale", Vector2.ONE * force_pop, 0.1
 	).from(Vector2.ONE * 0.3)
 
-	pop.tween_property(self, "scale", Vector2.ONE, 0.1)
+	pop.tween_property(
+		self, "scale", Vector2.ONE, 0.1
+	)
 
 	var montee := create_tween()
 	montee.tween_property(
 		self, "position:y", position.y - MONTEE, DUREE
 	).set_delay(delai)
 
-	create_tween().tween_property(
-		tache, "modulate:a", 0.0, FONDU
-	).set_delay(delai + DUREE_TACHE - FONDU)
+	if tache != null:
+		create_tween().tween_property(
+			tache, "modulate:a", 0.0, FONDU
+		).set_delay(delai + DUREE_TACHE - FONDU)
 
 	var fin := create_tween()
 	fin.tween_property(
