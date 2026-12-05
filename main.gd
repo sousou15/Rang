@@ -40,13 +40,14 @@ const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 var carte: Carte = CARTE_CLAIRIERE
 var grille := Grille.new(carte)
 var flambeur := CLASSE_FLAMBEUR.creer_entite(carte.cases_de("A")[0], 0)
-var mob := Entite.new("Picolor", 13250, 6, 3, carte.cases_de("B")[0], 1)
+var mob := Entite.new("Picolor", 332, 6, 3, carte.cases_de("B")[0], 1)
 var etat := EtatCombat.new(grille, [flambeur, mob])
 var sorts_flambeur: Array[Sort] = flambeur.sorts
 var noeuds := {}
 var socles := {}
 var portraits := {}
-var info_survol := InfoSurvol.new()
+var infos_survol := {}
+var dernier_alt_survol := false
 var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
 var deplacements_forces := {}
@@ -80,6 +81,7 @@ var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
 
 func _ready():
+	mob.ajouter_bouclier(100, 999) # Testing
 	print(EffetCaracteristique.new())
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
@@ -128,7 +130,6 @@ func _ready():
 		noeuds[entite].position = position_entite(entite.cellule)
 		creer_socle(entite)
 
-	$CanvasLayer.add_child(info_survol)
 	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
@@ -596,13 +597,55 @@ func actualiser_animations():
 
 
 func afficher_info_survol(cellule: Vector2i):
-	var entite := etat.entite_sur(cellule)
-	if entite == null or not noeuds.has(entite):
-		info_survol.masquer()
-		return
-	var vue: EntiteVue = noeuds[entite]
-	var tete := vue.global_position + Vector3.UP * vue.hauteur()
-	info_survol.afficher(entite, camera.unproject_position(tete))
+	masquer_infos_survol()
+
+	# Nettoyer les cadres des entités disparues.
+	for entite in infos_survol.keys():
+		if not noeuds.has(entite):
+			infos_survol[entite].queue_free()
+			infos_survol.erase(entite)
+
+	var apercus := {}
+
+	if sort_selectionne != null and tour_du_joueur():
+		apercus = etat.previsualiser_degats(
+			sort_selectionne,
+			cellule,
+			Input.is_key_pressed(KEY_ALT)
+		)
+
+	# Conserver le survol habituel, même sans sort.
+	var entite_survolee := etat.entite_sur(cellule)
+
+	if entite_survolee != null:
+		if not apercus.has(entite_survolee):
+			apercus[entite_survolee] = {}
+
+	# Afficher toutes les entités concernées.
+	for entite in apercus:
+		if not noeuds.has(entite):
+			continue
+
+		if not infos_survol.has(entite):
+			var nouveau := InfoSurvol.new()
+
+			$CanvasLayer.add_child(nouveau)
+
+			infos_survol[entite] = nouveau
+
+		var info: InfoSurvol = infos_survol[entite]
+		var vue: EntiteVue = noeuds[entite]
+
+		var tete := (
+			vue.global_position
+			+ Vector3.UP * vue.hauteur()
+		)
+
+		info.afficher(
+			entite,
+			camera.unproject_position(tete),
+			apercus[entite]
+		)
 
 
 func effacer_dalles():
@@ -743,7 +786,7 @@ func afficher_previsualisation_deplacements(entite: Entite) -> void:
 
 func actualiser_survol(force: bool = false) -> void:
 	if en_mouvement:
-		info_survol.masquer()
+		masquer_infos_survol()
 		return
 
 	var cellule := Vector2i(-1, -1)
@@ -756,10 +799,22 @@ func actualiser_survol(force: bool = false) -> void:
 	):
 		cellule = clic_vers_cellule(souris)
 
-	if not force and cellule == derniere_case_survolee:
+	var alt := Input.is_key_pressed(KEY_ALT)
+
+	if (
+		not force
+		and cellule == derniere_case_survolee
+		and alt == dernier_alt_survol
+	):
 		return
 
 	derniere_case_survolee = cellule
+	dernier_alt_survol = alt
 
 	afficher_info_survol(cellule)
 	afficher_dalles(cellule)
+
+
+func masquer_infos_survol() -> void:
+	for info in infos_survol.values():
+		info.masquer()
