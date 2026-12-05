@@ -9,6 +9,9 @@
 [ext_resource type="Resource" uid="uid://bor32nbr57eqb" path="res://donnees/sorts/flambeur/epines.tres" id="6_bhnwb"]
 [ext_resource type="Resource" uid="uid://cuvp21i4n87ea" path="res://donnees/sorts/flambeur/aura_de_sang.tres" id="7_ck6q2"]
 [ext_resource type="Resource" uid="uid://7sf74vv1ix5a" path="res://donnees/sorts/flambeur/brise_ligne.tres" id="8_xqt56"]
+[ext_resource type="Resource" uid="uid://cyr642ne5hmot" path="res://donnees/sorts/flambeur/impulsion.tres" id="10_hy5ub"]
+[ext_resource type="Resource" uid="uid://bo1cgk0dm7hjr" path="res://donnees/sorts/flambeur/emprise_viscerale.tres" id="11_2v1mw"]
+[ext_resource type="Resource" uid="uid://bd5t7wggf2ek0" path="res://donnees/sorts/flambeur/chaos.tres" id="12_2qe3l"]
 
 [sub_resource type="Resource" id="Resource_kek77"]
 script = ExtResource("1_v6a58")
@@ -27,6 +30,6 @@ metadata/_custom_type_script = "uid://conhpna4sihi2"
 script = ExtResource("1_uih5m")
 pv = 500
 portrait = ExtResource("1_xjdms")
-sorts = Array[ExtResource("2_1x1uu")]([ExtResource("4_xqt56"), ExtResource("5_v6a58"), ExtResource("6_bhnwb"), ExtResource("7_ck6q2"), ExtResource("8_xqt56")])
+sorts = Array[ExtResource("2_1x1uu")]([ExtResource("4_xqt56"), ExtResource("5_v6a58"), ExtResource("6_bhnwb"), ExtResource("7_ck6q2"), ExtResource("8_xqt56"), ExtResource("10_hy5ub"), ExtResource("11_2v1mw"), ExtResource("12_2qe3l")])
 caracteristiques = SubResource("Resource_kek77")
 metadata/_custom_type_script = "uid://cutks8f08ksnh"
