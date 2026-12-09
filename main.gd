@@ -23,13 +23,11 @@ const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 ]
 const SHADER_EAU := preload("res://vue/eau.gdshader")
-const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
-const CLASSE_FLAMBEUR: ClassePersonnage = preload("res://donnees/classes/flambeur.tres")
-const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
+
+@export var composition: CompositionCombat
+@export_range(1.0, 120.0, 1.0) var duree_placement := 30.0
 
 @onready var camera: Camera3D = $Camera3D
-@onready var perso: EntiteVue = $Perso1
-@onready var noeud_mob: EntiteVue = $Mob1
 @onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
@@ -37,14 +35,12 @@ const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
 @onready var cadre_hud: CadreHud = $CanvasLayer/CadreHud
 
-var carte: Carte = CARTE_CLAIRIERE
-
+var carte: Carte
 var grille: Grille
-var flambeur: Entite
-var mob: Entite
+var joueur_local: Entite
 var etat: EtatCombat
 
-var sorts_flambeur: Array[Sort] = []
+var sorts_joueur: Array[Sort] = []
 var noeuds := {}
 var socles := {}
 var portraits := {}
@@ -82,14 +78,9 @@ var forme_miasme := QuadMesh.new()
 var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
 var vue_zones := ZonesPersistantesVue.new()
-@export_range(1.0, 120.0, 1.0)
-var duree_placement := 30.0
-
 var temps_placement := 30.0
-
 var debut_combat_ms := -1
 var fin_combat_ms := -1
-
 var marqueurs_prets := MarqueursPrets.new()
 
 
@@ -98,8 +89,6 @@ func _ready():
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	mob.ajouter_bouclier(100, 999) # Testing
-	print(EffetCaracteristique.new())
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
 	mat_emprise.albedo_color = Color(0.85, 0.82, 0.35)
@@ -140,11 +129,10 @@ func _ready():
 		if cellule in grille.obstacles:
 			creer_obstacle(cellule)
 
-	noeuds[flambeur] = perso
-	noeuds[mob] = noeud_mob
-	portraits[flambeur] = CLASSE_FLAMBEUR.portrait
 	for entite in noeuds:
-		noeuds[entite].position = position_entite(entite.cellule)
+		var vue: EntiteVue = noeuds[entite]
+		vue.position = position_entite(entite.cellule)
+		add_child(vue, true)
 		creer_socle(entite)
 
 	affichage_coups = AffichageCoups.new(camera, noeuds)
@@ -157,20 +145,15 @@ func _ready():
 		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16
 	)
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	barre_sorts.afficher_sorts(sorts_flambeur)
+	barre_sorts.afficher_sorts(sorts_joueur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	barre_sorts.initialiser_infobulle($CanvasLayer)
 	timeline.initialiser_infobulle($CanvasLayer)
-	mob.sorts.append(MORSURE)
-	mob.ia = IaAggressive.new()
-
 	add_child(vue_zones)
-
 	$CanvasLayer.add_child(marqueurs_prets)
 
-	# Les participants contrôlés par l'IA
-	# sont automatiquement prêts.
+	# Tous les combattants contrôlés par une IA sont prêts.
 	for entite in etat.entites:
 		if entite.ia != null:
 			etat.definir_pret(entite, true)
@@ -178,12 +161,16 @@ func _ready():
 	rafraichir()
 
 # Couleur affichée telle quelle, sans effet de la lumière
+
+
 func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
 	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau.albedo_color = couleur
 
 
 # Image peinte dessinée derrière la 3D (quad collé à la caméra)
+
+
 func preparer_decor():
 	var plan := QuadMesh.new()
 	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
@@ -208,6 +195,8 @@ func preparer_decor():
 
 # Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
 # si la fenêtre est plus large que 16:9
+
+
 func ajuster_camera():
 	var taille := get_viewport().get_visible_rect().size
 	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
@@ -216,6 +205,8 @@ func ajuster_camera():
 
 
 # Plan sombre sous la dalle : visible dans l'espace entre les dalles
+
+
 func creer_joint(cellule: Vector2i):
 	var joint := MeshInstance3D.new()
 	var plan := PlaneMesh.new()
@@ -406,7 +397,7 @@ func _process(delta):
 		bouton_fin_tour.mettre_a_jour_placement(
 			temps_placement,
 			duree_placement,
-			etat.est_pret(flambeur)
+			etat.est_pret(joueur_local)
 		)
 
 		if temps_placement <= 0.0:
@@ -501,9 +492,9 @@ func _unhandled_input(event):
 				10
 			)
 
-			if index < sorts_flambeur.size():
+			if index < sorts_joueur.size():
 				selectionner_sort(
-					sorts_flambeur[index]
+					sorts_joueur[index]
 				)
 
 		elif event.keycode == KEY_ESCAPE:
@@ -555,7 +546,7 @@ func tour_du_joueur() -> bool:
 	if etat.combat_termine():
 		return false
 
-	return etat.entite_active().equipe == 0
+	return etat.entite_active() == joueur_local
 
 
 func selectionner_sort(sort: Sort):
@@ -589,7 +580,7 @@ func lancer_sort(cellule: Vector2i):
 		not etat.combat_termine()
 		and not tour_du_joueur()
 	):
-		await jouer_tours_adverses()
+		await jouer_tours_ia()
 
 
 func nettoyer_morts():
@@ -617,7 +608,7 @@ func deplacer_entite_active(
 	if chemin.size() < 2:
 		return
 
-	var joueur := entite.equipe == 0
+	var joueur := entite == joueur_local
 
 	en_mouvement = true
 
@@ -683,10 +674,10 @@ func deplacer_entite_active(
 
 		vue_zones.actualiser(
 			etat,
-			flambeur.equipe
+			joueur_local.equipe
 		)
 
-		hud.afficher(flambeur)
+		hud.afficher(joueur_local)
 
 		if entite.pv <= 0:
 			break
@@ -705,7 +696,7 @@ func deplacer_entite_active(
 		and not etat.combat_termine()
 		and not tour_du_joueur()
 	):
-		await jouer_tours_adverses()
+		await jouer_tours_ia()
 
 
 func fin_deplacement():
@@ -721,8 +712,8 @@ func _on_fin_de_tour():
 	# modifient le statut prêt.
 	if etat.phase == EtatCombat.Phase.PLACEMENT:
 		etat.definir_pret(
-			flambeur,
-			not etat.est_pret(flambeur)
+			joueur_local,
+			not etat.est_pret(joueur_local)
 		)
 
 		rafraichir()
@@ -748,11 +739,15 @@ func _on_fin_de_tour():
 
 	rafraichir()
 
-	await jouer_tours_adverses()
-	
+	await jouer_tours_ia()
 
-func jouer_tours_adverses() -> void:
-	while not etat.combat_termine() and not tour_du_joueur():
+
+func jouer_tours_ia() -> void:
+	while (
+		etat.phase == EtatCombat.Phase.COMBAT
+		and not etat.combat_termine()
+		and not tour_du_joueur()
+	):
 		var entite := etat.entite_active()
 
 		await jouer_tour_ia()
@@ -769,8 +764,8 @@ func jouer_tours_adverses() -> void:
 		rafraichir()
 
 	temps_restant = DUREE_TOUR
-	
-	
+
+
 func jouer_tour_ia():
 	await get_tree().create_timer(
 		DUREE_MIN_TOUR_IA
@@ -810,7 +805,6 @@ func jouer_tour_ia():
 				await animer_deplacements_forces()
 
 				nettoyer_morts()
-
 				rafraichir()
 
 				await get_tree().create_timer(
@@ -820,15 +814,16 @@ func jouer_tour_ia():
 			_:
 				return
 
+
 func rafraichir():
 	vue_zones.actualiser(
 		etat,
-		flambeur.equipe
+		joueur_local.equipe
 	)
 
 	cache_previsualisations.clear()
 
-	hud.afficher(flambeur)
+	hud.afficher(joueur_local)
 
 	timeline.afficher(
 		etat.ordre_de_jeu(),
@@ -837,7 +832,7 @@ func rafraichir():
 
 	barre_sorts.mettre_a_jour(
 		etat,
-		flambeur,
+		joueur_local,
 		sort_selectionne
 	)
 
@@ -1027,6 +1022,7 @@ func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 		return Vector2i(-1, -1)
 	return grille.position_vers_cellule(point)
 
+
 func memoriser_deplacement_force(
 	entite: Entite,
 	_depart: Vector2i,
@@ -1130,57 +1126,65 @@ func masquer_infos_survol() -> void:
 
 
 func initialiser_combat() -> bool:
-	var erreur := carte.erreur_placement(1, 1)
+	if composition == null:
+		push_error("Aucune composition de combat configurée.")
+		return false
 
+	var erreur := composition.erreur_configuration()
 	if not erreur.is_empty():
 		push_error(erreur)
 		return false
 
+	carte = composition.carte
 	grille = Grille.new(carte)
 
-	flambeur = CLASSE_FLAMBEUR.creer_entite(
-		carte.cases_de("A")[0],
-		0
-	)
+	# La composition crée des instances indépendantes et conserve leurs définitions.
+	var definitions := composition.creer_participants()
+	var participants: Array[Entite] = []
+	participants.assign(definitions.keys())
 
-	mob = Entite.new(
-		"Picolor",
-		332,
-		6,
-		3,
-		carte.cases_de("B")[0],
-		1
-	)
-
-	etat = EtatCombat.new(
-		grille,
-		[flambeur, mob]
-	)
-
-	sorts_flambeur = flambeur.sorts
-
-	if not etat.initialiser_placement(carte):
-		push_error("Placement initial invalide.")
+	if participants.is_empty():
+		push_error("Impossible de créer les participants.")
 		return false
 
-	temps_placement = duree_placement
+	# Le premier participant est le joueur local, avant le tri d'initiative.
+	joueur_local = participants[0]
+	sorts_joueur = joueur_local.sorts
 
-	etat.combat_acheve.connect(
-		memoriser_fin_combat
-	)
+	etat = EtatCombat.new(grille, participants)
+
+	if not etat.initialiser_placement(carte):
+		push_error("Placement initial inva lide.")
+		return false
+
+	# Préparer les vues sans les ajouter à l'arbre tant que toutes ne sont pas valides.
+	for entite in participants:
+		var definition: DefinitionCombattant = definitions[entite]
+		var vue := definition.creer_vue()
+
+		if vue == null:
+			for ancienne_vue in noeuds.values():
+				ancienne_vue.free()
+			noeuds.clear()
+			portraits.clear()
+			push_error("Scène de combattant invalide : %s" % definition.nom)
+			return false
+
+		noeuds[entite] = vue
+		portraits[entite] = definition.portrait
+
+	temps_placement = duree_placement
+	etat.combat_acheve.connect(memoriser_fin_combat)
 
 	return true
 
+
 func placer_joueur(cellule: Vector2i) -> void:
-	if not etat.placer_entite(
-		flambeur,
-		cellule
-	):
+	if not etat.placer_entite(joueur_local, cellule):
 		return
 
-	perso.position = position_entite(
-		flambeur.cellule
-	)
+	var vue: EntiteVue = noeuds[joueur_local]
+	vue.position = position_entite(joueur_local.cellule)
 
 	rafraichir()
 
@@ -1209,7 +1213,7 @@ func demarrer_combat(
 	rafraichir()
 
 	if not tour_du_joueur():
-		await jouer_tours_adverses()
+		await jouer_tours_ia()
 
 
 func memoriser_fin_combat() -> void:

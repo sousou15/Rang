@@ -54,50 +54,70 @@ func _draw() -> void:
 	for point in positions:
 		draw_set_transform(
 			point,
-			deg_to_rad(35.0),
-			Vector2.ONE
+			deg_to_rad(-25.0),
+			Vector2(0.85, 0.85)
 		)
 
-		# Manche en bois.
-		draw_rect(
-			Rect2(-3, -18, 6, 27),
-			Color("#ad8050")
+		# Forme de la palette.
+		var forme := PackedVector2Array([
+			Vector2(-21, -6),
+			Vector2(-19, -14),
+			Vector2(-10, -20),
+			Vector2(3, -21),
+			Vector2(15, -16),
+			Vector2(21, -7),
+			Vector2(21, 5),
+			Vector2(15, 15),
+			Vector2(4, 20),
+			Vector2(-9, 18),
+			Vector2(-19, 11),
+			Vector2(-21, 5),
+			Vector2(-12, 4),
+			Vector2(-10, -1),
+			Vector2(-14, -5)
+		])
+
+		# Bois et contour.
+		draw_colored_polygon(forme, Color("#d4ad75"))
+
+		var contour := forme.duplicate()
+		contour.append(forme[0])
+
+		draw_polyline(
+			contour,
+			Color("#68462e"),
+			2.5,
+			true
 		)
 
-		draw_rect(
-			Rect2(-3, -18, 6, 27),
-			Color("#69492f"),
-			false,
-			1.0
-		)
+		# Trou du pouce.
+		draw_circle(Vector2(-3, 10), 4.5, Color("#68462e"))
 
-		# Bague en laiton.
-		draw_rect(
-			Rect2(-5, 5, 10, 7),
-			Color("#d8b475")
-		)
+		# Les cinq couleurs.
+		var couleurs: Array[Color] = [
+			Color("#e34c50"),
+			Color("#f2d34b"),
+			Color("#459de0"),
+			Color("#63c45d"),
+			Color("#b66be5")
+		]
 
-		# Poils recouverts de peinture.
-		draw_colored_polygon(
-			PackedVector2Array([
-				Vector2(-5, 12),
-				Vector2(5, 12),
-				Vector2(5, 19),
-				Vector2(0, 25),
-				Vector2(-5, 19)
-			]),
-			Color("#bc79e5")
-		)
+		var taches: Array[Vector2] = [
+			Vector2(-10, -12),
+			Vector2(1, -14),
+			Vector2(12, -9),
+			Vector2(14, 2),
+			Vector2(8, 12)
+		]
 
-		# Petite goutte.
-		draw_circle(
-			Vector2(0, 30),
-			2.0,
-			Color("#bc79e5")
-		)
+		for i in couleurs.size():
+			draw_circle(taches[i], 4.8, couleurs[i].darkened(0.3))
+			draw_circle(taches[i], 4.0, couleurs[i])
 
-	draw_set_transform(
-		Vector2.ZERO,
-		0.0,
-		Vector2.ONE
-	)
+			draw_circle(
+				taches[i] + Vector2(-1, -1.5),
+				1.3,
+				couleurs[i].lightened(0.4)
+			)
+
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

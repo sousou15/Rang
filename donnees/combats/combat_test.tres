@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="CompositionCombat" format=3 uid="uid://bfv44n6wlv1do"]
+
+[ext_resource type="Script" uid="uid://lsv0eddanbjs" path="res://combat/composition_combat.gd" id="1_composition"]
+[ext_resource type="Resource" uid="uid://qx2xuui6lqit" path="res://donnees/cartes/clairiere_cascade.tres" id="2_carte"]
+[ext_resource type="Resource" uid="uid://l6bedjh50dta" path="res://donnees/classes/flambeur.tres" id="3_joueur"]
+[ext_resource type="Script" uid="uid://conhpna4sihi2" path="res://combat/caracteristiques.gd" id="4_hejia"]
+[ext_resource type="Script" uid="uid://cp6y8b4bkv8ug" path="res://monstres/definition_monstre.gd" id="4_monstre"]
+[ext_resource type="PackedScene" uid="uid://2iri3pibhfgo" path="res://modeles/picolor.tscn" id="5_8glox"]
+[ext_resource type="Resource" uid="uid://dvdrih17gsc1d" path="res://donnees/monstres/picolor.tres" id="5_picolor"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="6_aysqh"]
+[ext_resource type="Resource" uid="uid://bhdt05qs1hch7" path="res://donnees/sorts/picolor/morsure.tres" id="7_uiehe"]
+
+[sub_resource type="Resource" id="Resource_picolor_carac"]
+script = ExtResource("4_hejia")
+concentration = 2500
+
+[sub_resource type="Resource" id="Resource_51rgt"]
+script = ExtResource("4_monstre")
+niveau = 8
+nom = "Picolor"
+pv = 480
+pa = 6
+pm = 3
+scene = ExtResource("5_8glox")
+sorts = Array[ExtResource("6_aysqh")]([ExtResource("7_uiehe")])
+caracteristiques = SubResource("Resource_picolor_carac")
+
+[resource]
+script = ExtResource("1_composition")
+carte = ExtResource("2_carte")
+joueur = ExtResource("3_joueur")
+ennemis = Array[ExtResource("4_monstre")]([ExtResource("5_picolor"), SubResource("Resource_51rgt")])

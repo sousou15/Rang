@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DefinitionMonstre" format=3 uid="uid://dvdrih17gsc1d"]
+
+[ext_resource type="Script" uid="uid://cp6y8b4bkv8ug" path="res://monstres/definition_monstre.gd" id="1_monstre"]
+[ext_resource type="Script" uid="uid://conhpna4sihi2" path="res://combat/caracteristiques.gd" id="2_carac"]
+[ext_resource type="PackedScene" uid="uid://2iri3pibhfgo" path="res://modeles/picolor.tscn" id="3_scene"]
+[ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="4_sort"]
+[ext_resource type="Resource" uid="uid://bhdt05qs1hch7" path="res://donnees/sorts/picolor/morsure.tres" id="5_morsure"]
+
+[sub_resource type="Resource" id="Resource_picolor_carac"]
+script = ExtResource("2_carac")
+concentration = 2500
+
+[resource]
+script = ExtResource("1_monstre")
+niveau = 5
+nom = "Picolor"
+pv = 432
+pa = 6
+pm = 3
+scene = ExtResource("3_scene")
+sorts = Array[ExtResource("4_sort")]([ExtResource("5_morsure")])
+caracteristiques = SubResource("Resource_picolor_carac")
