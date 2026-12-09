@@ -1,6 +1,11 @@
 class_name EtatCombat
 extends RefCounted
 
+enum Phase {
+	PLACEMENT,
+	COMBAT,
+	TERMINE
+}
 
 enum TypeCaseDeplacement {
 	NORMALE,
@@ -24,6 +29,11 @@ signal deplacement_force(
 	instantane: bool
 )
 
+signal combat_acheve
+var phase: Phase = Phase.PLACEMENT
+var participants: Array[Entite] = []
+var cases_placement := {}
+var prets := {}
 var grille: Grille
 var entites: Array[Entite] = []
 var zones_persistantes: Array[ZonePersistante] = []
@@ -31,18 +41,29 @@ var index_tour := 0
 var numero_tour := 1
 
 
-func _init(p_grille: Grille, p_entites: Array[Entite]):
+func _init(
+	p_grille: Grille,
+	p_entites: Array[Entite]
+):
 	grille = p_grille
+
 	entites = p_entites.duplicate()
+	participants = p_entites.duplicate()
 
-	entites.sort_custom(func(a: Entite, b: Entite) -> bool:
-		var concentration_a := a.caracteristiques.concentration
-		var concentration_b := b.caracteristiques.concentration
+	entites.sort_custom(
+		func(a: Entite, b: Entite) -> bool:
+			var concentration_a := (
+				a.caracteristiques.concentration
+			)
 
-		if concentration_a == concentration_b:
-			return p_entites.find(a) < p_entites.find(b)
+			var concentration_b := (
+				b.caracteristiques.concentration
+			)
 
-		return concentration_a > concentration_b
+			if concentration_a == concentration_b:
+				return p_entites.find(a) < p_entites.find(b)
+
+			return concentration_a > concentration_b
 	)
 
 	mettre_a_jour_obstacles()
@@ -223,6 +244,8 @@ func accessibles() -> Array[Vector2i]:
 
 
 func deplacer(destination: Vector2i) -> Array[Vector2i]:
+	if phase != Phase.COMBAT:
+		return []
 	var entite := entite_active()
 
 	if entite == null or combat_termine():
@@ -281,6 +304,8 @@ func deplacer_force(
 	destination: Vector2i,
 	instantane: bool = false
 ) -> bool:
+	if phase != Phase.COMBAT:
+		return false
 	if entite not in entites:
 		return false
 
@@ -465,6 +490,8 @@ func cellules_ciblables(sort: Sort) -> Array[Vector2i]:
 
 
 func peut_lancer(lanceur: Entite, sort: Sort) -> bool:
+	if phase != Phase.COMBAT:
+		return false
 	if lanceur == null or sort == null:
 		return false
 
@@ -597,6 +624,8 @@ func retirer(entite: Entite) -> void:
 
 
 func fin_de_tour() -> void:
+	if phase != Phase.COMBAT:
+		return
 	if combat_termine():
 		return
 
@@ -1163,6 +1192,8 @@ func deplacer_un_pas(
 	entite: Entite,
 	destination: Vector2i
 ) -> bool:
+	if phase != Phase.COMBAT:
+		return false
 	if combat_termine():
 		return false
 
@@ -1223,8 +1254,6 @@ func deplacer_un_pas(
 func retirer_entites_mortes() -> void:
 	var active := entite_active()
 
-	# Retirer d'abord les autres entités pour
-	# préserver correctement l'ordre de jeu.
 	for entite in entites.duplicate():
 		if entite != active and entite.pv <= 0:
 			retirer(entite)
@@ -1232,10 +1261,14 @@ func retirer_entites_mortes() -> void:
 	if active != null and active.pv <= 0:
 		retirer(active)
 
-	# Les zones de lanceurs morts disparaissent.
 	for zone in zones_persistantes.duplicate():
 		if zone.lanceur.pv <= 0:
 			zones_persistantes.erase(zone)
+
+	if phase == Phase.COMBAT and combat_termine():
+		phase = Phase.TERMINE
+
+		combat_acheve.emit()
 
 
 func preparer_tour_actif() -> void:
@@ -1272,3 +1305,151 @@ func finaliser_action(acteur: Entite) -> void:
 		preparer_tour_actif()
 
 	mettre_a_jour_obstacles()
+
+func initialiser_placement(carte: Carte) -> bool:
+	if phase != Phase.PLACEMENT:
+		return false
+
+	if combat_termine():
+		return false
+
+	var zones := {
+		0: carte.cases_de("A"),
+		1: carte.cases_de("B")
+	}
+
+	var occupees: Array[Vector2i] = []
+
+	for entite in entites:
+		if not zones.has(entite.equipe):
+			return false
+
+		if entite.cellule not in zones[entite.equipe]:
+			return false
+
+		if grille.est_infranchissable(entite.cellule):
+			return false
+
+		if entite.cellule in occupees:
+			return false
+
+		occupees.append(entite.cellule)
+
+	cases_placement = zones
+
+	prets.clear()
+
+	for entite in entites:
+		prets[entite] = false
+
+	return true
+
+
+func cases_placement_equipe(
+	equipe: int
+) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+
+	if cases_placement.has(equipe):
+		resultat.assign(cases_placement[equipe])
+
+	return resultat
+
+
+func est_pret(entite: Entite) -> bool:
+	return prets.get(entite, false)
+
+
+func definir_pret(
+	entite: Entite,
+	valeur: bool
+) -> bool:
+	if phase != Phase.PLACEMENT:
+		return false
+
+	if entite not in entites:
+		return false
+
+	if not prets.has(entite):
+		return false
+
+	prets[entite] = valeur
+
+	return true
+
+
+func nombre_prets() -> int:
+	var nombre := 0
+
+	for entite in entites:
+		if est_pret(entite):
+			nombre += 1
+
+	return nombre
+
+
+func tous_prets() -> bool:
+	if entites.is_empty():
+		return false
+
+	return nombre_prets() == entites.size()
+
+
+func placer_entite(
+	entite: Entite,
+	destination: Vector2i
+) -> bool:
+	if phase != Phase.PLACEMENT:
+		return false
+
+	if entite not in entites:
+		return false
+
+	if est_pret(entite):
+		return false
+
+	if destination not in cases_placement_equipe(
+		entite.equipe
+	):
+		return false
+
+	if not cellule_libre(destination):
+		return false
+
+	var depart := entite.cellule
+
+	grille.bloquer(depart, false)
+
+	entite.cellule = destination
+
+	mettre_a_jour_obstacles()
+
+	return true
+
+
+func demarrer_combat(
+	forcer: bool = false
+) -> bool:
+	if phase != Phase.PLACEMENT:
+		return false
+
+	if cases_placement.is_empty():
+		return false
+
+	if combat_termine():
+		return false
+
+	if not forcer and not tous_prets():
+		return false
+
+	for entite in entites:
+		prets[entite] = true
+
+	phase = Phase.COMBAT
+
+	index_tour = 0
+	numero_tour = 1
+
+	mettre_a_jour_obstacles()
+
+	return true

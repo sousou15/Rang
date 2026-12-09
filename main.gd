@@ -38,11 +38,13 @@ const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
 @onready var cadre_hud: CadreHud = $CanvasLayer/CadreHud
 
 var carte: Carte = CARTE_CLAIRIERE
-var grille := Grille.new(carte)
-var flambeur := CLASSE_FLAMBEUR.creer_entite(carte.cases_de("A")[0], 0)
-var mob := Entite.new("Picolor", 332, 6, 3, carte.cases_de("B")[0], 1)
-var etat := EtatCombat.new(grille, [flambeur, mob])
-var sorts_flambeur: Array[Sort] = flambeur.sorts
+
+var grille: Grille
+var flambeur: Entite
+var mob: Entite
+var etat: EtatCombat
+
+var sorts_flambeur: Array[Sort] = []
 var noeuds := {}
 var socles := {}
 var portraits := {}
@@ -80,9 +82,22 @@ var forme_miasme := QuadMesh.new()
 var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
 var vue_zones := ZonesPersistantesVue.new()
+@export_range(1.0, 120.0, 1.0)
+var duree_placement := 30.0
+
+var temps_placement := 30.0
+
+var debut_combat_ms := -1
+var fin_combat_ms := -1
+
+var marqueurs_prets := MarqueursPrets.new()
 
 
 func _ready():
+	if not initialiser_combat():
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	mob.ajouter_bouclier(100, 999) # Testing
 	print(EffetCaracteristique.new())
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
@@ -149,11 +164,18 @@ func _ready():
 	timeline.initialiser_infobulle($CanvasLayer)
 	mob.sorts.append(MORSURE)
 	mob.ia = IaAggressive.new()
-	add_child(vue_zones)
-	rafraichir()
 
-	if not tour_du_joueur():
-		await jouer_tours_adverses()
+	add_child(vue_zones)
+
+	$CanvasLayer.add_child(marqueurs_prets)
+
+	# Les participants contrôlés par l'IA
+	# sont automatiquement prêts.
+	for entite in etat.entites:
+		if entite.ia != null:
+			etat.definir_pret(entite, true)
+
+	rafraichir()
 
 # Couleur affichée telle quelle, sans effet de la lumière
 func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
@@ -247,10 +269,21 @@ func creer_socle(entite: Entite):
 
 func mettre_a_jour_socles():
 	for entite in socles:
-		var couleur := COULEUR_ALLIE if entite.equipe == 0 else COULEUR_ENNEMI
-		if entite == etat.entite_active():
+		var couleur := (
+			COULEUR_ALLIE
+			if entite.equipe == 0
+			else COULEUR_ENNEMI
+		)
+
+		if (
+			etat.phase == EtatCombat.Phase.COMBAT
+			and entite == etat.entite_active()
+		):
 			couleur = COULEUR_ACTIF
-		socles[entite].material_override.albedo_color = couleur
+
+		socles[entite].material_override.albedo_color = (
+			couleur
+		)
 
 
 func preparer_eau():
@@ -356,6 +389,50 @@ func _process(delta):
 			+ Vector3(0, HAUTEUR_SOCLE, 0)
 		)
 
+	marqueurs_prets.actualiser(
+		etat,
+		camera,
+		noeuds,
+		delta
+	)
+
+	# PHASE DE PLACEMENT
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		temps_placement = maxf(
+			0.0,
+			temps_placement - delta
+		)
+
+		bouton_fin_tour.mettre_a_jour_placement(
+			temps_placement,
+			duree_placement,
+			etat.est_pret(flambeur)
+		)
+
+		if temps_placement <= 0.0:
+			demarrer_combat(true)
+			return
+
+		actualiser_survol()
+		return
+
+	# COMBAT TERMINE
+	if etat.combat_termine():
+		bouton_fin_tour.mettre_a_jour(
+			0.0,
+			DUREE_TOUR,
+			false,
+			""
+		)
+
+		bouton_fin_tour.tooltip_text = (
+			"Combat terminé"
+		)
+
+		actualiser_survol()
+		return
+
+	# COMBAT EN COURS
 	if tour_du_joueur():
 		temps_restant = maxf(
 			0.0,
@@ -365,18 +442,8 @@ func _process(delta):
 		if temps_restant <= 0.0:
 			_on_fin_de_tour()
 
-	if etat.combat_termine():
-		bouton_fin_tour.mettre_a_jour(
-			0.0,
-			DUREE_TOUR,
-			false,
-			""
-		)
-
-		bouton_fin_tour.tooltip_text = "Combat terminé"
-
-		actualiser_survol()
-		return
+			if etat.combat_termine():
+				return
 
 	bouton_fin_tour.mettre_a_jour(
 		temps_restant,
@@ -389,28 +456,70 @@ func _process(delta):
 
 
 func _unhandled_input(event):
-	if en_mouvement or not tour_du_joueur():
+	if en_mouvement or etat == null:
 		return
 
-	if event is InputEventKey and event.pressed and not event.echo:
+	# PHASE DE PLACEMENT
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		if (
+			event is InputEventKey
+			and event.pressed
+			and not event.echo
+		):
+			if event.keycode == KEY_F1:
+				_on_fin_de_tour()
+
+		elif (
+			event is InputEventMouseButton
+			and event.pressed
+		):
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				placer_joueur(
+					clic_vers_cellule(event.position)
+				)
+
+		return
+
+	# PHASE DE COMBAT
+	if not tour_du_joueur():
+		return
+
+	if (
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+	):
 		if event.keycode == KEY_F1:
 			_on_fin_de_tour()
 
-		elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
-			var index: int = posmod(event.keycode - KEY_1, 10)
+		elif (
+			event.keycode >= KEY_0
+			and event.keycode <= KEY_9
+		):
+			var index: int = posmod(
+				event.keycode - KEY_1,
+				10
+			)
 
 			if index < sorts_flambeur.size():
-				selectionner_sort(sorts_flambeur[index])
+				selectionner_sort(
+					sorts_flambeur[index]
+				)
 
 		elif event.keycode == KEY_ESCAPE:
 			annuler_sort()
 
-	elif event is InputEventMouseButton and event.pressed:
+	elif (
+		event is InputEventMouseButton
+		and event.pressed
+	):
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			annuler_sort()
 
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			clic_gauche(clic_vers_cellule(event.position))
+			clic_gauche(
+				clic_vers_cellule(event.position)
+			)
 
 
 func _on_sort_clique(sort: Sort):
@@ -437,6 +546,12 @@ func clic_gauche(cellule: Vector2i):
 
 
 func tour_du_joueur() -> bool:
+	if etat == null:
+		return false
+
+	if etat.phase != EtatCombat.Phase.COMBAT:
+		return false
+
 	if etat.combat_termine():
 		return false
 
@@ -599,7 +714,26 @@ func fin_deplacement():
 
 
 func _on_fin_de_tour():
-	if en_mouvement or not tour_du_joueur():
+	if en_mouvement or etat == null:
+		return
+
+	# Pendant le placement, le bouton et F1
+	# modifient le statut prêt.
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		etat.definir_pret(
+			flambeur,
+			not etat.est_pret(flambeur)
+		)
+
+		rafraichir()
+
+		if etat.tous_prets():
+			await demarrer_combat()
+
+		return
+
+	# Pendant le combat, comportement habituel.
+	if not tour_du_joueur():
 		return
 
 	sort_selectionne = null
@@ -687,17 +821,42 @@ func jouer_tour_ia():
 				return
 
 func rafraichir():
-	vue_zones.actualiser(etat, flambeur.equipe)
+	vue_zones.actualiser(
+		etat,
+		flambeur.equipe
+	)
+
 	cache_previsualisations.clear()
 
 	hud.afficher(flambeur)
-	timeline.afficher(etat.ordre_de_jeu(), portraits)
 
-	barre_sorts.mettre_a_jour(
-		etat, flambeur, sort_selectionne
+	timeline.afficher(
+		etat.ordre_de_jeu(),
+		portraits
 	)
 
-	compteur_tours.text = "Tour %d" % etat.numero_tour
+	barre_sorts.mettre_a_jour(
+		etat,
+		flambeur,
+		sort_selectionne
+	)
+
+	match etat.phase:
+		EtatCombat.Phase.PLACEMENT:
+			compteur_tours.text = (
+				"Placement — %d/%d prêts" % [
+					etat.nombre_prets(),
+					etat.entites.size()
+				]
+			)
+
+		EtatCombat.Phase.COMBAT:
+			compteur_tours.text = (
+				"Tour %d" % etat.numero_tour
+			)
+
+		EtatCombat.Phase.TERMINE:
+			compteur_tours.text = "Combat terminé"
 
 	mettre_a_jour_socles()
 
@@ -707,11 +866,17 @@ func rafraichir():
 
 	if tour_du_joueur():
 		if sort_selectionne != null:
-			for cellule in etat.cellules_a_portee(sort_selectionne):
-				if etat.a_ligne_de_vue(sort_selectionne, cellule):
+			for cellule in etat.cellules_a_portee(
+				sort_selectionne
+			):
+				if etat.a_ligne_de_vue(
+					sort_selectionne,
+					cellule
+				):
 					portee.append(cellule)
 				else:
 					portee_sans_vue.append(cellule)
+
 		else:
 			accessibles = etat.accessibles()
 
@@ -788,7 +953,15 @@ func afficher_dalles(survol: Vector2i):
 
 	if en_mouvement:
 		return
+	# Cases de placement avant combat.
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		for cellule in etat.cases_placement_equipe(0):
+			dalles[cellule].material_override = mat_portee
 
+		for cellule in etat.cases_placement_equipe(1):
+			dalles[cellule].material_override = mat_zone
+
+		return
 	# Portée et zone du sort sélectionné.
 	if sort_selectionne != null:
 		for cellule in portee:
@@ -954,3 +1127,105 @@ func actualiser_survol(force: bool = false) -> void:
 func masquer_infos_survol() -> void:
 	for info in infos_survol.values():
 		info.masquer()
+
+
+func initialiser_combat() -> bool:
+	var erreur := carte.erreur_placement(1, 1)
+
+	if not erreur.is_empty():
+		push_error(erreur)
+		return false
+
+	grille = Grille.new(carte)
+
+	flambeur = CLASSE_FLAMBEUR.creer_entite(
+		carte.cases_de("A")[0],
+		0
+	)
+
+	mob = Entite.new(
+		"Picolor",
+		332,
+		6,
+		3,
+		carte.cases_de("B")[0],
+		1
+	)
+
+	etat = EtatCombat.new(
+		grille,
+		[flambeur, mob]
+	)
+
+	sorts_flambeur = flambeur.sorts
+
+	if not etat.initialiser_placement(carte):
+		push_error("Placement initial invalide.")
+		return false
+
+	temps_placement = duree_placement
+
+	etat.combat_acheve.connect(
+		memoriser_fin_combat
+	)
+
+	return true
+
+func placer_joueur(cellule: Vector2i) -> void:
+	if not etat.placer_entite(
+		flambeur,
+		cellule
+	):
+		return
+
+	perso.position = position_entite(
+		flambeur.cellule
+	)
+
+	rafraichir()
+
+
+func demarrer_combat(
+	forcer: bool = false
+) -> void:
+	if not etat.demarrer_combat(forcer):
+		return
+
+	# Le chronomètre commence ICI.
+	debut_combat_ms = Time.get_ticks_msec()
+	fin_combat_ms = -1
+
+	temps_restant = DUREE_TOUR
+
+	sort_selectionne = null
+
+	marqueurs_prets.actualiser(
+		etat,
+		camera,
+		noeuds,
+		0.0
+	)
+
+	rafraichir()
+
+	if not tour_du_joueur():
+		await jouer_tours_adverses()
+
+
+func memoriser_fin_combat() -> void:
+	if fin_combat_ms < 0:
+		fin_combat_ms = Time.get_ticks_msec()
+
+
+func duree_combat_secondes() -> float:
+	if debut_combat_ms < 0:
+		return 0.0
+
+	var fin := fin_combat_ms
+
+	if fin < 0:
+		fin = Time.get_ticks_msec()
+
+	return float(
+		fin - debut_combat_ms
+	) / 1000.0
