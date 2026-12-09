@@ -34,3 +34,26 @@ func cases_de(symbole: String) -> Array[Vector2i]:
 			if ligne[x] == symbole:
 				resultat.append(Vector2i(x, z))
 	return resultat
+
+
+func erreur_placement(
+	nb_allies: int,
+	nb_ennemis: int
+) -> String:
+	var cases_allies := cases_de("A")
+	var cases_ennemis := cases_de("B")
+
+	if nb_allies <= 0 or nb_ennemis <= 0:
+		return "Chaque équipe doit avoir un combattant."
+
+	if cases_allies.size() < nb_allies:
+		return (
+			"Pas assez de cases de placement alliées."
+		)
+
+	if cases_ennemis.size() < nb_ennemis:
+		return (
+			"Pas assez de cases de placement ennemies."
+		)
+
+	return ""

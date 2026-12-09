@@ -39,7 +39,7 @@ var sable := 0.0
 # Avancement du retournement (0 à 1), -1 quand le sablier ne tourne pas
 var retournement := -1.0
 var police := FontVariation.new()
-
+var texte_placement := ""
 
 func _ready():
 	custom_minimum_size = Vector2(DIAMETRE, DIAMETRE)
@@ -84,15 +84,22 @@ func _gui_input(event):
 
 
 func mettre_a_jour(
-	p_restant: float, p_total: float, p_actif: bool, nom_actif: String
+	p_restant: float,
+	p_total: float,
+	p_actif: bool,
+	nom_actif: String
 ):
+	texte_placement = ""
+
 	restant = p_restant
 	total = maxf(p_total, 0.001)
 	actif = p_actif
+
 	if actif:
-		tooltip_text = "Fin de tour"
+		tooltip_text = "Fin de tour (F1)"
 	else:
 		tooltip_text = "Tour de %s" % nom_actif
+
 	queue_redraw()
 
 
@@ -139,31 +146,106 @@ func dessiner_lunette(centre: Vector2):
 
 
 func dessiner_chrono(centre: Vector2):
-	draw_arc(centre, RAYON_ANNEAU, 0.0, TAU, 64, COULEUR_PISTE, EPAISSEUR_ANNEAU, true)
-	var part := clampf(restant / total, 0.0, 1.0)
+	draw_arc(
+		centre,
+		RAYON_ANNEAU,
+		0.0,
+		TAU,
+		64,
+		COULEUR_PISTE,
+		EPAISSEUR_ANNEAU,
+		true
+	)
+
+	var part := clampf(
+		restant / total,
+		0.0,
+		1.0
+	)
+
 	if part > 0.0:
-		var couleur := COULEUR_ALERTE if restant <= SEUIL_ALERTE else COULEUR_NORMALE
+		var couleur := (
+			COULEUR_ALERTE
+			if restant <= SEUIL_ALERTE
+			else COULEUR_NORMALE
+		)
+
 		draw_arc(
-			centre, RAYON_ANNEAU, -PI / 2.0, -PI / 2.0 + TAU * part, 64,
-			couleur, EPAISSEUR_ANNEAU, true
+			centre,
+			RAYON_ANNEAU,
+			-PI / 2.0,
+			-PI / 2.0 + TAU * part,
+			64,
+			couleur,
+			EPAISSEUR_ANNEAU,
+			true
 		)
 
 	var texte := str(ceili(restant))
+
 	var largeur := police.get_string_size(
-		texte, HORIZONTAL_ALIGNMENT_LEFT, -1, TAILLE_CHIFFRES
+		texte,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		TAILLE_CHIFFRES
 	).x
+
 	var ligne_base := centre.y + (
-		police.get_ascent(TAILLE_CHIFFRES) - police.get_descent(TAILLE_CHIFFRES)
+		police.get_ascent(TAILLE_CHIFFRES)
+		- police.get_descent(TAILLE_CHIFFRES)
 	) / 2.0
-	var position_texte := Vector2(centre.x - largeur / 2.0, ligne_base)
+
+	if not texte_placement.is_empty():
+		ligne_base -= 6.0
+
+	var position_texte := Vector2(
+		centre.x - largeur / 2.0,
+		ligne_base
+	)
+
 	draw_string_outline(
-		police, position_texte, texte, HORIZONTAL_ALIGNMENT_LEFT, -1,
-		TAILLE_CHIFFRES, 4, Color(0.15, 0.0, 0.2, 0.9)
+		police,
+		position_texte,
+		texte,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		TAILLE_CHIFFRES,
+		4,
+		Color(0.15, 0.0, 0.2, 0.9)
 	)
+
 	draw_string(
-		police, position_texte, texte, HORIZONTAL_ALIGNMENT_LEFT, -1,
-		TAILLE_CHIFFRES, Color.WHITE
+		police,
+		position_texte,
+		texte,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		TAILLE_CHIFFRES,
+		Color.WHITE
 	)
+
+	if not texte_placement.is_empty():
+		var taille := 9
+
+		var largeur_placement := police.get_string_size(
+			texte_placement,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			taille
+		).x
+
+		draw_string(
+			police,
+			Vector2(
+				centre.x - largeur_placement / 2.0,
+				centre.y + 13.0
+			),
+			texte_placement,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			taille,
+			COULEUR_TEXTE_INFOBULLE
+		)
 
 
 func dessiner_sablier(centre: Vector2):
@@ -225,3 +307,25 @@ func _ferme(points: PackedVector2Array) -> PackedVector2Array:
 	var resultat := points.duplicate()
 	resultat.append(points[0])
 	return resultat
+
+
+func mettre_a_jour_placement(
+	p_restant: float,
+	p_total: float,
+	p_pret: bool
+) -> void:
+	mettre_a_jour(
+		p_restant,
+		p_total,
+		true,
+		""
+	)
+
+	if p_pret:
+		texte_placement = "PRÊT"
+		tooltip_text = "Annuler la préparation (F1)"
+	else:
+		texte_placement = "F1 : PRÊT"
+		tooltip_text = "Se déclarer prêt (F1)"
+
+	queue_redraw()
