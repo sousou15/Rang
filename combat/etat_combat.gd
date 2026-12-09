@@ -47,24 +47,59 @@ func _init(
 ):
 	grille = p_grille
 
-	entites = p_entites.duplicate()
 	participants = p_entites.duplicate()
 
-	entites.sort_custom(
-		func(a: Entite, b: Entite) -> bool:
-			var concentration_a := (
-				a.caracteristiques.concentration
-			)
+	var tries: Array[Entite] = p_entites.duplicate()
 
-			var concentration_b := (
-				b.caracteristiques.concentration
-			)
+	# Tri par Concentration décroissante.
+	tries.sort_custom(
+		func(a: Entite, b: Entite) -> bool:
+			var concentration_a := a.caracteristiques.concentration
+			var concentration_b := b.caracteristiques.concentration
 
 			if concentration_a == concentration_b:
+				# Priorité à l'équipe A en cas d'égalité.
+				if a.equipe != b.equipe:
+					return a.equipe < b.equipe
+
 				return p_entites.find(a) < p_entites.find(b)
 
 			return concentration_a > concentration_b
 	)
+
+	entites.clear()
+
+	if tries.is_empty():
+		return
+
+	# Le combattant ayant la plus grande Concentration
+	# détermine l'équipe qui commence.
+	var equipe_depart := tries[0].equipe
+
+	var premiers: Array[Entite] = []
+	var seconds: Array[Entite] = []
+
+	# Séparer les deux équipes en conservant
+	# leur ordre de Concentration.
+	for entite in tries:
+		if entite.equipe == equipe_depart:
+			premiers.append(entite)
+		else:
+			seconds.append(entite)
+
+	# Alterner entre les deux équipes.
+	# Les combattants excédentaires jouent à la fin.
+	var nombre := maxi(
+		premiers.size(),
+		seconds.size()
+	)
+
+	for i in range(nombre):
+		if i < premiers.size():
+			entites.append(premiers[i])
+
+		if i < seconds.size():
+			entites.append(seconds[i])
 
 	mettre_a_jour_obstacles()
 
