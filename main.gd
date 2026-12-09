@@ -47,6 +47,7 @@ var portraits := {}
 var definitions_participants: Dictionary = {}
 var resultats_combat: ResultatsCombat
 var infos_survol := {}
+var fiche_tactique: FicheTactique
 var dernier_alt_survol := false
 var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
@@ -154,7 +155,8 @@ func _ready():
 	timeline.initialiser_infobulle($CanvasLayer)
 	add_child(vue_zones)
 	$CanvasLayer.add_child(marqueurs_prets)
-
+	fiche_tactique = FicheTactique.new()
+	$CanvasLayer.add_child(fiche_tactique)
 	# Tous les combattants contrôlés par une IA sont prêts.
 	for entite in etat.entites:
 		if entite.ia != null:
@@ -916,6 +918,13 @@ func afficher_info_survol(cellule: Vector2i):
 		if not apercus.has(entite_survolee):
 			apercus[entite_survolee] = {}
 
+		# Afficher la fiche de caractéristiques.
+		fiche_tactique.afficher(
+			entite_survolee,
+			definitions_participants.get(entite_survolee),
+			cadre_hud
+		)
+
 	# Afficher toutes les entités concernées.
 	for entite in apercus:
 		if not noeuds.has(entite):
@@ -1136,6 +1145,9 @@ func actualiser_survol(force: bool = false) -> void:
 func masquer_infos_survol() -> void:
 	for info in infos_survol.values():
 		info.masquer()
+
+	if fiche_tactique != null:
+		fiche_tactique.masquer()
 
 
 func initialiser_combat() -> bool:
