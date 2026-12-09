@@ -1287,6 +1287,7 @@ func deplacer_un_pas(
 
 
 func retirer_entites_mortes() -> void:
+	var ronde_en_cours := numero_tour
 	var active := entite_active()
 
 	for entite in entites.duplicate():
@@ -1301,6 +1302,7 @@ func retirer_entites_mortes() -> void:
 			zones_persistantes.erase(zone)
 
 	if phase == Phase.COMBAT and combat_termine():
+		numero_tour = ronde_en_cours
 		phase = Phase.TERMINE
 
 		combat_acheve.emit()

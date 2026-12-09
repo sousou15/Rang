@@ -9,6 +9,7 @@
 [ext_resource type="Resource" uid="uid://dvdrih17gsc1d" path="res://donnees/monstres/picolor.tres" id="5_picolor"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="6_aysqh"]
 [ext_resource type="Resource" uid="uid://bhdt05qs1hch7" path="res://donnees/sorts/picolor/morsure.tres" id="7_uiehe"]
+[ext_resource type="Resource" path="res://donnees/butin/picolor.tres" id="8_butin"]
 
 [sub_resource type="Resource" id="Resource_picolor_carac"]
 script = ExtResource("4_hejia")
@@ -17,6 +18,9 @@ concentration = 2500
 [sub_resource type="Resource" id="Resource_51rgt"]
 script = ExtResource("4_monstre")
 niveau = 8
+table_butin = ExtResource("8_butin")
+experience = 80
+monnaie = 12
 nom = "Picolor"
 pv = 480
 pa = 6

@@ -44,6 +44,8 @@ var sorts_joueur: Array[Sort] = []
 var noeuds := {}
 var socles := {}
 var portraits := {}
+var definitions_participants: Dictionary = {}
+var resultats_combat: ResultatsCombat
 var infos_survol := {}
 var dernier_alt_survol := false
 var fond_3d := MeshInstance3D.new()
@@ -878,6 +880,9 @@ func rafraichir():
 	actualiser_animations()
 	actualiser_survol(true)
 
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		afficher_resultats_combat()
+
 
 func actualiser_animations():
 	if en_mouvement:
@@ -945,6 +950,9 @@ func effacer_dalles():
 
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
+
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		return
 
 	if en_mouvement:
 		return
@@ -1090,6 +1098,11 @@ func afficher_previsualisation_deplacements(entite: Entite) -> void:
 
 
 func actualiser_survol(force: bool = false) -> void:
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		masquer_infos_survol()
+		effacer_dalles()
+		return
+
 	if en_mouvement:
 		masquer_infos_survol()
 		return
@@ -1140,6 +1153,7 @@ func initialiser_combat() -> bool:
 
 	# La composition crée des instances indépendantes et conserve leurs définitions.
 	var definitions := composition.creer_participants()
+	definitions_participants = definitions
 	var participants: Array[Entite] = []
 	participants.assign(definitions.keys())
 
@@ -1233,3 +1247,26 @@ func duree_combat_secondes() -> float:
 	return float(
 		fin - debut_combat_ms
 	) / 1000.0
+
+
+func afficher_resultats_combat() -> void:
+	if is_instance_valid(resultats_combat):
+		return
+
+	# Une seule génération du butin par combat pour le joueur local.
+	var recompenses := RecompensesCombat.calculer(
+		etat, joueur_local, definitions_participants
+	)
+
+	resultats_combat = ResultatsCombat.new()
+	add_child(resultats_combat)
+	resultats_combat.terminer_demande.connect(terminer_combat)
+	resultats_combat.afficher(
+		etat, joueur_local, definitions_participants, portraits,
+		carte.nom, duree_combat_secondes(), recompenses
+	)
+
+
+func terminer_combat() -> void:
+	# Prototype : retour à la scène de test. L'exploration viendra ensuite.
+	get_tree().call_deferred("reload_current_scene")
