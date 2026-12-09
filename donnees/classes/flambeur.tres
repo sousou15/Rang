@@ -17,6 +17,7 @@
 [ext_resource type="Resource" uid="uid://c0vgcrbb80mxd" path="res://donnees/sorts/flambeur/dard.tres" id="15_47qeo"]
 [ext_resource type="Resource" uid="uid://cgg2gkn4pc3kc" path="res://donnees/sorts/flambeur/trappe.tres" id="16_6y0j4"]
 [ext_resource type="PackedScene" uid="uid://dbmnfo82jek5p" path="res://modeles/flambeur.tscn" id="17_scene"]
+[ext_resource type="Resource" uid="uid://bnv4n5gj1bxj6" path="res://donnees/sorts/flambeur/inversion.tres" id="18_e0y8d"]
 
 [sub_resource type="Resource" id="Resource_kek77"]
 script = ExtResource("1_v6a58")
@@ -37,6 +38,6 @@ nom = "Flambeur"
 pv = 500
 portrait = ExtResource("1_xjdms")
 scene = ExtResource("17_scene")
-sorts = Array[ExtResource("2_1x1uu")]([ExtResource("4_xqt56"), ExtResource("5_v6a58"), ExtResource("6_bhnwb"), ExtResource("7_ck6q2"), ExtResource("8_xqt56"), ExtResource("10_hy5ub"), ExtResource("11_2v1mw"), ExtResource("12_2qe3l"), ExtResource("13_2v1mw"), ExtResource("14_2qe3l"), ExtResource("15_47qeo"), ExtResource("16_6y0j4")])
+sorts = Array[ExtResource("2_1x1uu")]([ExtResource("4_xqt56"), ExtResource("5_v6a58"), ExtResource("6_bhnwb"), ExtResource("7_ck6q2"), ExtResource("8_xqt56"), ExtResource("10_hy5ub"), ExtResource("11_2v1mw"), ExtResource("12_2qe3l"), ExtResource("13_2v1mw"), ExtResource("14_2qe3l"), ExtResource("15_47qeo"), ExtResource("16_6y0j4"), ExtResource("18_e0y8d")])
 caracteristiques = SubResource("Resource_kek77")
 metadata/_custom_type_script = "uid://cutks8f08ksnh"

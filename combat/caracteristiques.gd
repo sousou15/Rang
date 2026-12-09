@@ -21,7 +21,9 @@ enum Type {
 	DENSITE_MAUVE,
 	CRITIQUE,
 	AMPLIFICATION,
-	DENSITE_GENERALE
+	DENSITE_GENERALE,
+	ENTRAVE,
+	TENACITE
 }
 
 const PROPRIETES := [
@@ -44,7 +46,9 @@ const PROPRIETES := [
 	&"densite_mauve",
 	&"critique",
 	&"amplification",
-	&"densite_generale"
+	&"densite_generale",
+	&"entrave",
+	&"tenacite"
 ]
 
 const LIBELLES := [
@@ -67,7 +71,9 @@ const LIBELLES := [
 	"Densité mauve",
 	"Critique",
 	"Amplification critique",
-	"Densité générale"
+	"Densité générale",
+	"Entrave",
+	"Ténacité"
 ]
 
 @export_group("Caractéristiques secondaires")
@@ -77,6 +83,10 @@ const LIBELLES := [
 @export var bonus_pa := 0
 @export var bonus_pm := 0
 @export_range(0, 10, 1, "or_greater") var emprise := 1
+
+@export_group("Entraves")
+@export var entrave := 0
+@export var tenacite := 0
 
 @export_group("Couleurs")
 @export var rouge := 0

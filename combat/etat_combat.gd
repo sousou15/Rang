@@ -373,6 +373,72 @@ func deplacer_force(
 
 	return true
 
+
+func echanger_positions(
+	lanceur: Entite,
+	cible: Entite
+) -> bool:
+	if phase != Phase.COMBAT:
+		return false
+
+	if lanceur == null or cible == null:
+		return false
+
+	if lanceur == cible:
+		return false
+
+	if lanceur not in entites or cible not in entites:
+		return false
+
+	if lanceur.pv <= 0 or cible.pv <= 0:
+		return false
+
+	var depart_lanceur := lanceur.cellule
+	var depart_cible := cible.cellule
+
+	if depart_lanceur == depart_cible:
+		return false
+
+	# Libérer les deux anciennes positions.
+	grille.bloquer(depart_lanceur, false)
+	grille.bloquer(depart_cible, false)
+
+	# Échange simultané des positions.
+	lanceur.cellule = depart_cible
+	cible.cellule = depart_lanceur
+
+	mettre_a_jour_obstacles()
+
+	# Déplacements instantanés pour les vues.
+	deplacement_force.emit(
+		lanceur,
+		depart_lanceur,
+		depart_cible,
+		true
+	)
+
+	deplacement_force.emit(
+		cible,
+		depart_cible,
+		depart_lanceur,
+		true
+	)
+
+	# Déclenchements des pièges et glyphes.
+	traiter_zones_deplacement(
+		lanceur,
+		depart_lanceur,
+		depart_cible
+	)
+
+	traiter_zones_deplacement(
+		cible,
+		depart_cible,
+		depart_lanceur
+	)
+
+	return true
+
 func deplacer_en_ligne(
 	entite: Entite,
 	direction: Vector2i,
