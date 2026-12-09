@@ -97,6 +97,19 @@ func creer_texte() -> Label:
 			"+%d" if coup.gain else "-%d"
 		) % coup.valeur
 
+	# Retrait partiellement ou totalement résisté.
+	if coup.points_resistes > 0:
+		taille = 24
+
+		if coup.valeur == 0:
+			texte.text = "%d résisté(s)" % coup.points_resistes
+			couleur = Color(0.85, 0.85, 0.85)
+		else:
+			texte.text = "-%d | %d résisté(s)" % [
+				coup.valeur,
+				coup.points_resistes
+			]
+
 	texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texte.size = TAILLE_TEXTE
 	texte.position = -TAILLE_TEXTE / 2.0
@@ -114,6 +127,7 @@ func creer_texte() -> Label:
 		ajouter_embleme(texte, couleur, taille)
 
 	return texte
+
 
 func ajouter_embleme(
 	texte: Label,

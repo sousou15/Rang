@@ -2,15 +2,35 @@ class_name EffetVariationPoints
 extends Effet
 
 
+static func probabilite_retrait(
+	lanceur: Entite,
+	cible: Entite
+) -> float:
+	var entrave := lanceur.caracteristiques.entrave
+	var tenacite := cible.caracteristiques.tenacite
+
+	return clampf(
+		100.0 + entrave - tenacite,
+		5.0,
+		100.0
+	)
+
+
 func calculer_retrait(
-	_lanceur: Entite,
-	_cible: Entite,
+	lanceur: Entite,
+	cible: Entite,
 	_nature: Coup.Nature,
 	quantite: int
 ) -> int:
-	# Future mécanique d'esquive PA / PM.
-	# Pour l'instant, le retrait est garanti.
-	return maxi(0, quantite)
+	var chance := probabilite_retrait(lanceur, cible)
+	var retrait := 0
+
+	# Un tirage indépendant pour chaque point.
+	for i in range(maxi(0, quantite)):
+		if chance >= 100.0 or randf() * 100.0 < chance:
+			retrait += 1
+
+	return retrait
 
 
 func appliquer_points(
@@ -33,22 +53,29 @@ func appliquer_points(
 			return null
 
 	var variation_effective := variation
+	var points_resistes := 0
 
 	if variation < 0:
+		# Ne tenter de retirer que les points disponibles.
+		var tentatives := mini(
+			absi(variation),
+			maxi(0, avant)
+		)
+
+		if tentatives == 0:
+			return null
+
 		var retrait := calculer_retrait(
 			lanceur,
 			cible,
 			nature,
-			absi(variation)
+			tentatives
 		)
 
-		variation_effective = -clampi(
-			retrait,
-			0,
-			mini(absi(variation), maxi(0, avant))
-		)
+		points_resistes = tentatives - retrait
+		variation_effective = -retrait
 
-	if variation_effective == 0:
+	if variation_effective == 0 and points_resistes == 0:
 		return null
 
 	match nature:
@@ -57,11 +84,15 @@ func appliquer_points(
 		Coup.Nature.PM:
 			cible.pm += variation_effective
 
-	return Coup.variation(
+	var coup := Coup.variation(
 		cible,
 		nature,
 		variation_effective
 	)
+
+	coup.points_resistes = points_resistes
+
+	return coup
 
 
 func infos_points(
@@ -72,6 +103,11 @@ func infos_points(
 
 	var signe := "+" if variation >= 0 else "-"
 
+	var detail := "Variation immédiate"
+
+	if variation < 0:
+		detail = "Retrait soumis à l'Entrave et à la Ténacité"
+
 	return {
 		"type": unite.to_lower(),
 		"texte": "%s%d %s" % [
@@ -79,5 +115,5 @@ func infos_points(
 			absi(variation),
 			unite
 		],
-		"detail": "Variation immédiate"
+		"detail": detail
 	}

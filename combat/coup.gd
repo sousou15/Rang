@@ -11,6 +11,7 @@ var critique: bool
 var nature: Nature
 var gain: bool
 var bouclier_absorbe := 0
+var points_resistes := 0
 
 func _init(
 	p_cible: Entite,

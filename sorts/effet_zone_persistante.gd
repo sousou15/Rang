@@ -88,7 +88,10 @@ func case_valide(
 		# La téléportation nécessite une destination
 		# explicitement choisie.
 		if effet is EffetDeplacement:
-			if effet.type_deplacement == EffetDeplacement.TypeDeplacement.TELEPORTATION:
+			if effet.type_deplacement in [
+				EffetDeplacement.TypeDeplacement.TELEPORTATION,
+				EffetDeplacement.TypeDeplacement.ECHANGE
+			]:
 				return false
 
 	return true

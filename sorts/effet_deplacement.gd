@@ -5,7 +5,8 @@ enum TypeDeplacement {
 	POUSSEE,
 	ATTRACTION,
 	TELEPORTATION,
-	RAPPROCHEMENT
+	RAPPROCHEMENT,
+	ECHANGE
 }
 
 @export var type_deplacement := TypeDeplacement.POUSSEE
@@ -13,14 +14,23 @@ enum TypeDeplacement {
 
 
 func appliquer_en_combat(
-	etat: EtatCombat, lanceur: Entite, cible: Entite
+	etat: EtatCombat,
+	lanceur: Entite,
+	cible: Entite
 ) -> Coup:
 	if cible == lanceur or cible.pv <= 0 or lanceur.pv <= 0:
 		return null
 
+	# Ces deux effets utilisent directement la case ciblée.
+	if type_deplacement in [
+		TypeDeplacement.TELEPORTATION,
+		TypeDeplacement.ECHANGE
+	]:
+		return null
+
 	var difference := cible.cellule - lanceur.cellule
 
-	# Les déplacements forcés se font en ligne droite
+	# Les déplacements forcés se font en ligne droite.
 	if difference.x != 0 and difference.y != 0:
 		return null
 
@@ -46,18 +56,50 @@ func appliquer_en_combat(
 
 
 func appliquer_sur_case(
-	etat: EtatCombat, lanceur: Entite, cellule: Vector2i
+	etat: EtatCombat,
+	lanceur: Entite,
+	cellule: Vector2i
 ) -> void:
-	if type_deplacement == TypeDeplacement.TELEPORTATION:
-		if lanceur.pv > 0:
+	if lanceur.pv <= 0:
+		return
+
+	match type_deplacement:
+		TypeDeplacement.TELEPORTATION:
 			etat.deplacer_force(lanceur, cellule, true)
+
+		TypeDeplacement.ECHANGE:
+			var cible := etat.entite_sur(cellule)
+
+			if cible == null or cible == lanceur:
+				return
+
+			if cible.pv <= 0:
+				return
+
+			if not concerne(lanceur, cible):
+				return
+
+			etat.echanger_positions(lanceur, cible)
 
 
 func case_valide(
-	etat: EtatCombat, _lanceur: Entite, cellule: Vector2i
+	etat: EtatCombat,
+	lanceur: Entite,
+	cellule: Vector2i
 ) -> bool:
-	if type_deplacement == TypeDeplacement.TELEPORTATION:
-		return etat.cellule_libre(cellule)
+	match type_deplacement:
+		TypeDeplacement.TELEPORTATION:
+			return etat.cellule_libre(cellule)
+
+		TypeDeplacement.ECHANGE:
+			var cible := etat.entite_sur(cellule)
+
+			return (
+				cible != null
+				and cible != lanceur
+				and cible.pv > 0
+				and concerne(lanceur, cible)
+			)
 
 	return true
 
@@ -81,6 +123,13 @@ func infos_infobulle(_lanceur: Entite) -> Dictionary:
 				"texte": "Téléporte sur la case ciblée",
 				"afficher_filtre": false,
 				"detail": "Destination libre obligatoire"
+			}
+
+		TypeDeplacement.ECHANGE:
+			return {
+				"type": "neutre",
+				"texte": "Échange de positions",
+				"detail": "Permutation instantanée avec la cible"
 			}
 
 	return {
