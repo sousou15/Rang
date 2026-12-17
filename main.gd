@@ -2,8 +2,8 @@ extends Node3D
 
 const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
-const DUREE_MIN_TOUR_IA := 1.0
-const PAUSE_ACTION_IA := 0.4
+#const DUREE_MIN_TOUR_IA := 1.0
+#const PAUSE_ACTION_IA := 0.4
 
 
 @export var composition: CompositionCombat
@@ -30,6 +30,7 @@ var resultats_combat: ResultatsCombat
 var infos_survol: InfosSurvol
 var dernier_alt_survol := false
 var decor := Decor.new()
+var pilote_ia := PiloteIa.new()
 var en_mouvement := false
 var deplacements_forces := {}
 var temps_restant := DUREE_TOUR
@@ -59,6 +60,8 @@ func _ready():
 	plateau.construire(grille)
 	add_child(plateau)
 	add_child(socles)
+	add_child(pilote_ia)
+	pilote_ia.preparer(etat, deplacer_entite_active, actualiser_apres_action)
 	for entite in noeuds:
 		var vue: EntiteVue = noeuds[entite]
 		vue.position = position_entite(entite.cellule)
@@ -455,76 +458,15 @@ func _on_fin_de_tour():
 
 
 func jouer_tours_ia() -> void:
-	while (
-		etat.phase == EtatCombat.Phase.COMBAT
-		and not etat.combat_termine()
-		and not tour_du_joueur()
-	):
-		var entite := etat.entite_active()
-
-		await jouer_tour_ia()
-
-		if etat.combat_termine():
-			return
-
-		if etat.entite_active() == entite:
-			etat.fin_de_tour()
-
-		await animer_deplacements_forces()
-
-		nettoyer_morts()
-		rafraichir()
-
+	await pilote_ia.jouer_tours()
 	temps_restant = DUREE_TOUR
 
 
-func jouer_tour_ia():
-	await get_tree().create_timer(
-		DUREE_MIN_TOUR_IA
-	).timeout
-
-	if etat.combat_termine():
-		return
-
-	var acteur := etat.entite_active()
-	var ia := acteur.ia
-
-	if ia == null:
-		return
-
-	for i in 20:
-		if etat.combat_termine():
-			return
-
-		if etat.entite_active() != acteur:
-			return
-
-		var action := ia.prochaine_action(etat)
-
-		match action["type"]:
-			"deplacer":
-				await deplacer_entite_active(
-					action["cellule"]
-				)
-
-			"sort":
-				if not etat.lancer_sort(
-					action["sort"],
-					action["cellule"]
-				):
-					return
-
-				await animer_deplacements_forces()
-
-				nettoyer_morts()
-				rafraichir()
-
-				await get_tree().create_timer(
-					PAUSE_ACTION_IA
-				).timeout
-
-			_:
-				return
+# Après une action de l'IA : animations, morts retirés, affichage à jour.
+func actualiser_apres_action() -> void:
+	await animer_deplacements_forces()
+	nettoyer_morts()
+	rafraichir()
 
 
 func rafraichir():
