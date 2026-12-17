@@ -4,14 +4,6 @@ const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
 const PAUSE_ACTION_IA := 0.4
-const TAILLE_CAMERA := 13.56
-const DECALAGE_CAMERA := -0.15
-# Cadrage du plateau : réduit et remonté pour laisser une bande au HUD
-const ZOOM_GRILLE := 0.88
-const REMONTEE_GRILLE := 1.1
-const RATIO_FOND := 16.0 / 9.0
-const FOND := preload("res://decor/fond_clairiere.png")
-
 
 
 @export var composition: CompositionCombat
@@ -38,7 +30,7 @@ var resultats_combat: ResultatsCombat
 var infos_survol := {}
 var fiche_tactique: FicheTactique
 var dernier_alt_survol := false
-var fond_3d := MeshInstance3D.new()
+var decor := Decor.new()
 var en_mouvement := false
 var deplacements_forces := {}
 var temps_restant := DUREE_TOUR
@@ -63,7 +55,8 @@ func _ready():
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	preparer_decor()
+	add_child(decor)
+	decor.preparer(camera)
 	plateau.construire(grille)
 	add_child(plateau)
 	add_child(socles)
@@ -72,7 +65,6 @@ func _ready():
 		vue.position = position_entite(entite.cellule)
 		add_child(vue, true)
 		socles.ajouter(entite)
-		
 	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
@@ -98,39 +90,6 @@ func _ready():
 			etat.definir_pret(entite, true)
 
 	rafraichir()
-
-# Image peinte dessinée derrière la 3D (quad collé à la caméra)
-func preparer_decor():
-	var plan := QuadMesh.new()
-	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
-	var materiau := StandardMaterial3D.new()
-	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	materiau.albedo_texture = FOND
-	fond_3d.mesh = plan
-	fond_3d.material_override = materiau
-	camera.add_child(fond_3d)
-	# La vue descend (le plateau monte) ; le fond reste centré sur la vue
-	camera.v_offset = DECALAGE_CAMERA - REMONTEE_GRILLE
-	fond_3d.position = Vector3(0, camera.v_offset, -200)
-
-	var environnement := Environment.new()
-	environnement.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environnement.ambient_light_color = Color(0.3, 0.3, 0.3)
-	camera.environment = environnement
-
-	get_viewport().size_changed.connect(ajuster_camera)
-	ajuster_camera()
-
-
-# Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
-# si la fenêtre est plus large que 16:9
-
-
-func ajuster_camera():
-	var taille := get_viewport().get_visible_rect().size
-	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
-	camera.size = TAILLE_CAMERA / ZOOM_GRILLE
-	fond_3d.scale = Vector3.ONE * agrandissement / ZOOM_GRILLE
 
 
 func _process(delta):
@@ -609,6 +568,7 @@ func rafraichir():
 			compteur_tours.text = "Combat terminé"
 
 	socles.actualiser_couleurs(etat)
+	
 	accessibles.clear()
 	portee.clear()
 	portee_sans_vue.clear()
