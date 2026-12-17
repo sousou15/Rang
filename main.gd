@@ -4,7 +4,6 @@ const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
 const PAUSE_ACTION_IA := 0.4
-const HAUTEUR_SOCLE := 0.02
 const TAILLE_CAMERA := 13.56
 const DECALAGE_CAMERA := -0.15
 # Cadrage du plateau : réduit et remonté pour laisser une bande au HUD
@@ -12,9 +11,7 @@ const ZOOM_GRILLE := 0.88
 const REMONTEE_GRILLE := 1.1
 const RATIO_FOND := 16.0 / 9.0
 const FOND := preload("res://decor/fond_clairiere.png")
-const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
-const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
-const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
+
 
 
 @export var composition: CompositionCombat
@@ -34,7 +31,7 @@ var etat: EtatCombat
 
 var sorts_joueur: Array[Sort] = []
 var noeuds := {}
-var socles := {}
+var socles := Socles.new()
 var portraits := {}
 var definitions_participants: Dictionary = {}
 var resultats_combat: ResultatsCombat
@@ -53,7 +50,6 @@ var derniere_case_survolee := Vector2i(-1, -1)
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
 var portee_sans_vue: Array[Vector2i] = []
-var forme_octogone: ArrayMesh
 var affichage_coups: AffichageCoups
 var vue_zones := ZonesPersistantesVue.new()
 var temps_placement := 30.0
@@ -68,15 +64,15 @@ func _ready():
 		set_process_unhandled_input(false)
 		return
 	preparer_decor()
-	forme_octogone = creer_forme_octogone()
 	plateau.construire(grille)
 	add_child(plateau)
+	add_child(socles)
 	for entite in noeuds:
 		var vue: EntiteVue = noeuds[entite]
 		vue.position = position_entite(entite.cellule)
 		add_child(vue, true)
-		creer_socle(entite)
-
+		socles.ajouter(entite)
+		
 	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
@@ -137,72 +133,8 @@ func ajuster_camera():
 	fond_3d.scale = Vector3.ONE * agrandissement / ZOOM_GRILLE
 
 
-func creer_forme_octogone() -> ArrayMesh:
-	var outil := SurfaceTool.new()
-	outil.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rayon_ext := 0.44
-	var rayon_int := 0.36
-	var remplissage := Color(1, 1, 1, 0.25)
-	var contour := Color(1, 1, 1, 0.95)
-	for i in 8:
-		var angle_1 := deg_to_rad(22.5 + 45.0 * i)
-		var angle_2 := deg_to_rad(22.5 + 45.0 * (i + 1))
-		var dir_1 := Vector3(cos(angle_1), 0, sin(angle_1))
-		var dir_2 := Vector3(cos(angle_2), 0, sin(angle_2))
-
-		outil.set_color(remplissage)
-		outil.add_vertex(Vector3.ZERO)
-		outil.add_vertex(dir_1 * rayon_int)
-		outil.add_vertex(dir_2 * rayon_int)
-
-		outil.set_color(contour)
-		outil.add_vertex(dir_1 * rayon_int)
-		outil.add_vertex(dir_1 * rayon_ext)
-		outil.add_vertex(dir_2 * rayon_ext)
-		outil.add_vertex(dir_1 * rayon_int)
-		outil.add_vertex(dir_2 * rayon_ext)
-		outil.add_vertex(dir_2 * rayon_int)
-	return outil.commit()
-
-
-func creer_socle(entite: Entite):
-	var socle := MeshInstance3D.new()
-	socle.mesh = forme_octogone
-	var materiau := StandardMaterial3D.new()
-	materiau.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	materiau.vertex_color_use_as_albedo = true
-	materiau.cull_mode = BaseMaterial3D.CULL_DISABLED
-	socle.material_override = materiau
-	add_child(socle)
-	socles[entite] = socle
-
-
-func mettre_a_jour_socles():
-	for entite in socles:
-		var couleur := (
-			COULEUR_ALLIE
-			if entite.equipe == 0
-			else COULEUR_ENNEMI
-		)
-
-		if (
-			etat.phase == EtatCombat.Phase.COMBAT
-			and entite == etat.entite_active()
-		):
-			couleur = COULEUR_ACTIF
-
-		socles[entite].material_override.albedo_color = (
-			couleur
-		)
-
-
 func _process(delta):
-	for entite in socles:
-		socles[entite].position = (
-			noeuds[entite].position
-			+ Vector3(0, HAUTEUR_SOCLE, 0)
-		)
+	socles.suivre(noeuds)
 
 	marqueurs_prets.actualiser(
 		etat,
@@ -412,8 +344,7 @@ func nettoyer_morts():
 		if entite not in etat.entites:
 			noeuds[entite].queue_free()
 			noeuds.erase(entite)
-			socles[entite].queue_free()
-			socles.erase(entite)
+			socles.retirer(entite)
 
 
 func deplacer_entite_active(
@@ -677,8 +608,7 @@ func rafraichir():
 		EtatCombat.Phase.TERMINE:
 			compteur_tours.text = "Combat terminé"
 
-	mettre_a_jour_socles()
-
+	socles.actualiser_couleurs(etat)
 	accessibles.clear()
 	portee.clear()
 	portee_sans_vue.clear()
