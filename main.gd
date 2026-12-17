@@ -4,7 +4,6 @@ const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
 const DUREE_MIN_TOUR_IA := 1.0
 const PAUSE_ACTION_IA := 0.4
-#const NIVEAU_EAU := -0.12
 const HAUTEUR_SOCLE := 0.02
 const TAILLE_CAMERA := 13.56
 const DECALAGE_CAMERA := -0.15
@@ -12,21 +11,14 @@ const DECALAGE_CAMERA := -0.15
 const ZOOM_GRILLE := 0.88
 const REMONTEE_GRILLE := 1.1
 const RATIO_FOND := 16.0 / 9.0
-#const COULEUR_DALLE_CLAIRE := Color8(162, 182, 92)
-#const COULEUR_DALLE_FONCEE := Color8(150, 170, 82)
-#const COULEUR_JOINT := Color8(92, 104, 52)
 const FOND := preload("res://decor/fond_clairiere.png")
 const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
 const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
 const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
-#const DIRECTIONS: Array[Vector2i] = [
-	#Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-#]
-const SHADER_EAU := preload("res://vue/eau.gdshader")
+
 
 @export var composition: CompositionCombat
 @export_range(1.0, 120.0, 1.0) var duree_placement := 30.0
-
 @onready var camera: Camera3D = $Camera3D
 @onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
@@ -111,7 +103,7 @@ func _ready():
 
 	rafraichir()
 
-
+# Image peinte dessinée derrière la 3D (quad collé à la caméra)
 func preparer_decor():
 	var plan := QuadMesh.new()
 	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
