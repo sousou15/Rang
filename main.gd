@@ -27,8 +27,7 @@ var socles := Socles.new()
 var portraits := {}
 var definitions_participants: Dictionary = {}
 var resultats_combat: ResultatsCombat
-var infos_survol := {}
-var fiche_tactique: FicheTactique
+var infos_survol: InfosSurvol
 var dernier_alt_survol := false
 var decor := Decor.new()
 var en_mouvement := false
@@ -82,8 +81,7 @@ func _ready():
 	timeline.initialiser_infobulle($CanvasLayer)
 	add_child(vue_zones)
 	$CanvasLayer.add_child(marqueurs_prets)
-	fiche_tactique = FicheTactique.new()
-	$CanvasLayer.add_child(fiche_tactique)
+	infos_survol = InfosSurvol.new($CanvasLayer, camera, noeuds, cadre_hud)
 	# Tous les combattants contrôlés par une IA sont prêts.
 	for entite in etat.entites:
 		if entite.ia != null:
@@ -327,7 +325,7 @@ func deplacer_entite_active(
 	en_mouvement = true
 
 	plateau.effacer()
-	masquer_infos_survol()
+	infos_survol.masquer()
 
 	for i in range(1, chemin.size()):
 		if etat.combat_termine():
@@ -603,65 +601,6 @@ func actualiser_animations():
 		noeuds[entite].jouer_repos(entite.etats)
 
 
-func afficher_info_survol(cellule: Vector2i):
-	masquer_infos_survol()
-
-	# Nettoyer les cadres des entités disparues.
-	for entite in infos_survol.keys():
-		if not noeuds.has(entite):
-			infos_survol[entite].queue_free()
-			infos_survol.erase(entite)
-
-	var apercus := {}
-
-	if sort_selectionne != null and tour_du_joueur():
-		apercus = etat.previsualiser_degats(
-			sort_selectionne,
-			cellule,
-			Input.is_key_pressed(KEY_ALT)
-		)
-
-	# Conserver le survol habituel, même sans sort.
-	var entite_survolee := etat.entite_sur(cellule)
-
-	if entite_survolee != null:
-		if not apercus.has(entite_survolee):
-			apercus[entite_survolee] = {}
-
-		# Afficher la fiche de caractéristiques.
-		fiche_tactique.afficher(
-			entite_survolee,
-			definitions_participants.get(entite_survolee),
-			cadre_hud
-		)
-
-	# Afficher toutes les entités concernées.
-	for entite in apercus:
-		if not noeuds.has(entite):
-			continue
-
-		if not infos_survol.has(entite):
-			var nouveau := InfoSurvol.new()
-
-			$CanvasLayer.add_child(nouveau)
-
-			infos_survol[entite] = nouveau
-
-		var info: InfoSurvol = infos_survol[entite]
-		var vue: EntiteVue = noeuds[entite]
-
-		var tete := (
-			vue.global_position
-			+ Vector3.UP * vue.hauteur()
-		)
-
-		info.afficher(
-			entite,
-			camera.unproject_position(tete),
-			apercus[entite]
-		)
-
-
 func afficher_dalles(survol: Vector2i):
 	plateau.effacer()
 
@@ -813,12 +752,12 @@ func afficher_previsualisation_deplacements(entite: Entite) -> void:
 
 func actualiser_survol(force: bool = false) -> void:
 	if etat.phase == EtatCombat.Phase.TERMINE:
-		masquer_infos_survol()
+		infos_survol.masquer()
 		plateau.effacer()
 		return
 
 	if en_mouvement:
-		masquer_infos_survol()
+		infos_survol.masquer()
 		return
 
 	var cellule := Vector2i(-1, -1)
@@ -843,16 +782,14 @@ func actualiser_survol(force: bool = false) -> void:
 	derniere_case_survolee = cellule
 	dernier_alt_survol = alt
 
-	afficher_info_survol(cellule)
+	infos_survol.afficher(
+		etat,
+		cellule,
+		sort_selectionne,
+		tour_du_joueur(),
+		definitions_participants
+	)
 	afficher_dalles(cellule)
-
-
-func masquer_infos_survol() -> void:
-	for info in infos_survol.values():
-		info.masquer()
-
-	if fiche_tactique != null:
-		fiche_tactique.masquer()
 
 
 func initialiser_combat() -> bool:
