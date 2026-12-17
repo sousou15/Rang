@@ -1,10 +1,11 @@
+class_name SceneCombat
 extends Node3D
 
 const DUREE_TOUR := 100.0
 
-
 @export var composition: CompositionCombat
 @export_range(1.0, 120.0, 1.0) var duree_placement := 30.0
+
 @onready var camera: Camera3D = $Camera3D
 @onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
@@ -25,19 +26,13 @@ var portraits := {}
 var definitions_participants: Dictionary = {}
 var resultats_combat: ResultatsCombat
 var infos_survol: InfosSurvol
-var dernier_alt_survol := false
 var decor := Decor.new()
 var pilote_ia := PiloteIa.new()
 var animations := AnimationsCombat.new()
+var controleur := ControleurJoueur.new()
 var temps_restant := DUREE_TOUR
-var sort_selectionne: Sort = null
 var plateau := Plateau.new()
 
-var cache_previsualisations := {}
-var derniere_case_survolee := Vector2i(-1, -1)
-var accessibles: Array[Vector2i] = []
-var portee: Array[Vector2i] = []
-var portee_sans_vue: Array[Vector2i] = []
 var affichage_coups: AffichageCoups
 var vue_zones := ZonesPersistantesVue.new()
 var temps_placement := 30.0
@@ -76,13 +71,15 @@ func _ready():
 	)
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	barre_sorts.afficher_sorts(sorts_joueur)
-	barre_sorts.sort_clique.connect(_on_sort_clique)
+	barre_sorts.sort_clique.connect(controleur.sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
 	barre_sorts.initialiser_infobulle($CanvasLayer)
 	timeline.initialiser_infobulle($CanvasLayer)
 	add_child(vue_zones)
 	$CanvasLayer.add_child(marqueurs_prets)
 	infos_survol = InfosSurvol.new($CanvasLayer, camera, noeuds, cadre_hud)
+	add_child(controleur)
+	controleur.preparer(self)
 	# Tous les combattants contrôlés par une IA sont prêts.
 	for entite in etat.entites:
 		if entite.ia != null:
@@ -118,7 +115,7 @@ func _process(delta):
 			demarrer_combat(true)
 			return
 
-		actualiser_survol()
+		controleur.actualiser_survol()
 		return
 
 	# COMBAT TERMINE
@@ -134,7 +131,7 @@ func _process(delta):
 			"Combat terminé"
 		)
 
-		actualiser_survol()
+		controleur.actualiser_survol()
 		return
 
 	# COMBAT EN COURS
@@ -157,97 +154,7 @@ func _process(delta):
 		etat.entite_active().nom
 	)
 
-	actualiser_survol()
-
-
-func _unhandled_input(event):
-	if animations.en_mouvement or etat == null:
-		return
-
-	# PHASE DE PLACEMENT
-	if etat.phase == EtatCombat.Phase.PLACEMENT:
-		if (
-			event is InputEventKey
-			and event.pressed
-			and not event.echo
-		):
-			if event.keycode == KEY_F1:
-				_on_fin_de_tour()
-
-		elif (
-			event is InputEventMouseButton
-			and event.pressed
-		):
-			if event.button_index == MOUSE_BUTTON_LEFT:
-				placer_joueur(
-					clic_vers_cellule(event.position)
-				)
-
-		return
-
-	# PHASE DE COMBAT
-	if not tour_du_joueur():
-		return
-
-	if (
-		event is InputEventKey
-		and event.pressed
-		and not event.echo
-	):
-		if event.keycode == KEY_F1:
-			_on_fin_de_tour()
-
-		elif (
-			event.keycode >= KEY_0
-			and event.keycode <= KEY_9
-		):
-			var index: int = posmod(
-				event.keycode - KEY_1,
-				10
-			)
-
-			if index < sorts_joueur.size():
-				selectionner_sort(
-					sorts_joueur[index]
-				)
-
-		elif event.keycode == KEY_ESCAPE:
-			annuler_sort()
-
-	elif (
-		event is InputEventMouseButton
-		and event.pressed
-	):
-		if event.button_index == MOUSE_BUTTON_RIGHT:
-			annuler_sort()
-
-		elif event.button_index == MOUSE_BUTTON_LEFT:
-			clic_gauche(
-				clic_vers_cellule(event.position)
-			)
-
-
-func _on_sort_clique(sort: Sort):
-	if animations.en_mouvement or not tour_du_joueur():
-		return
-	selectionner_sort(sort)
-
-
-func clic_gauche(cellule: Vector2i):
-	if sort_selectionne != null:
-		if cellule in portee:
-			if etat.ciblage_valide(
-				sort_selectionne,
-				etat.entite_active(),
-				cellule
-			):
-				lancer_sort(cellule)
-
-		elif cellule not in portee_sans_vue:
-			annuler_sort()
-
-	elif cellule in accessibles:
-		deplacer_entite_active(cellule)
+	controleur.actualiser_survol()
 
 
 func tour_du_joueur() -> bool:
@@ -261,40 +168,6 @@ func tour_du_joueur() -> bool:
 		return false
 
 	return etat.entite_active() == joueur_local
-
-
-func selectionner_sort(sort: Sort):
-	if not etat.peut_lancer(etat.entite_active(), sort):
-		return
-	sort_selectionne = sort
-	rafraichir()
-
-
-func annuler_sort():
-	sort_selectionne = null
-	rafraichir()
-
-
-func lancer_sort(cellule: Vector2i):
-	if not etat.lancer_sort(
-		sort_selectionne,
-		cellule
-	):
-		return
-
-	sort_selectionne = null
-
-	await animations.animer_deplacements_forces()
-
-	animations.retirer_morts(etat.entites)
-
-	rafraichir()
-
-	if (
-		not etat.combat_termine()
-		and not tour_du_joueur()
-	):
-		await jouer_tours_ia()
 
 
 func deplacer_entite_active(
@@ -411,7 +284,7 @@ func _on_fin_de_tour():
 	if not tour_du_joueur():
 		return
 
-	sort_selectionne = null
+	controleur.sort_selectionne = null
 
 	etat.fin_de_tour()
 
@@ -444,8 +317,6 @@ func rafraichir():
 		joueur_local.equipe
 	)
 
-	cache_previsualisations.clear()
-
 	hud.afficher(joueur_local)
 
 	timeline.afficher(
@@ -456,7 +327,7 @@ func rafraichir():
 	barre_sorts.mettre_a_jour(
 		etat,
 		joueur_local,
-		sort_selectionne
+		controleur.sort_selectionne
 	)
 
 	match etat.phase:
@@ -478,174 +349,13 @@ func rafraichir():
 
 	socles.actualiser_couleurs(etat)
 
-	accessibles.clear()
-	portee.clear()
-	portee_sans_vue.clear()
-
-	if tour_du_joueur():
-		if sort_selectionne != null:
-			for cellule in etat.cellules_a_portee(
-				sort_selectionne
-			):
-				if etat.a_ligne_de_vue(
-					sort_selectionne,
-					cellule
-				):
-					portee.append(cellule)
-				else:
-					portee_sans_vue.append(cellule)
-
-		else:
-			accessibles = etat.accessibles()
+	controleur.calculer_cases()
 
 	animations.actualiser_repos()
-	actualiser_survol(true)
+	controleur.actualiser_survol(true)
 
 	if etat.phase == EtatCombat.Phase.TERMINE:
 		afficher_resultats_combat()
-
-
-
-func afficher_dalles(survol: Vector2i):
-	plateau.effacer()
-
-	if etat.phase == EtatCombat.Phase.TERMINE:
-		return
-
-	if animations.en_mouvement:
-		return
-	# Cases de placement avant combat.
-	if etat.phase == EtatCombat.Phase.PLACEMENT:
-		for cellule in etat.cases_placement_equipe(0):
-			plateau.marquer(cellule, Plateau.Marque.PORTEE)
-
-		for cellule in etat.cases_placement_equipe(1):
-			plateau.marquer(cellule, Plateau.Marque.ZONE)
-
-		return
-	# Portée et zone du sort sélectionné.
-	if sort_selectionne != null:
-		for cellule in portee:
-			plateau.marquer(cellule, Plateau.Marque.PORTEE)
-
-		for cellule in portee_sans_vue:
-			plateau.marquer(cellule, Plateau.Marque.SANS_VUE)
-
-		if survol in portee:
-			if etat.ciblage_valide(
-				sort_selectionne,
-				etat.entite_active(),
-				survol
-			):
-				var zone := etat.cellules_zone(
-					sort_selectionne,
-					etat.entite_active().cellule,
-					survol
-				)
-
-				for cellule in zone:
-					plateau.marquer(cellule, Plateau.Marque.ZONE)
-
-		return
-
-	# Déplacements de l'entité survolée.
-	var entite_survolee := etat.entite_sur(survol)
-
-	if entite_survolee != null:
-		afficher_previsualisation_deplacements(
-			entite_survolee
-		)
-		return
-
-	if not tour_du_joueur():
-		return
-
-	var entite := etat.entite_active()
-
-	afficher_previsualisation_deplacements(entite)
-
-	# Chemin vers la case libre survolée.
-	if survol in accessibles:
-		var chemin := etat.chemin_deplacement(
-			entite,
-			survol
-		)
-
-		for cellule in chemin.slice(1):
-			plateau.marquer(cellule, Plateau.Marque.CHEMIN)
-
-
-func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
-	var origine := camera.project_ray_origin(pos_ecran)
-	var direction := camera.project_ray_normal(pos_ecran)
-	var sol := Plane(Vector3.UP, 0)
-	var point = sol.intersects_ray(origine, direction)
-	if point == null:
-		return Vector2i(-1, -1)
-	return grille.position_vers_cellule(point)
-
-
-
-func afficher_previsualisation_deplacements(entite: Entite) -> void:
-	if not cache_previsualisations.has(entite):
-		cache_previsualisations[entite] = (
-			etat.previsualiser_deplacements(entite)
-		)
-
-	var previsualisation: Dictionary = cache_previsualisations[entite]
-
-	for cellule in previsualisation:
-		match previsualisation[cellule]:
-			EtatCombat.TypeCaseDeplacement.NORMALE:
-				plateau.marquer(cellule, Plateau.Marque.ACCESSIBLE)
-
-			EtatCombat.TypeCaseDeplacement.AVEC_EMPRISE:
-				plateau.marquer(cellule, Plateau.Marque.EMPRISE)
-
-			EtatCombat.TypeCaseDeplacement.BLOQUEE_EMPRISE:
-				plateau.marquer(cellule, Plateau.Marque.EMPRISE_BLOQUEE)
-
-
-func actualiser_survol(force: bool = false) -> void:
-	if etat.phase == EtatCombat.Phase.TERMINE:
-		infos_survol.masquer()
-		plateau.effacer()
-		return
-
-	if animations.en_mouvement:
-		infos_survol.masquer()
-		return
-
-	var cellule := Vector2i(-1, -1)
-
-	var souris := get_viewport().get_mouse_position()
-
-	if (
-		get_viewport().gui_get_hovered_control() == null
-		and get_viewport().get_visible_rect().has_point(souris)
-	):
-		cellule = clic_vers_cellule(souris)
-
-	var alt := Input.is_key_pressed(KEY_ALT)
-
-	if (
-		not force
-		and cellule == derniere_case_survolee
-		and alt == dernier_alt_survol
-	):
-		return
-
-	derniere_case_survolee = cellule
-	dernier_alt_survol = alt
-
-	infos_survol.afficher(
-		etat,
-		cellule,
-		sort_selectionne,
-		tour_du_joueur(),
-		definitions_participants
-	)
-	afficher_dalles(cellule)
 
 
 func initialiser_combat() -> bool:
@@ -678,7 +388,7 @@ func initialiser_combat() -> bool:
 	etat = EtatCombat.new(grille, participants)
 
 	if not etat.initialiser_placement(carte):
-		push_error("Placement initial inva lide.")
+		push_error("Placement initial invalide.")
 		return false
 
 	# Préparer les vues sans les ajouter à l'arbre tant que toutes ne sont pas valides.
@@ -703,15 +413,6 @@ func initialiser_combat() -> bool:
 	return true
 
 
-func placer_joueur(cellule: Vector2i) -> void:
-	if not etat.placer_entite(joueur_local, cellule):
-		return
-
-	animations.placer(joueur_local)
-
-	rafraichir()
-
-
 func demarrer_combat(
 	forcer: bool = false
 ) -> void:
@@ -724,7 +425,7 @@ func demarrer_combat(
 
 	temps_restant = DUREE_TOUR
 
-	sort_selectionne = null
+	controleur.sort_selectionne = null
 
 	marqueurs_prets.actualiser(
 		etat,
