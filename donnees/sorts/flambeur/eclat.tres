@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://dp4kb50rw3ytv" path="res://sorts/effet_degats.gd" id="2_cf4pi"]
 [ext_resource type="Script" uid="uid://cbq460cn47k7o" path="res://sorts/sort.gd" id="2_rcyvc"]
 [ext_resource type="Texture2D" uid="uid://dv8qcfkwujv3u" path="res://icones/sorts/flambeur/eclat.png" id="3_cf4pi"]
+[ext_resource type="Script" uid="uid://bkcufm47k6sco" path="res://sorts/effet_gain_pm.gd" id="3_iym5s"]
 
 [sub_resource type="Resource" id="Resource_rcyvc"]
 script = ExtResource("2_cf4pi")
@@ -12,6 +13,10 @@ degats_max = 13
 couleur = 2
 metadata/_custom_type_script = "uid://dp4kb50rw3ytv"
 
+[sub_resource type="Resource" id="Resource_gw0gv"]
+script = ExtResource("3_iym5s")
+metadata/_custom_type_script = "uid://bkcufm47k6sco"
+
 [resource]
 script = ExtResource("2_rcyvc")
 nom = "Éclat"
@@ -19,5 +24,5 @@ icone = ExtResource("3_cf4pi")
 cout_pa = 2
 portee_max = 8
 lancers_par_tour = 3
-effets = Array[ExtResource("1_os8lg")]([SubResource("Resource_rcyvc")])
+effets = Array[ExtResource("1_os8lg")]([SubResource("Resource_rcyvc"), SubResource("Resource_gw0gv")])
 metadata/_custom_type_script = "uid://cbq460cn47k7o"

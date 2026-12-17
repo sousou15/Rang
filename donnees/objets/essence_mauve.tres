@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ObjetButin" format=3]
+
+[ext_resource type="Script" path="res://butin/objet_butin.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+identifiant = "essence_mauve"
+nom = "Essence mauve"
+description = "Une trace concentrée de couleur mauve."

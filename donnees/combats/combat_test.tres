@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CompositionCombat" format=3 uid="uid://bfv44n6wlv1do"]
+
+[ext_resource type="Script" uid="uid://lsv0eddanbjs" path="res://combat/composition_combat.gd" id="1_composition"]
+[ext_resource type="Resource" uid="uid://qx2xuui6lqit" path="res://donnees/cartes/clairiere_cascade.tres" id="2_carte"]
+[ext_resource type="Resource" uid="uid://l6bedjh50dta" path="res://donnees/classes/flambeur.tres" id="3_joueur"]
+[ext_resource type="Script" uid="uid://cp6y8b4bkv8ug" path="res://monstres/definition_monstre.gd" id="4_monstre"]
+[ext_resource type="Resource" uid="uid://dvdrih17gsc1d" path="res://donnees/monstres/picolor.tres" id="5_picolor"]
+
+[resource]
+script = ExtResource("1_composition")
+carte = ExtResource("2_carte")
+joueur = ExtResource("3_joueur")
+ennemis = Array[ExtResource("4_monstre")]([ExtResource("5_picolor"), ExtResource("5_picolor")])

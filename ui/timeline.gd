@@ -13,7 +13,14 @@ const COULEUR_ACTIF := Color(1.0, 0.85, 0.3)
 const COULEUR_ALLIE := Color(0.3, 0.55, 0.9)
 const COULEUR_ENNEMI := Color(0.85, 0.3, 0.3)
 const COULEUR_FOND_VIE := Color(0, 0, 0, 0.6)
+const DELAI_INFOBULLE := 0.25
 
+var infobulle: InfobulleEntite
+var entite_survolee: Entite = null
+var cases_entites := {}
+
+var temps_survol := 0.0
+var actualiser_infobulle := true
 
 func _ready():
 	add_theme_constant_override("separation", 6)
@@ -24,13 +31,28 @@ func afficher(ordre: Array[Entite], portraits: Dictionary):
 		remove_child(enfant)
 		enfant.queue_free()
 
+	cases_entites.clear()
+
 	for i in ordre.size():
 		var entite := ordre[i]
-		add_child(creer_case(entite, i == 0, portraits.get(entite)))
+
+		var case_entite := creer_case(
+			entite,
+			i == 0,
+			portraits.get(entite)
+		)
+
+		cases_entites[entite] = case_entite
+
+		add_child(case_entite)
 
 	set_anchors_and_offsets_preset(
-		Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, MARGE
+		Control.PRESET_TOP_LEFT,
+		Control.PRESET_MODE_MINSIZE,
+		MARGE
 	)
+
+	actualiser_infobulle = true
 
 
 func creer_case(entite: Entite, actif: bool, image: Texture2D) -> Panel:
@@ -88,3 +110,91 @@ func creer_case(entite: Entite, actif: bool, image: Texture2D) -> Panel:
 	fond_vie.add_child(vie)
 
 	return case_entite
+
+
+func initialiser_infobulle(parent: Node) -> void:
+	if infobulle != null:
+		return
+
+	infobulle = InfobulleEntite.new()
+	parent.add_child(infobulle)
+
+
+func _process(delta: float) -> void:
+	if infobulle == null:
+		return
+
+	if not is_visible_in_tree():
+		masquer_infobulle()
+		return
+
+	var souris := get_global_mouse_position()
+
+	var survole: Entite = null
+	var case_survolee: Panel = null
+
+	for entite in cases_entites:
+		var panneau: Panel = cases_entites[entite]
+
+		if panneau.get_global_rect().has_point(souris):
+			survole = entite
+			case_survolee = panneau
+			break
+
+	if survole == null:
+		masquer_infobulle()
+		return
+
+	if survole != entite_survolee:
+		entite_survolee = survole
+		temps_survol = 0.0
+		actualiser_infobulle = true
+
+		infobulle.hide()
+
+	temps_survol += delta
+
+	if temps_survol < DELAI_INFOBULLE:
+		return
+
+	if actualiser_infobulle or not infobulle.visible:
+		infobulle.afficher(entite_survolee)
+		actualiser_infobulle = false
+
+	positionner_infobulle(case_survolee)
+
+
+func masquer_infobulle() -> void:
+	entite_survolee = null
+	temps_survol = 0.0
+
+	if infobulle != null:
+		infobulle.hide()
+
+
+func positionner_infobulle(panneau: Panel) -> void:
+	var rectangle := panneau.get_global_rect()
+	var ecran := get_viewport_rect().size
+
+	var x := (
+		rectangle.position.x
+		+ rectangle.size.x / 2.0
+		- infobulle.size.x / 2.0
+	)
+
+	# Sous le portrait, car la timeline est en haut.
+	var y := rectangle.end.y + 10.0
+
+	x = clampf(
+		x,
+		8.0,
+		maxf(8.0, ecran.x - infobulle.size.x - 8.0)
+	)
+
+	y = clampf(
+		y,
+		8.0,
+		maxf(8.0, ecran.y - infobulle.size.y - 8.0)
+	)
+
+	infobulle.global_position = Vector2(x, y)
