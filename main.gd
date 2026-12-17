@@ -1,9 +1,6 @@
 extends Node3D
 
-const DUREE_PAR_CASE := 0.25
 const DUREE_TOUR := 100.0
-#const DUREE_MIN_TOUR_IA := 1.0
-#const PAUSE_ACTION_IA := 0.4
 
 
 @export var composition: CompositionCombat
@@ -31,8 +28,7 @@ var infos_survol: InfosSurvol
 var dernier_alt_survol := false
 var decor := Decor.new()
 var pilote_ia := PiloteIa.new()
-var en_mouvement := false
-var deplacements_forces := {}
+var animations := AnimationsCombat.new()
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var plateau := Plateau.new()
@@ -62,15 +58,17 @@ func _ready():
 	add_child(socles)
 	add_child(pilote_ia)
 	pilote_ia.preparer(etat, deplacer_entite_active, actualiser_apres_action)
+	add_child(animations)
+	animations.preparer(grille, noeuds, socles, plateau)
 	for entite in noeuds:
 		var vue: EntiteVue = noeuds[entite]
-		vue.position = position_entite(entite.cellule)
+		animations.placer(entite)
 		add_child(vue, true)
 		socles.ajouter(entite)
 	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
-	etat.deplacement_force.connect(memoriser_deplacement_force)
+	etat.deplacement_force.connect(animations.memoriser_deplacement_force)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
@@ -163,7 +161,7 @@ func _process(delta):
 
 
 func _unhandled_input(event):
-	if en_mouvement or etat == null:
+	if animations.en_mouvement or etat == null:
 		return
 
 	# PHASE DE PLACEMENT
@@ -230,7 +228,7 @@ func _unhandled_input(event):
 
 
 func _on_sort_clique(sort: Sort):
-	if en_mouvement or not tour_du_joueur():
+	if animations.en_mouvement or not tour_du_joueur():
 		return
 	selectionner_sort(sort)
 
@@ -286,9 +284,9 @@ func lancer_sort(cellule: Vector2i):
 
 	sort_selectionne = null
 
-	await animer_deplacements_forces()
+	await animations.animer_deplacements_forces()
 
-	nettoyer_morts()
+	animations.retirer_morts(etat.entites)
 
 	rafraichir()
 
@@ -297,14 +295,6 @@ func lancer_sort(cellule: Vector2i):
 		and not tour_du_joueur()
 	):
 		await jouer_tours_ia()
-
-
-func nettoyer_morts():
-	for entite in noeuds.keys():
-		if entite not in etat.entites:
-			noeuds[entite].queue_free()
-			noeuds.erase(entite)
-			socles.retirer(entite)
 
 
 func deplacer_entite_active(
@@ -325,7 +315,7 @@ func deplacer_entite_active(
 
 	var joueur := entite == joueur_local
 
-	en_mouvement = true
+	animations.en_mouvement = true
 
 	plateau.effacer()
 	infos_survol.masquer()
@@ -358,34 +348,18 @@ func deplacer_entite_active(
 		if entite.pm < cout:
 			break
 
-		var vue: EntiteVue = noeuds[entite]
-
-		vue.jouer_marche()
-		vue.regarder(arrivee - depart)
-
-		var tween := create_tween()
-
-		tween.tween_property(
-			vue,
-			"position",
-			position_entite(arrivee),
-			DUREE_PAR_CASE
-		)
-
-		await tween.finished
+		await animations.animer_pas(entite, arrivee)
 
 		# Résoudre le déplacement et ses effets.
 		if not etat.deplacer_un_pas(entite, arrivee):
-			vue.position = position_entite(
-				entite.cellule
-			)
+			animations.placer(entite)
 			break
 
-		await animer_deplacements_forces()
+		await animations.animer_deplacements_forces()
 
-		en_mouvement = true
+		animations.en_mouvement = true
 
-		nettoyer_morts()
+		animations.retirer_morts(etat.entites)
 
 		vue_zones.actualiser(
 			etat,
@@ -402,7 +376,7 @@ func deplacer_entite_active(
 		if entite.cellule != arrivee:
 			break
 
-	en_mouvement = false
+	animations.en_mouvement = false
 
 	rafraichir()
 
@@ -414,13 +388,8 @@ func deplacer_entite_active(
 		await jouer_tours_ia()
 
 
-func fin_deplacement():
-	en_mouvement = false
-	rafraichir()
-
-
 func _on_fin_de_tour():
-	if en_mouvement or etat == null:
+	if animations.en_mouvement or etat == null:
 		return
 
 	# Pendant le placement, le bouton et F1
@@ -446,9 +415,9 @@ func _on_fin_de_tour():
 
 	etat.fin_de_tour()
 
-	await animer_deplacements_forces()
+	await animations.animer_deplacements_forces()
 
-	nettoyer_morts()
+	animations.retirer_morts(etat.entites)
 
 	temps_restant = DUREE_TOUR
 
@@ -464,8 +433,8 @@ func jouer_tours_ia() -> void:
 
 # Après une action de l'IA : animations, morts retirés, affichage à jour.
 func actualiser_apres_action() -> void:
-	await animer_deplacements_forces()
-	nettoyer_morts()
+	await animations.animer_deplacements_forces()
+	animations.retirer_morts(etat.entites)
 	rafraichir()
 
 
@@ -508,7 +477,7 @@ func rafraichir():
 			compteur_tours.text = "Combat terminé"
 
 	socles.actualiser_couleurs(etat)
-	
+
 	accessibles.clear()
 	portee.clear()
 	portee_sans_vue.clear()
@@ -529,18 +498,12 @@ func rafraichir():
 		else:
 			accessibles = etat.accessibles()
 
-	actualiser_animations()
+	animations.actualiser_repos()
 	actualiser_survol(true)
 
 	if etat.phase == EtatCombat.Phase.TERMINE:
 		afficher_resultats_combat()
 
-
-func actualiser_animations():
-	if en_mouvement:
-		return
-	for entite in noeuds:
-		noeuds[entite].jouer_repos(entite.etats)
 
 
 func afficher_dalles(survol: Vector2i):
@@ -549,7 +512,7 @@ func afficher_dalles(survol: Vector2i):
 	if etat.phase == EtatCombat.Phase.TERMINE:
 		return
 
-	if en_mouvement:
+	if animations.en_mouvement:
 		return
 	# Cases de placement avant combat.
 	if etat.phase == EtatCombat.Phase.PLACEMENT:
@@ -612,10 +575,6 @@ func afficher_dalles(survol: Vector2i):
 			plateau.marquer(cellule, Plateau.Marque.CHEMIN)
 
 
-func position_entite(cellule: Vector2i) -> Vector3:
-	return grille.cellule_vers_position(cellule)
-
-
 func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 	var origine := camera.project_ray_origin(pos_ecran)
 	var direction := camera.project_ray_normal(pos_ecran)
@@ -625,51 +584,6 @@ func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 		return Vector2i(-1, -1)
 	return grille.position_vers_cellule(point)
 
-
-func memoriser_deplacement_force(
-	entite: Entite,
-	_depart: Vector2i,
-	_destination: Vector2i,
-	instantane: bool
-) -> void:
-	deplacements_forces[entite] = instantane
-
-
-func animer_deplacements_forces() -> void:
-	var tween: Tween = null
-
-	for entite in deplacements_forces:
-		if not noeuds.has(entite):
-			continue
-
-		var vue: EntiteVue = noeuds[entite]
-		var destination := position_entite(entite.cellule)
-
-		if deplacements_forces[entite]:
-			vue.position = destination
-			continue
-
-		if vue.position.is_equal_approx(destination):
-			continue
-
-		if tween == null:
-			tween = create_tween()
-			tween.set_parallel(true)
-
-		var distance := vue.position.distance_to(destination)
-		var duree := clampf(distance * 0.12, 0.12, 0.5)
-
-		tween.tween_property(
-			vue, "position", destination, duree
-		)
-
-	deplacements_forces.clear()
-
-	if tween != null:
-		en_mouvement = true
-		plateau.effacer()
-		await tween.finished
-		en_mouvement = false
 
 
 func afficher_previsualisation_deplacements(entite: Entite) -> void:
@@ -698,7 +612,7 @@ func actualiser_survol(force: bool = false) -> void:
 		plateau.effacer()
 		return
 
-	if en_mouvement:
+	if animations.en_mouvement:
 		infos_survol.masquer()
 		return
 
@@ -793,8 +707,7 @@ func placer_joueur(cellule: Vector2i) -> void:
 	if not etat.placer_entite(joueur_local, cellule):
 		return
 
-	var vue: EntiteVue = noeuds[joueur_local]
-	vue.position = position_entite(joueur_local.cellule)
+	animations.placer(joueur_local)
 
 	rafraichir()
 
