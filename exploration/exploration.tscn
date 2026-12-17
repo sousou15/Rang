@@ -1,13 +1,9 @@
 [gd_scene format=3 uid="uid://de5regit4q5en"]
 
 [ext_resource type="Script" uid="uid://dm5tu44uq5j4p" path="res://exploration/scene_exploration.gd" id="1_k3c2x"]
-[ext_resource type="Resource" uid="uid://biel8ihc8abki" path="res://donnees/monde/rangi/0_0_place_cascade.tres" id="2_x5vdh"]
-[ext_resource type="Resource" uid="uid://l6bedjh50dta" path="res://donnees/classes/flambeur.tres" id="3_24orl"]
 
 [node name="Exploration" type="Node3D" unique_id=306572039]
 script = ExtResource("1_k3c2x")
-carte = ExtResource("2_x5vdh")
-classe = ExtResource("3_24orl")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=810518491]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
