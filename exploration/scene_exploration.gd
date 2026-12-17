@@ -1,9 +1,9 @@
 class_name SceneExploration
 extends Node3D
-# Le client d'exploration : il affiche la carte où se trouve le joueur,
-# envoie ses demandes au serveur par le réseau, et anime ce que le
-# serveur valide. Lancée avec l'argument --serveur, la même scène
-# démarre le serveur à la place (sans rien afficher).
+# Le client d'exploration : il affiche la carte où se trouve le joueur
+# et les autres joueurs présents, envoie ses demandes au serveur par le
+# réseau, et anime ce que le serveur valide. Lancée avec l'argument
+# --serveur, la même scène démarre le serveur à la place.
 
 const DUREE_PAR_CASE := 0.2
 const DOSSIER_CARTES := "res://donnees/monde/rangi"
@@ -22,9 +22,10 @@ var carte: CarteMonde
 var grille: Grille
 var decor: Decor
 var plateau: Plateau
-# id du personnage -> son modèle 3D
+# id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
-var en_marche := false
+# id des personnages en train de marcher
+var en_marche := {}
 
 
 func _ready():
@@ -33,12 +34,18 @@ func _ready():
 		Reseau.lancer_serveur(DOSSIER_CARTES)
 		return
 
+	var nom := argument("--nom=")
+	if not nom.is_empty():
+		nom_joueur = nom
+
 	get_window().title = "Rang - %s" % nom_joueur
 	cartes = CarteMonde.charger_dossier(DOSSIER_CARTES)
 
 	Reseau.bienvenue_recue.connect(_on_bienvenue)
 	Reseau.deplacement_recu.connect(_on_deplacement_valide)
 	Reseau.changement_carte_recu.connect(_on_changement_carte)
+	Reseau.joueur_arrive_recu.connect(_on_joueur_arrive)
+	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
 
 	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
 
@@ -50,11 +57,21 @@ func est_serveur() -> bool:
 	)
 
 
-# Le serveur a accepté notre connexion et nous envoie notre fiche.
-func _on_bienvenue(fiche: Dictionary) -> void:
+# Valeur d'un argument de lancement, ex. argument("--nom=") -> "Sarah"
+# pour --nom=Sarah. Vide s'il n'y est pas.
+func argument(prefixe: String) -> String:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.begins_with(prefixe):
+			return arg.trim_prefix(prefixe)
+	return ""
+
+
+# Le serveur a accepté notre connexion : notre fiche et les présents.
+func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 	personnage = Personnage.depuis_dictionnaire(fiche)
 	afficher_carte(cartes[personnage.carte])
 	ajouter_vue(personnage)
+	ajouter_presents(presents)
 
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
@@ -85,8 +102,21 @@ func ajouter_vue(p_personnage: Personnage) -> void:
 	vues[p_personnage.id] = vue
 
 
+func ajouter_presents(fiches: Array) -> void:
+	for fiche in fiches:
+		if not vues.has(fiche["id"]):
+			ajouter_vue(Personnage.depuis_dictionnaire(fiche))
+
+
+func retirer_vue(id: int) -> void:
+	if vues.has(id):
+		vues[id].queue_free()
+		vues.erase(id)
+	en_marche.erase(id)
+
+
 func _unhandled_input(event):
-	if personnage == null or en_marche:
+	if personnage == null or en_marche.get(personnage.id, false):
 		return
 
 	if (
@@ -97,7 +127,7 @@ func _unhandled_input(event):
 		Reseau.envoyer_deplacement(clic_vers_cellule(event.position))
 
 
-# Le serveur a accepté un déplacement sur une carte.
+# Le serveur a accepté un déplacement sur une carte (le nôtre ou un autre).
 func _on_deplacement_valide(
 	p_carte: Vector2i,
 	id: int,
@@ -110,9 +140,13 @@ func _on_deplacement_valide(
 
 	if id == personnage.id:
 		personnage.cellule = chemin[-1]
-		en_marche = true
+
+	en_marche[id] = true
 
 	for i in range(1, chemin.size()):
+		# Le joueur a pu partir ou se déconnecter pendant la marche.
+		if not is_instance_valid(vue):
+			return
 		vue.jouer_marche()
 		vue.regarder(chemin[i] - chemin[i - 1])
 		var tween := create_tween()
@@ -124,32 +158,49 @@ func _on_deplacement_valide(
 		)
 		await tween.finished
 
+	if not is_instance_valid(vue):
+		return
 	vue.jouer_repos([])
-
-	if id == personnage.id:
-		en_marche = false
+	en_marche[id] = false
 
 
-# Le serveur a fait changer un personnage de carte.
-# Pour l'instant seul notre personnage est affiché ; les autres joueurs
-# seront gérés à l'étape des deux clients.
+# Un autre joueur arrive sur notre carte.
+func _on_joueur_arrive(fiche: Dictionary) -> void:
+	if personnage == null or fiche["carte"] != carte.coordonnees:
+		return
+	ajouter_presents([fiche])
+
+
+# Un autre joueur quitte notre carte (changement de carte ou déconnexion).
+func _on_joueur_parti(id: int) -> void:
+	# On le laisse finir sa marche jusqu'au bord avant de le retirer.
+	while en_marche.get(id, false):
+		await get_tree().process_frame
+	retirer_vue(id)
+
+
+# Nous changeons de carte : le serveur envoie la nouvelle carte,
+# notre case d'arrivée et les joueurs déjà présents.
 func _on_changement_carte(
-	id: int,
 	_ancienne: Vector2i,
 	nouvelle: Vector2i,
-	cellule: Vector2i
+	cellule: Vector2i,
+	presents: Array
 ) -> void:
-	if id != personnage.id:
-		return
-
-	# On laisse d'abord finir la marche jusqu'à la case de sortie.
-	while en_marche:
+	# On laisse d'abord finir notre marche jusqu'à la case de sortie.
+	while en_marche.get(personnage.id, false):
 		await get_tree().process_frame
+
+	# On retire les joueurs de l'ancienne carte (tous sauf nous).
+	for id in vues.keys():
+		if id != personnage.id:
+			retirer_vue(id)
 
 	personnage.carte = nouvelle
 	personnage.cellule = cellule
 	afficher_carte(cartes[nouvelle])
-	vues[id].position = grille.cellule_vers_position(cellule)
+	vues[personnage.id].position = grille.cellule_vers_position(cellule)
+	ajouter_presents(presents)
 
 
 func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
