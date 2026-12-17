@@ -1,20 +1,22 @@
 class_name SceneExploration
 extends Node3D
 # Le client d'exploration : il affiche la carte où se trouve le joueur,
-# envoie ses demandes au serveur, et anime ce que le serveur valide.
-# Le serveur tourne encore dans le même programme (serveur local).
+# envoie ses demandes au serveur par le réseau, et anime ce que le
+# serveur valide. Lancée avec l'argument --serveur, la même scène
+# démarre le serveur à la place (sans rien afficher).
 
 const DUREE_PAR_CASE := 0.2
 const DOSSIER_CARTES := "res://donnees/monde/rangi"
 
 @export var nom_joueur := "Youssef"
 @export_file("*.tres") var classe_joueur := "res://donnees/classes/flambeur.tres"
+@export var adresse_serveur := "127.0.0.1"
 
 @onready var camera: Camera3D = $Camera3D
 
-var serveur := ServeurMonde.new()
 # Le client a ses propres fichiers de cartes : coordonnées -> CarteMonde
 var cartes := {}
+# Notre fiche, reçue du serveur (vide tant qu'on n'est pas connecté)
 var personnage: Personnage
 var carte: CarteMonde
 var grille: Grille
@@ -26,13 +28,31 @@ var en_marche := false
 
 
 func _ready():
+	if est_serveur():
+		get_window().title = "Rang - serveur"
+		Reseau.lancer_serveur(DOSSIER_CARTES)
+		return
+
+	get_window().title = "Rang - %s" % nom_joueur
 	cartes = CarteMonde.charger_dossier(DOSSIER_CARTES)
 
-	serveur.charger_cartes(DOSSIER_CARTES)
-	serveur.deplacement_valide.connect(_on_deplacement_valide)
-	serveur.changement_carte.connect(_on_changement_carte)
+	Reseau.bienvenue_recue.connect(_on_bienvenue)
+	Reseau.deplacement_recu.connect(_on_deplacement_valide)
+	Reseau.changement_carte_recu.connect(_on_changement_carte)
 
-	personnage = serveur.connecter(nom_joueur, classe_joueur)
+	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
+
+
+func est_serveur() -> bool:
+	return (
+		"--serveur" in OS.get_cmdline_args()
+		or "--serveur" in OS.get_cmdline_user_args()
+	)
+
+
+# Le serveur a accepté notre connexion et nous envoie notre fiche.
+func _on_bienvenue(fiche: Dictionary) -> void:
+	personnage = Personnage.depuis_dictionnaire(fiche)
 	afficher_carte(cartes[personnage.carte])
 	ajouter_vue(personnage)
 
@@ -66,7 +86,7 @@ func ajouter_vue(p_personnage: Personnage) -> void:
 
 
 func _unhandled_input(event):
-	if en_marche:
+	if personnage == null or en_marche:
 		return
 
 	if (
@@ -74,8 +94,7 @@ func _unhandled_input(event):
 		and event.pressed
 		and event.button_index == MOUSE_BUTTON_LEFT
 	):
-		var cellule := clic_vers_cellule(event.position)
-		serveur.demander_deplacement(personnage.id, cellule)
+		Reseau.envoyer_deplacement(clic_vers_cellule(event.position))
 
 
 # Le serveur a accepté un déplacement sur une carte.
@@ -90,6 +109,7 @@ func _on_deplacement_valide(
 	var vue: EntiteVue = vues[id]
 
 	if id == personnage.id:
+		personnage.cellule = chemin[-1]
 		en_marche = true
 
 	for i in range(1, chemin.size()):
@@ -111,7 +131,7 @@ func _on_deplacement_valide(
 
 
 # Le serveur a fait changer un personnage de carte.
-# Pour l'instant seul notre personnage existe ; les autres joueurs
+# Pour l'instant seul notre personnage est affiché ; les autres joueurs
 # seront gérés à l'étape des deux clients.
 func _on_changement_carte(
 	id: int,
@@ -126,6 +146,8 @@ func _on_changement_carte(
 	while en_marche:
 		await get_tree().process_frame
 
+	personnage.carte = nouvelle
+	personnage.cellule = cellule
 	afficher_carte(cartes[nouvelle])
 	vues[id].position = grille.cellule_vers_position(cellule)
 

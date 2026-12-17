@@ -42,6 +42,15 @@ func connecter(nom: String, classe: String) -> Personnage:
 	return personnage
 
 
+# Un joueur se déconnecte : son personnage quitte sa carte.
+# Plus tard, on sauvegardera sa fiche ici avant de l'oublier.
+func deconnecter(id: int) -> void:
+	if not personnages.has(id):
+		return
+	var personnage: Personnage = personnages[id]
+	instance(personnage.carte).retirer(id)
+	personnages.erase(id)
+
 # Le client demande à aller sur une case ; le serveur vérifie.
 func demander_deplacement(id: int, destination: Vector2i) -> void:
 	if not personnages.has(id):
