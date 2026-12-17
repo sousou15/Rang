@@ -23,17 +23,11 @@ const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 ]
 const SHADER_EAU := preload("res://vue/eau.gdshader")
-const CARTE_CLAIRIERE := preload("res://donnees/cartes/clairiere_cascade.tres")
-const FLAMBADE := preload("res://donnees/sorts/flambeur/flambade.tres")
-const ECLAT := preload("res://donnees/sorts/flambeur/eclat.tres")
-const EPINES := preload("res://donnees/sorts/flambeur/epines.tres")
-const AURA_DE_SANG := preload("res://donnees/sorts/flambeur/aura_de_sang.tres")
-const MORSURE := preload("res://donnees/sorts/picolor/morsure.tres")
-const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
+
+@export var composition: CompositionCombat
+@export_range(1.0, 120.0, 1.0) var duree_placement := 30.0
 
 @onready var camera: Camera3D = $Camera3D
-@onready var perso: EntiteVue = $Perso1
-@onready var noeud_mob: EntiteVue = $Mob1
 @onready var bouton_fin_tour: BoutonFinTour = $CanvasLayer/BoutonFinTour
 @onready var hud: Hud = $CanvasLayer/Hud
 @onready var barre_sorts: BarreSorts = $CanvasLayer/BarreSorts
@@ -41,22 +35,32 @@ const PORTRAIT_FLAMBEUR := preload("res://ui/portraits/flambeur.png")
 @onready var compteur_tours: Label = $CanvasLayer/CompteurTours
 @onready var cadre_hud: CadreHud = $CanvasLayer/CadreHud
 
-var carte: Carte = CARTE_CLAIRIERE
-var grille := Grille.new(carte)
-var flambeur := Entite.new("Flambeur", 50, 8, 4, carte.cases_de("A")[0], 0)
-var mob := Entite.new("Picolor", 250, 6, 3, carte.cases_de("B")[0], 1)
-var etat := EtatCombat.new(grille, [flambeur, mob])
-var sorts_flambeur: Array[Sort] = [FLAMBADE, ECLAT, EPINES, AURA_DE_SANG]
+var carte: Carte
+var grille: Grille
+var joueur_local: Entite
+var etat: EtatCombat
+
+var sorts_joueur: Array[Sort] = []
 var noeuds := {}
 var socles := {}
 var portraits := {}
-var info_survol := InfoSurvol.new()
+var definitions_participants: Dictionary = {}
+var resultats_combat: ResultatsCombat
+var infos_survol := {}
+var fiche_tactique: FicheTactique
+var dernier_alt_survol := false
 var fond_3d := MeshInstance3D.new()
 var en_mouvement := false
+var deplacements_forces := {}
 var temps_restant := DUREE_TOUR
 var sort_selectionne: Sort = null
 var dalles := {}
 var materiaux_base := {}
+var mat_emprise := StandardMaterial3D.new()
+var mat_emprise_bloquee := StandardMaterial3D.new()
+
+var cache_previsualisations := {}
+var derniere_case_survolee := Vector2i(-1, -1)
 var accessibles: Array[Vector2i] = []
 var portee: Array[Vector2i] = []
 var portee_sans_vue: Array[Vector2i] = []
@@ -75,11 +79,24 @@ var mat_eau := ShaderMaterial.new()
 var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
 var forme_octogone: ArrayMesh
+var affichage_coups: AffichageCoups
+var vue_zones := ZonesPersistantesVue.new()
+var temps_placement := 30.0
+var debut_combat_ms := -1
+var fin_combat_ms := -1
+var marqueurs_prets := MarqueursPrets.new()
 
 
 func _ready():
+	if not initialiser_combat():
+		set_process(false)
+		set_process_unhandled_input(false)
+		return
 	mat_accessible.albedo_color = Color(0.4, 0.75, 0.4)
 	mat_chemin.albedo_color = Color(0.95, 0.65, 0.25)
+	mat_emprise.albedo_color = Color(0.85, 0.82, 0.35)
+	mat_emprise_bloquee.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat_emprise_bloquee.albedo_color = Color(0.85, 0.2, 0.2, 0.55)
 	mat_portee.albedo_color = Color(0.35, 0.55, 0.9)
 	mat_sans_vue.albedo_color = Color(0.35, 0.42, 0.55)
 	mat_zone.albedo_color = Color(0.9, 0.3, 0.3)
@@ -115,38 +132,49 @@ func _ready():
 		if cellule in grille.obstacles:
 			creer_obstacle(cellule)
 
-	noeuds[flambeur] = perso
-	noeuds[mob] = noeud_mob
-	portraits[flambeur] = PORTRAIT_FLAMBEUR
 	for entite in noeuds:
-		noeuds[entite].position = position_entite(entite.cellule)
+		var vue: EntiteVue = noeuds[entite]
+		vue.position = position_entite(entite.cellule)
+		add_child(vue, true)
 		creer_socle(entite)
 
-	$CanvasLayer.add_child(info_survol)
-	var affichage_coups := AffichageCoups.new(camera, noeuds)
+	affichage_coups = AffichageCoups.new(camera, noeuds)
 	$CanvasLayer.add_child(affichage_coups)
 	etat.coups_infliges.connect(affichage_coups.afficher)
+	etat.deplacement_force.connect(memoriser_deplacement_force)
 	bouton_fin_tour.fin_demandee.connect(_on_fin_de_tour)
 	compteur_tours.add_theme_font_size_override("font_size", 20)
 	compteur_tours.set_anchors_and_offsets_preset(
 		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16
 	)
 	compteur_tours.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	barre_sorts.afficher_sorts(sorts_flambeur)
+	barre_sorts.afficher_sorts(sorts_joueur)
 	barre_sorts.sort_clique.connect(_on_sort_clique)
 	cadre_hud.ranger([bouton_fin_tour, hud, barre_sorts])
+	barre_sorts.initialiser_infobulle($CanvasLayer)
+	timeline.initialiser_infobulle($CanvasLayer)
+	add_child(vue_zones)
+	$CanvasLayer.add_child(marqueurs_prets)
+	fiche_tactique = FicheTactique.new()
+	$CanvasLayer.add_child(fiche_tactique)
+	# Tous les combattants contrôlés par une IA sont prêts.
+	for entite in etat.entites:
+		if entite.ia != null:
+			etat.definir_pret(entite, true)
+
 	rafraichir()
-	flambeur.sorts = sorts_flambeur
-	mob.sorts = [MORSURE]
-	mob.ia = IaAggressive.new()
 
 # Couleur affichée telle quelle, sans effet de la lumière
+
+
 func preparer_couleur_unie(materiau: StandardMaterial3D, couleur: Color):
 	materiau.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	materiau.albedo_color = couleur
 
 
 # Image peinte dessinée derrière la 3D (quad collé à la caméra)
+
+
 func preparer_decor():
 	var plan := QuadMesh.new()
 	plan.size = Vector2(TAILLE_CAMERA * RATIO_FOND, TAILLE_CAMERA)
@@ -171,6 +199,8 @@ func preparer_decor():
 
 # Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
 # si la fenêtre est plus large que 16:9
+
+
 func ajuster_camera():
 	var taille := get_viewport().get_visible_rect().size
 	var agrandissement := maxf(1.0, taille.x / taille.y / RATIO_FOND)
@@ -179,6 +209,8 @@ func ajuster_camera():
 
 
 # Plan sombre sous la dalle : visible dans l'espace entre les dalles
+
+
 func creer_joint(cellule: Vector2i):
 	var joint := MeshInstance3D.new()
 	var plan := PlaneMesh.new()
@@ -232,10 +264,21 @@ func creer_socle(entite: Entite):
 
 func mettre_a_jour_socles():
 	for entite in socles:
-		var couleur := COULEUR_ALLIE if entite.equipe == 0 else COULEUR_ENNEMI
-		if entite == etat.entite_active():
+		var couleur := (
+			COULEUR_ALLIE
+			if entite.equipe == 0
+			else COULEUR_ENNEMI
+		)
+
+		if (
+			etat.phase == EtatCombat.Phase.COMBAT
+			and entite == etat.entite_active()
+		):
 			couleur = COULEUR_ACTIF
-		socles[entite].material_override.albedo_color = couleur
+
+		socles[entite].material_override.albedo_color = (
+			couleur
+		)
 
 
 func preparer_eau():
@@ -336,37 +379,142 @@ func creer_eau(cellule: Vector2i):
 
 func _process(delta):
 	for entite in socles:
-		socles[entite].position = noeuds[entite].position + Vector3(
-			0, HAUTEUR_SOCLE, 0
+		socles[entite].position = (
+			noeuds[entite].position
+			+ Vector3(0, HAUTEUR_SOCLE, 0)
 		)
-	if tour_du_joueur():
-		temps_restant = max(0.0, temps_restant - delta)
-		if temps_restant <= 0.0:
-			_on_fin_de_tour()
-	bouton_fin_tour.mettre_a_jour(
-		temps_restant, DUREE_TOUR, tour_du_joueur(), etat.entite_active().nom
+
+	marqueurs_prets.actualiser(
+		etat,
+		camera,
+		noeuds,
+		delta
 	)
 
-func _unhandled_input(event):
-	if event is InputEventMouseMotion:
-		afficher_info_survol(clic_vers_cellule(event.position))
-	if en_mouvement or not tour_du_joueur():
+	# PHASE DE PLACEMENT
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		temps_placement = maxf(
+			0.0,
+			temps_placement - delta
+		)
+
+		bouton_fin_tour.mettre_a_jour_placement(
+			temps_placement,
+			duree_placement,
+			etat.est_pret(joueur_local)
+		)
+
+		if temps_placement <= 0.0:
+			demarrer_combat(true)
+			return
+
+		actualiser_survol()
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode >= KEY_0 and event.keycode <= KEY_9:
-			# Touches 1 à 9 puis 0 : les dix cases de la première rangée
-			var index: int = posmod(event.keycode - KEY_1, 10)
-			if index < sorts_flambeur.size():
-				selectionner_sort(sorts_flambeur[index])
+
+	# COMBAT TERMINE
+	if etat.combat_termine():
+		bouton_fin_tour.mettre_a_jour(
+			0.0,
+			DUREE_TOUR,
+			false,
+			""
+		)
+
+		bouton_fin_tour.tooltip_text = (
+			"Combat terminé"
+		)
+
+		actualiser_survol()
+		return
+
+	# COMBAT EN COURS
+	if tour_du_joueur():
+		temps_restant = maxf(
+			0.0,
+			temps_restant - delta
+		)
+
+		if temps_restant <= 0.0:
+			_on_fin_de_tour()
+
+			if etat.combat_termine():
+				return
+
+	bouton_fin_tour.mettre_a_jour(
+		temps_restant,
+		DUREE_TOUR,
+		tour_du_joueur(),
+		etat.entite_active().nom
+	)
+
+	actualiser_survol()
+
+
+func _unhandled_input(event):
+	if en_mouvement or etat == null:
+		return
+
+	# PHASE DE PLACEMENT
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		if (
+			event is InputEventKey
+			and event.pressed
+			and not event.echo
+		):
+			if event.keycode == KEY_F1:
+				_on_fin_de_tour()
+
+		elif (
+			event is InputEventMouseButton
+			and event.pressed
+		):
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				placer_joueur(
+					clic_vers_cellule(event.position)
+				)
+
+		return
+
+	# PHASE DE COMBAT
+	if not tour_du_joueur():
+		return
+
+	if (
+		event is InputEventKey
+		and event.pressed
+		and not event.echo
+	):
+		if event.keycode == KEY_F1:
+			_on_fin_de_tour()
+
+		elif (
+			event.keycode >= KEY_0
+			and event.keycode <= KEY_9
+		):
+			var index: int = posmod(
+				event.keycode - KEY_1,
+				10
+			)
+
+			if index < sorts_joueur.size():
+				selectionner_sort(
+					sorts_joueur[index]
+				)
+
 		elif event.keycode == KEY_ESCAPE:
 			annuler_sort()
-	elif event is InputEventMouseMotion:
-		afficher_dalles(clic_vers_cellule(event.position))
-	elif event is InputEventMouseButton and event.pressed:
+
+	elif (
+		event is InputEventMouseButton
+		and event.pressed
+	):
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			annuler_sort()
+
 		elif event.button_index == MOUSE_BUTTON_LEFT:
-			clic_gauche(clic_vers_cellule(event.position))
+			clic_gauche(
+				clic_vers_cellule(event.position)
+			)
 
 
 func _on_sort_clique(sort: Sort):
@@ -378,13 +526,31 @@ func _on_sort_clique(sort: Sort):
 func clic_gauche(cellule: Vector2i):
 	if sort_selectionne != null:
 		if cellule in portee:
-			lancer_sort(cellule)
+			if etat.ciblage_valide(
+				sort_selectionne,
+				etat.entite_active(),
+				cellule
+			):
+				lancer_sort(cellule)
+
+		elif cellule not in portee_sans_vue:
+			annuler_sort()
+
 	elif cellule in accessibles:
 		deplacer_entite_active(cellule)
 
 
 func tour_du_joueur() -> bool:
-	return etat.entite_active().equipe == 0
+	if etat == null:
+		return false
+
+	if etat.phase != EtatCombat.Phase.COMBAT:
+		return false
+
+	if etat.combat_termine():
+		return false
+
+	return etat.entite_active() == joueur_local
 
 
 func selectionner_sort(sort: Sort):
@@ -400,10 +566,25 @@ func annuler_sort():
 
 
 func lancer_sort(cellule: Vector2i):
-	etat.lancer_sort(sort_selectionne, cellule)
-	nettoyer_morts()
+	if not etat.lancer_sort(
+		sort_selectionne,
+		cellule
+	):
+		return
+
 	sort_selectionne = null
+
+	await animer_deplacements_forces()
+
+	nettoyer_morts()
+
 	rafraichir()
+
+	if (
+		not etat.combat_termine()
+		and not tour_du_joueur()
+	):
+		await jouer_tours_ia()
 
 
 func nettoyer_morts():
@@ -415,22 +596,111 @@ func nettoyer_morts():
 			socles.erase(entite)
 
 
-func deplacer_entite_active(destination: Vector2i):
+func deplacer_entite_active(
+	destination: Vector2i
+) -> void:
 	var entite := etat.entite_active()
-	var chemin := etat.deplacer(destination)
-	if chemin.is_empty():
+
+	if entite == null or etat.combat_termine():
 		return
-	var vue: EntiteVue = noeuds[entite]
-	vue.jouer_marche()
-	var tween := create_tween()
-	for i in range(1, chemin.size()):
-		tween.tween_callback(vue.regarder.bind(chemin[i] - chemin[i - 1]))
-		tween.tween_property(
-			vue, "position", position_entite(chemin[i]), DUREE_PAR_CASE
-		)
+
+	var chemin := etat.chemin_deplacement(
+		entite,
+		destination
+	)
+
+	if chemin.size() < 2:
+		return
+
+	var joueur := entite == joueur_local
+
 	en_mouvement = true
+
 	effacer_dalles()
-	tween.finished.connect(fin_deplacement)
+	masquer_infos_survol()
+
+	for i in range(1, chemin.size()):
+		if etat.combat_termine():
+			break
+
+		if etat.entite_active() != entite:
+			break
+
+		if entite.pv <= 0:
+			break
+
+		var depart := entite.cellule
+		var arrivee := chemin[i]
+
+		if grille.distance(depart, arrivee) != 1:
+			break
+
+		if not etat.cellule_libre(arrivee):
+			break
+
+		var cout := etat.cout_pas(
+			entite,
+			depart,
+			arrivee
+		)
+
+		if entite.pm < cout:
+			break
+
+		var vue: EntiteVue = noeuds[entite]
+
+		vue.jouer_marche()
+		vue.regarder(arrivee - depart)
+
+		var tween := create_tween()
+
+		tween.tween_property(
+			vue,
+			"position",
+			position_entite(arrivee),
+			DUREE_PAR_CASE
+		)
+
+		await tween.finished
+
+		# Résoudre le déplacement et ses effets.
+		if not etat.deplacer_un_pas(entite, arrivee):
+			vue.position = position_entite(
+				entite.cellule
+			)
+			break
+
+		await animer_deplacements_forces()
+
+		en_mouvement = true
+
+		nettoyer_morts()
+
+		vue_zones.actualiser(
+			etat,
+			joueur_local.equipe
+		)
+
+		hud.afficher(joueur_local)
+
+		if entite.pv <= 0:
+			break
+
+		# Un piège a interrompu le trajet
+		# avec un déplacement forcé.
+		if entite.cellule != arrivee:
+			break
+
+	en_mouvement = false
+
+	rafraichir()
+
+	if (
+		joueur
+		and not etat.combat_termine()
+		and not tour_du_joueur()
+	):
+		await jouer_tours_ia()
 
 
 func fin_deplacement():
@@ -439,61 +709,181 @@ func fin_deplacement():
 
 
 func _on_fin_de_tour():
-	if en_mouvement or not tour_du_joueur():
+	if en_mouvement or etat == null:
 		return
-	sort_selectionne = null
-	etat.fin_de_tour()
-	rafraichir()
-	while not tour_du_joueur():
-		await jouer_tour_ia()
-		etat.fin_de_tour()
+
+	# Pendant le placement, le bouton et F1
+	# modifient le statut prêt.
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		etat.definir_pret(
+			joueur_local,
+			not etat.est_pret(joueur_local)
+		)
+
 		rafraichir()
+
+		if etat.tous_prets():
+			await demarrer_combat()
+
+		return
+
+	# Pendant le combat, comportement habituel.
+	if not tour_du_joueur():
+		return
+
+	sort_selectionne = null
+
+	etat.fin_de_tour()
+
+	await animer_deplacements_forces()
+
+	nettoyer_morts()
+
+	temps_restant = DUREE_TOUR
+
+	rafraichir()
+
+	await jouer_tours_ia()
+
+
+func jouer_tours_ia() -> void:
+	while (
+		etat.phase == EtatCombat.Phase.COMBAT
+		and not etat.combat_termine()
+		and not tour_du_joueur()
+	):
+		var entite := etat.entite_active()
+
+		await jouer_tour_ia()
+
+		if etat.combat_termine():
+			return
+
+		if etat.entite_active() == entite:
+			etat.fin_de_tour()
+
+		await animer_deplacements_forces()
+
+		nettoyer_morts()
+		rafraichir()
+
 	temps_restant = DUREE_TOUR
 
 
 func jouer_tour_ia():
-	await get_tree().create_timer(DUREE_MIN_TOUR_IA).timeout
-	var ia := etat.entite_active().ia
+	await get_tree().create_timer(
+		DUREE_MIN_TOUR_IA
+	).timeout
+
+	if etat.combat_termine():
+		return
+
+	var acteur := etat.entite_active()
+	var ia := acteur.ia
+
 	if ia == null:
 		return
+
 	for i in 20:
+		if etat.combat_termine():
+			return
+
+		if etat.entite_active() != acteur:
+			return
+
 		var action := ia.prochaine_action(etat)
+
 		match action["type"]:
 			"deplacer":
-				deplacer_entite_active(action["cellule"])
-				while en_mouvement:
-					await get_tree().process_frame
+				await deplacer_entite_active(
+					action["cellule"]
+				)
+
 			"sort":
-				if not etat.lancer_sort(action["sort"], action["cellule"]):
+				if not etat.lancer_sort(
+					action["sort"],
+					action["cellule"]
+				):
 					return
+
+				await animer_deplacements_forces()
+
 				nettoyer_morts()
 				rafraichir()
-				await get_tree().create_timer(PAUSE_ACTION_IA).timeout
+
+				await get_tree().create_timer(
+					PAUSE_ACTION_IA
+				).timeout
+
 			_:
 				return
 
 
 func rafraichir():
-	hud.afficher(flambeur)
-	timeline.afficher(etat.ordre_de_jeu(), portraits)
-	barre_sorts.mettre_a_jour(etat, flambeur, sort_selectionne)
-	compteur_tours.text = "Tour %d" % etat.numero_tour
+	vue_zones.actualiser(
+		etat,
+		joueur_local.equipe
+	)
+
+	cache_previsualisations.clear()
+
+	hud.afficher(joueur_local)
+
+	timeline.afficher(
+		etat.ordre_de_jeu(),
+		portraits
+	)
+
+	barre_sorts.mettre_a_jour(
+		etat,
+		joueur_local,
+		sort_selectionne
+	)
+
+	match etat.phase:
+		EtatCombat.Phase.PLACEMENT:
+			compteur_tours.text = (
+				"Placement — %d/%d prêts" % [
+					etat.nombre_prets(),
+					etat.entites.size()
+				]
+			)
+
+		EtatCombat.Phase.COMBAT:
+			compteur_tours.text = (
+				"Tour %d" % etat.numero_tour
+			)
+
+		EtatCombat.Phase.TERMINE:
+			compteur_tours.text = "Combat terminé"
+
 	mettre_a_jour_socles()
+
 	accessibles.clear()
 	portee.clear()
 	portee_sans_vue.clear()
+
 	if tour_du_joueur():
 		if sort_selectionne != null:
-			for cellule in etat.cellules_a_portee(sort_selectionne):
-				if etat.a_ligne_de_vue(sort_selectionne, cellule):
+			for cellule in etat.cellules_a_portee(
+				sort_selectionne
+			):
+				if etat.a_ligne_de_vue(
+					sort_selectionne,
+					cellule
+				):
 					portee.append(cellule)
 				else:
 					portee_sans_vue.append(cellule)
+
 		else:
 			accessibles = etat.accessibles()
-	afficher_dalles(Vector2i(-1, -1))
+
 	actualiser_animations()
-	afficher_info_survol(clic_vers_cellule(get_viewport().get_mouse_position()))
+	actualiser_survol(true)
+
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		afficher_resultats_combat()
 
 
 func actualiser_animations():
@@ -504,13 +894,62 @@ func actualiser_animations():
 
 
 func afficher_info_survol(cellule: Vector2i):
-	var entite := etat.entite_sur(cellule)
-	if entite == null or not noeuds.has(entite):
-		info_survol.masquer()
-		return
-	var vue: EntiteVue = noeuds[entite]
-	var tete := vue.global_position + Vector3.UP * vue.hauteur()
-	info_survol.afficher(entite, camera.unproject_position(tete))
+	masquer_infos_survol()
+
+	# Nettoyer les cadres des entités disparues.
+	for entite in infos_survol.keys():
+		if not noeuds.has(entite):
+			infos_survol[entite].queue_free()
+			infos_survol.erase(entite)
+
+	var apercus := {}
+
+	if sort_selectionne != null and tour_du_joueur():
+		apercus = etat.previsualiser_degats(
+			sort_selectionne,
+			cellule,
+			Input.is_key_pressed(KEY_ALT)
+		)
+
+	# Conserver le survol habituel, même sans sort.
+	var entite_survolee := etat.entite_sur(cellule)
+
+	if entite_survolee != null:
+		if not apercus.has(entite_survolee):
+			apercus[entite_survolee] = {}
+
+		# Afficher la fiche de caractéristiques.
+		fiche_tactique.afficher(
+			entite_survolee,
+			definitions_participants.get(entite_survolee),
+			cadre_hud
+		)
+
+	# Afficher toutes les entités concernées.
+	for entite in apercus:
+		if not noeuds.has(entite):
+			continue
+
+		if not infos_survol.has(entite):
+			var nouveau := InfoSurvol.new()
+
+			$CanvasLayer.add_child(nouveau)
+
+			infos_survol[entite] = nouveau
+
+		var info: InfoSurvol = infos_survol[entite]
+		var vue: EntiteVue = noeuds[entite]
+
+		var tete := (
+			vue.global_position
+			+ Vector3.UP * vue.hauteur()
+		)
+
+		info.afficher(
+			entite,
+			camera.unproject_position(tete),
+			apercus[entite]
+		)
 
 
 func effacer_dalles():
@@ -520,22 +959,69 @@ func effacer_dalles():
 
 func afficher_dalles(survol: Vector2i):
 	effacer_dalles()
-	for cellule in portee:
-		dalles[cellule].material_override = mat_portee
-	for cellule in portee_sans_vue:
-		dalles[cellule].material_override = mat_sans_vue
-	for cellule in accessibles:
-		dalles[cellule].material_override = mat_accessible
 
-	if sort_selectionne != null and survol in portee:
-		var zone := grille.cellules_dans_rayon(
-			survol, 0, sort_selectionne.rayon_zone
-		)
-		for cellule in zone:
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		return
+
+	if en_mouvement:
+		return
+	# Cases de placement avant combat.
+	if etat.phase == EtatCombat.Phase.PLACEMENT:
+		for cellule in etat.cases_placement_equipe(0):
+			dalles[cellule].material_override = mat_portee
+
+		for cellule in etat.cases_placement_equipe(1):
 			dalles[cellule].material_override = mat_zone
-	elif survol in accessibles:
-		var depart := etat.entite_active().cellule
-		var chemin := grille.chemin(depart, survol)
+
+		return
+	# Portée et zone du sort sélectionné.
+	if sort_selectionne != null:
+		for cellule in portee:
+			dalles[cellule].material_override = mat_portee
+
+		for cellule in portee_sans_vue:
+			dalles[cellule].material_override = mat_sans_vue
+
+		if survol in portee:
+			if etat.ciblage_valide(
+				sort_selectionne,
+				etat.entite_active(),
+				survol
+			):
+				var zone := etat.cellules_zone(
+					sort_selectionne,
+					etat.entite_active().cellule,
+					survol
+				)
+
+				for cellule in zone:
+					dalles[cellule].material_override = mat_zone
+
+		return
+
+	# Déplacements de l'entité survolée.
+	var entite_survolee := etat.entite_sur(survol)
+
+	if entite_survolee != null:
+		afficher_previsualisation_deplacements(
+			entite_survolee
+		)
+		return
+
+	if not tour_du_joueur():
+		return
+
+	var entite := etat.entite_active()
+
+	afficher_previsualisation_deplacements(entite)
+
+	# Chemin vers la case libre survolée.
+	if survol in accessibles:
+		var chemin := etat.chemin_deplacement(
+			entite,
+			survol
+		)
+
 		for cellule in chemin.slice(1):
 			dalles[cellule].material_override = mat_chemin
 
@@ -552,3 +1038,247 @@ func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 	if point == null:
 		return Vector2i(-1, -1)
 	return grille.position_vers_cellule(point)
+
+
+func memoriser_deplacement_force(
+	entite: Entite,
+	_depart: Vector2i,
+	_destination: Vector2i,
+	instantane: bool
+) -> void:
+	deplacements_forces[entite] = instantane
+
+
+func animer_deplacements_forces() -> void:
+	var tween: Tween = null
+
+	for entite in deplacements_forces:
+		if not noeuds.has(entite):
+			continue
+
+		var vue: EntiteVue = noeuds[entite]
+		var destination := position_entite(entite.cellule)
+
+		if deplacements_forces[entite]:
+			vue.position = destination
+			continue
+
+		if vue.position.is_equal_approx(destination):
+			continue
+
+		if tween == null:
+			tween = create_tween()
+			tween.set_parallel(true)
+
+		var distance := vue.position.distance_to(destination)
+		var duree := clampf(distance * 0.12, 0.12, 0.5)
+
+		tween.tween_property(
+			vue, "position", destination, duree
+		)
+
+	deplacements_forces.clear()
+
+	if tween != null:
+		en_mouvement = true
+		effacer_dalles()
+		await tween.finished
+		en_mouvement = false
+
+
+func afficher_previsualisation_deplacements(entite: Entite) -> void:
+	if not cache_previsualisations.has(entite):
+		cache_previsualisations[entite] = (
+			etat.previsualiser_deplacements(entite)
+		)
+
+	var previsualisation: Dictionary = cache_previsualisations[entite]
+
+	for cellule in previsualisation:
+		match previsualisation[cellule]:
+			EtatCombat.TypeCaseDeplacement.NORMALE:
+				dalles[cellule].material_override = mat_accessible
+
+			EtatCombat.TypeCaseDeplacement.AVEC_EMPRISE:
+				dalles[cellule].material_override = mat_emprise
+
+			EtatCombat.TypeCaseDeplacement.BLOQUEE_EMPRISE:
+				dalles[cellule].material_override = mat_emprise_bloquee
+
+
+func actualiser_survol(force: bool = false) -> void:
+	if etat.phase == EtatCombat.Phase.TERMINE:
+		masquer_infos_survol()
+		effacer_dalles()
+		return
+
+	if en_mouvement:
+		masquer_infos_survol()
+		return
+
+	var cellule := Vector2i(-1, -1)
+
+	var souris := get_viewport().get_mouse_position()
+
+	if (
+		get_viewport().gui_get_hovered_control() == null
+		and get_viewport().get_visible_rect().has_point(souris)
+	):
+		cellule = clic_vers_cellule(souris)
+
+	var alt := Input.is_key_pressed(KEY_ALT)
+
+	if (
+		not force
+		and cellule == derniere_case_survolee
+		and alt == dernier_alt_survol
+	):
+		return
+
+	derniere_case_survolee = cellule
+	dernier_alt_survol = alt
+
+	afficher_info_survol(cellule)
+	afficher_dalles(cellule)
+
+
+func masquer_infos_survol() -> void:
+	for info in infos_survol.values():
+		info.masquer()
+
+	if fiche_tactique != null:
+		fiche_tactique.masquer()
+
+
+func initialiser_combat() -> bool:
+	if composition == null:
+		push_error("Aucune composition de combat configurée.")
+		return false
+
+	var erreur := composition.erreur_configuration()
+	if not erreur.is_empty():
+		push_error(erreur)
+		return false
+
+	carte = composition.carte
+	grille = Grille.new(carte)
+
+	# La composition crée des instances indépendantes et conserve leurs définitions.
+	var definitions := composition.creer_participants()
+	definitions_participants = definitions
+	var participants: Array[Entite] = []
+	participants.assign(definitions.keys())
+
+	if participants.is_empty():
+		push_error("Impossible de créer les participants.")
+		return false
+
+	# Le premier participant est le joueur local, avant le tri d'initiative.
+	joueur_local = participants[0]
+	sorts_joueur = joueur_local.sorts
+
+	etat = EtatCombat.new(grille, participants)
+
+	if not etat.initialiser_placement(carte):
+		push_error("Placement initial inva lide.")
+		return false
+
+	# Préparer les vues sans les ajouter à l'arbre tant que toutes ne sont pas valides.
+	for entite in participants:
+		var definition: DefinitionCombattant = definitions[entite]
+		var vue := definition.creer_vue()
+
+		if vue == null:
+			for ancienne_vue in noeuds.values():
+				ancienne_vue.free()
+			noeuds.clear()
+			portraits.clear()
+			push_error("Scène de combattant invalide : %s" % definition.nom)
+			return false
+
+		noeuds[entite] = vue
+		portraits[entite] = definition.portrait
+
+	temps_placement = duree_placement
+	etat.combat_acheve.connect(memoriser_fin_combat)
+
+	return true
+
+
+func placer_joueur(cellule: Vector2i) -> void:
+	if not etat.placer_entite(joueur_local, cellule):
+		return
+
+	var vue: EntiteVue = noeuds[joueur_local]
+	vue.position = position_entite(joueur_local.cellule)
+
+	rafraichir()
+
+
+func demarrer_combat(
+	forcer: bool = false
+) -> void:
+	if not etat.demarrer_combat(forcer):
+		return
+
+	# Le chronomètre commence ICI.
+	debut_combat_ms = Time.get_ticks_msec()
+	fin_combat_ms = -1
+
+	temps_restant = DUREE_TOUR
+
+	sort_selectionne = null
+
+	marqueurs_prets.actualiser(
+		etat,
+		camera,
+		noeuds,
+		0.0
+	)
+
+	rafraichir()
+
+	if not tour_du_joueur():
+		await jouer_tours_ia()
+
+
+func memoriser_fin_combat() -> void:
+	if fin_combat_ms < 0:
+		fin_combat_ms = Time.get_ticks_msec()
+
+
+func duree_combat_secondes() -> float:
+	if debut_combat_ms < 0:
+		return 0.0
+
+	var fin := fin_combat_ms
+
+	if fin < 0:
+		fin = Time.get_ticks_msec()
+
+	return float(
+		fin - debut_combat_ms
+	) / 1000.0
+
+
+func afficher_resultats_combat() -> void:
+	if is_instance_valid(resultats_combat):
+		return
+
+	# Une seule génération du butin par combat pour le joueur local.
+	var recompenses := RecompensesCombat.calculer(
+		etat, joueur_local, definitions_participants
+	)
+
+	resultats_combat = ResultatsCombat.new()
+	add_child(resultats_combat)
+	resultats_combat.terminer_demande.connect(terminer_combat)
+	resultats_combat.afficher(
+		etat, joueur_local, definitions_participants, portraits,
+		carte.nom, duree_combat_secondes(), recompenses
+	)
+
+
+func terminer_combat() -> void:
+	# Prototype : retour à la scène de test. L'exploration viendra ensuite.
+	get_tree().call_deferred("reload_current_scene")

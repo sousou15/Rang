@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TableButin" format=3 uid="uid://duvgq00ne5ynt"]
+
+[ext_resource type="Script" uid="uid://b4pa0fm7bbvha" path="res://butin/table_butin.gd" id="1"]
+[ext_resource type="Script" uid="uid://bwmpg2v4lllau" path="res://butin/entree_butin.gd" id="2"]
+
+[sub_resource type="Resource" id="Resource_7o0m7"]
+metadata/__load_path__ = "res://donnees/objets/plume_picolor.tres"
+
+[sub_resource type="Resource" id="Entree_0"]
+script = ExtResource("2")
+objet = SubResource("Resource_7o0m7")
+probabilite = 75.0
+quantite_max = 3
+
+[sub_resource type="Resource" id="Resource_qkxo7"]
+metadata/__load_path__ = "res://donnees/objets/bec_picolor.tres"
+
+[sub_resource type="Resource" id="Entree_1"]
+script = ExtResource("2")
+objet = SubResource("Resource_qkxo7")
+probabilite = 30.0
+
+[sub_resource type="Resource" id="Resource_d7rps"]
+metadata/__load_path__ = "res://donnees/objets/oeuf_picolor.tres"
+
+[sub_resource type="Resource" id="Entree_2"]
+script = ExtResource("2")
+objet = SubResource("Resource_d7rps")
+probabilite = 8.0
+
+[sub_resource type="Resource" id="Resource_crblx"]
+metadata/__load_path__ = "res://donnees/objets/essence_mauve.tres"
+
+[sub_resource type="Resource" id="Entree_3"]
+script = ExtResource("2")
+objet = SubResource("Resource_crblx")
+probabilite = 3.0
+
+[sub_resource type="Resource" id="Resource_5l7v0"]
+metadata/__load_path__ = "res://donnees/objets/plume_iridescente.tres"
+
+[sub_resource type="Resource" id="Entree_4"]
+script = ExtResource("2")
+objet = SubResource("Resource_5l7v0")
+probabilite = 0.5
+
+[resource]
+script = ExtResource("1")
+entrees = Array[ExtResource("2")]([SubResource("Entree_0"), SubResource("Entree_1"), SubResource("Entree_2"), SubResource("Entree_3"), SubResource("Entree_4")])

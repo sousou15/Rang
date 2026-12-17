@@ -13,3 +13,19 @@ func appliquer(_lanceur: Entite, cible: Entite) -> Coup:
 			cible.etats.erase(existant)
 	cible.etats.append(Etat.new(nom, duree, couleur, bonus_degats))
 	return null
+
+
+func infos_infobulle(_lanceur: Entite) -> Dictionary:
+	var signe := "+" if bonus_degats >= 0 else "-"
+
+	return {
+		"type": "etat",
+		"couleur": couleur,
+		"texte": "%s : %s%d dégâts %s" % [
+			nom,
+			signe,
+			absi(bonus_degats),
+			NOMS_COULEURS[couleur]
+		],
+		"detail": "Durée : %d tour(s)" % duree
+	}
