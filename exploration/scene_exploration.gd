@@ -5,11 +5,11 @@ extends Node3D
 # réseau, et anime ce que le serveur valide. Lancée avec l'argument
 # --serveur, la même scène démarre le serveur à la place.
 
-const DUREE_PAR_CASE := 0.2
 const DOSSIER_CARTES := "res://donnees/monde/rangi"
 
 @export var nom_joueur := "Youssef"
-@export_file("*.tres") var classe_joueur := "res://donnees/classes/flambeur.tres"
+# Identifiant de la classe (voir ClassesJouables)
+@export var classe_joueur := "flambeur"
 @export var adresse_serveur := "127.0.0.1"
 
 @onready var camera: Camera3D = $Camera3D
@@ -26,7 +26,11 @@ var plateau: Plateau
 var vues := {}
 # id des personnages en train de marcher
 var en_marche := {}
-
+# Pendant un changement de carte : la carte où l'on va, et les messages
+# qui la concernent, mis de côté pour être rejoués à l'arrivée.
+var en_transition := false
+var carte_suivante := Vector2i.ZERO
+var en_attente: Array[Callable] = []
 
 func _ready():
 	if est_serveur():
@@ -94,7 +98,7 @@ func afficher_carte(p_carte: CarteMonde) -> void:
 
 
 func ajouter_vue(p_personnage: Personnage) -> void:
-	var classe := load(p_personnage.classe) as ClassePersonnage
+	var classe := ClassesJouables.charger(p_personnage.classe)
 	var vue := classe.creer_vue()
 	vue.position = grille.cellule_vers_position(p_personnage.cellule)
 	add_child(vue)
@@ -133,6 +137,9 @@ func _on_deplacement_valide(
 	id: int,
 	chemin: Array[Vector2i]
 ) -> void:
+	if en_transition and p_carte == carte_suivante:
+		en_attente.append(_on_deplacement_valide.bind(p_carte, id, chemin))
+		return
 	if p_carte != carte.coordonnees or not vues.has(id):
 		return
 
@@ -166,6 +173,9 @@ func _on_deplacement_valide(
 
 # Un autre joueur arrive sur notre carte.
 func _on_joueur_arrive(fiche: Dictionary) -> void:
+	if en_transition and fiche["carte"] == carte_suivante:
+		en_attente.append(_on_joueur_arrive.bind(fiche))
+		return
 	if personnage == null or fiche["carte"] != carte.coordonnees:
 		return
 	ajouter_presents([fiche])
@@ -173,6 +183,9 @@ func _on_joueur_arrive(fiche: Dictionary) -> void:
 
 # Un autre joueur quitte notre carte (changement de carte ou déconnexion).
 func _on_joueur_parti(id: int) -> void:
+	if en_transition:
+		en_attente.append(_on_joueur_parti.bind(id))
+		return
 	# On le laisse finir sa marche jusqu'au bord avant de le retirer.
 	while en_marche.get(id, false):
 		await get_tree().process_frame
@@ -187,6 +200,8 @@ func _on_changement_carte(
 	cellule: Vector2i,
 	presents: Array
 ) -> void:
+	en_transition = true
+	carte_suivante = nouvelle
 	# On laisse d'abord finir notre marche jusqu'à la case de sortie.
 	while en_marche.get(personnage.id, false):
 		await get_tree().process_frame
@@ -201,7 +216,12 @@ func _on_changement_carte(
 	afficher_carte(cartes[nouvelle])
 	vues[personnage.id].position = grille.cellule_vers_position(cellule)
 	ajouter_presents(presents)
-
+	# Arrivés : on rejoue dans l'ordre ce qui s'est passé entre-temps.
+	en_transition = false
+	var messages := en_attente.duplicate()
+	en_attente.clear()
+	for message in messages:
+		message.call()
 
 func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 	var origine := camera.project_ray_origin(pos_ecran)
