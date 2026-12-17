@@ -161,7 +161,7 @@ func _on_deplacement_valide(
 			vue,
 			"position",
 			grille.cellule_vers_position(chemin[i]),
-			DUREE_PAR_CASE
+			ServeurMonde.DUREE_PAR_CASE
 		)
 		await tween.finished
 
