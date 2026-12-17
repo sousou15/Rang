@@ -50,6 +50,13 @@ func preparer(p_camera: Camera3D, p_fond: Texture2D = FOND) -> void:
 	ajuster_camera()
 
 
+# Quand le décor est retiré (changement de carte), on retire aussi
+# le fond collé à la caméra, sinon il resterait affiché.
+func _exit_tree() -> void:
+	if fond_3d != null:
+		fond_3d.queue_free()
+
+
 # Le plateau garde la même part de la hauteur de l'écran ; le fond est agrandi
 # si la fenêtre est plus large que 16:9
 func ajuster_camera() -> void:
