@@ -6,7 +6,7 @@ extends RefCounted
 
 var id := 0
 var nom := ""
-# Chemin de la ressource de classe, ex. "res://donnees/classes/flambeur.tres"
+# Identifiant de la classe, ex. "flambeur" (voir ClassesJouables)
 var classe := ""
 var niveau := 1
 # Carte où il se trouve, en coordonnées du monde [x, y]

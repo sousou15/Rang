@@ -80,6 +80,11 @@ func connexion(nom: String, classe: String) -> void:
 	if joueurs.has(pair):
 		return
 
+	# Classe inconnue : on refuse et on coupe la connexion.
+	if not ClassesJouables.existe(classe):
+		print("Connexion refusée : classe inconnue « %s »" % classe)
+		multiplayer.multiplayer_peer.disconnect_peer(pair)
+		return
 	var personnage := serveur_monde.connecter(nom, classe)
 	joueurs[pair] = personnage.id
 	print("%s connecté (personnage %d)" % [nom, personnage.id])

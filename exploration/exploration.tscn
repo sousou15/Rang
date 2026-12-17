@@ -4,6 +4,9 @@
 
 [node name="Exploration" type="Node3D" unique_id=306572039]
 script = ExtResource("1_k3c2x")
+nom_joueur = null
+classe_joueur = null
+adresse_serveur = null
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=810518491]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)

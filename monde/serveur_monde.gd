@@ -11,7 +11,10 @@ signal deplacement_valide(carte: Vector2i, id: int, chemin: Array[Vector2i])
 signal changement_carte(
 	id: int, ancienne: Vector2i, nouvelle: Vector2i, cellule: Vector2i
 )
-
+# Durée d'une case de marche, la même que l'animation des clients.
+const DUREE_PAR_CASE := 0.2
+# Petite marge pour les écarts de minuterie entre machines.
+const TOLERANCE_MARCHE_MS := 100
 # coordonnées [x, y] -> CarteMonde
 var cartes := {}
 # coordonnées [x, y] -> InstanceCarte (créée quand quelqu'un y entre)
@@ -19,7 +22,8 @@ var instances := {}
 # id -> Personnage
 var personnages := {}
 var prochain_id := 1
-
+# id -> moment (en ms) où sa marche en cours se termine
+var fin_marche := {}
 
 # Charge toutes les cartes d'un dossier, ex. "res://donnees/monde/rangi".
 func charger_cartes(dossier: String) -> void:
@@ -50,10 +54,16 @@ func deconnecter(id: int) -> void:
 	var personnage: Personnage = personnages[id]
 	instance(personnage.carte).retirer(id)
 	personnages.erase(id)
-
+	fin_marche.erase(id)
+	
 # Le client demande à aller sur une case ; le serveur vérifie.
 func demander_deplacement(id: int, destination: Vector2i) -> void:
 	if not personnages.has(id):
+		return
+
+	# Encore en train de marcher : on refuse (anti-téléportation).
+	var maintenant := Time.get_ticks_msec()
+	if maintenant < fin_marche.get(id, 0) - TOLERANCE_MARCHE_MS:
 		return
 
 	var personnage: Personnage = personnages[id]
@@ -61,6 +71,9 @@ func demander_deplacement(id: int, destination: Vector2i) -> void:
 
 	if chemin.is_empty():
 		return
+
+	var nb_cases := chemin.size() - 1
+	fin_marche[id] = maintenant + int(nb_cases * DUREE_PAR_CASE * 1000)
 
 	deplacement_valide.emit(personnage.carte, id, chemin)
 
