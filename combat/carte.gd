@@ -1,6 +1,8 @@
 class_name Carte
 extends Resource
 
+const HORS_CARTE := "x"
+
 @export var nom := ""
 @export_multiline var plan := ""
 
@@ -35,6 +37,21 @@ func cases_de(symbole: String) -> Array[Vector2i]:
 				resultat.append(Vector2i(x, z))
 	return resultat
 
+
+# Les x et les caractères manquants des lignes courtes n'existent pas.
+# Le rectangle de stockage conserve ses dimensions et ses coordonnées.
+func cases_hors_carte() -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	var lignes_plan := lignes()
+	var largeur_plan := largeur()
+
+	for z in lignes_plan.size():
+		var ligne := lignes_plan[z]
+		for x in largeur_plan:
+			if x >= ligne.length() or ligne[x] == HORS_CARTE:
+				resultat.append(Vector2i(x, z))
+
+	return resultat
 
 func erreur_placement(
 	nb_allies: int,
