@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://de5regit4q5en"]
+
+[ext_resource type="Script" uid="uid://dm5tu44uq5j4p" path="res://exploration/scene_exploration.gd" id="1_k3c2x"]
+
+[node name="Exploration" type="Node3D" unique_id=306572039]
+script = ExtResource("1_k3c2x")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=810518491]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1503960052]
+transform = Transform3D(0.70710677, -0.40860704, 0.5770964, 0, 0.8161376, 0.5778576, -0.70710677, -0.40860704, 0.5770964, 8, 8, 8)
+projection = 1
+size = 14.5

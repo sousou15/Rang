@@ -1,0 +1,233 @@
+class_name SceneExploration
+extends Node3D
+# Le client d'exploration : il affiche la carte où se trouve le joueur
+# et les autres joueurs présents, envoie ses demandes au serveur par le
+# réseau, et anime ce que le serveur valide. Lancée avec l'argument
+# --serveur, la même scène démarre le serveur à la place.
+
+const DOSSIER_CARTES := "res://donnees/monde/rangi"
+
+@export var nom_joueur := "Youssef"
+# Identifiant de la classe (voir ClassesJouables)
+@export var classe_joueur := "flambeur"
+@export var adresse_serveur := "127.0.0.1"
+
+@onready var camera: Camera3D = $Camera3D
+
+# Le client a ses propres fichiers de cartes : coordonnées -> CarteMonde
+var cartes := {}
+# Notre fiche, reçue du serveur (vide tant qu'on n'est pas connecté)
+var personnage: Personnage
+var carte: CarteMonde
+var grille: Grille
+var decor: Decor
+var plateau: Plateau
+# id du personnage -> son modèle 3D (nous ET les autres joueurs)
+var vues := {}
+# id des personnages en train de marcher
+var en_marche := {}
+# Pendant un changement de carte : la carte où l'on va, et les messages
+# qui la concernent, mis de côté pour être rejoués à l'arrivée.
+var en_transition := false
+var carte_suivante := Vector2i.ZERO
+var en_attente: Array[Callable] = []
+
+func _ready():
+	if est_serveur():
+		get_window().title = "Rang - serveur"
+		Reseau.lancer_serveur(DOSSIER_CARTES)
+		return
+
+	var nom := argument("--nom=")
+	if not nom.is_empty():
+		nom_joueur = nom
+
+	get_window().title = "Rang - %s" % nom_joueur
+	cartes = CarteMonde.charger_dossier(DOSSIER_CARTES)
+
+	Reseau.bienvenue_recue.connect(_on_bienvenue)
+	Reseau.deplacement_recu.connect(_on_deplacement_valide)
+	Reseau.changement_carte_recu.connect(_on_changement_carte)
+	Reseau.joueur_arrive_recu.connect(_on_joueur_arrive)
+	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
+
+	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
+
+
+func est_serveur() -> bool:
+	return (
+		"--serveur" in OS.get_cmdline_args()
+		or "--serveur" in OS.get_cmdline_user_args()
+	)
+
+
+# Valeur d'un argument de lancement, ex. argument("--nom=") -> "Sarah"
+# pour --nom=Sarah. Vide s'il n'y est pas.
+func argument(prefixe: String) -> String:
+	for arg in OS.get_cmdline_args() + OS.get_cmdline_user_args():
+		if arg.begins_with(prefixe):
+			return arg.trim_prefix(prefixe)
+	return ""
+
+
+# Le serveur a accepté notre connexion : notre fiche et les présents.
+func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
+	personnage = Personnage.depuis_dictionnaire(fiche)
+	afficher_carte(cartes[personnage.carte])
+	ajouter_vue(personnage)
+	ajouter_presents(presents)
+
+
+# Construit le décor et le plateau d'une carte, en retirant l'ancienne.
+func afficher_carte(p_carte: CarteMonde) -> void:
+	if plateau != null:
+		plateau.queue_free()
+	if decor != null:
+		decor.queue_free()
+
+	carte = p_carte
+	grille = Grille.new(carte)
+
+	decor = Decor.new()
+	add_child(decor)
+	decor.preparer(camera, carte.image)
+
+	plateau = Plateau.new()
+	plateau.construire(grille)
+	add_child(plateau)
+
+
+func ajouter_vue(p_personnage: Personnage) -> void:
+	var classe := ClassesJouables.charger(p_personnage.classe)
+	var vue := classe.creer_vue()
+	vue.position = grille.cellule_vers_position(p_personnage.cellule)
+	add_child(vue)
+	vue.jouer_repos([])
+	vues[p_personnage.id] = vue
+
+
+func ajouter_presents(fiches: Array) -> void:
+	for fiche in fiches:
+		if not vues.has(fiche["id"]):
+			ajouter_vue(Personnage.depuis_dictionnaire(fiche))
+
+
+func retirer_vue(id: int) -> void:
+	if vues.has(id):
+		vues[id].queue_free()
+		vues.erase(id)
+	en_marche.erase(id)
+
+
+func _unhandled_input(event):
+	if personnage == null or en_marche.get(personnage.id, false):
+		return
+
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+	):
+		Reseau.envoyer_deplacement(clic_vers_cellule(event.position))
+
+
+# Le serveur a accepté un déplacement sur une carte (le nôtre ou un autre).
+func _on_deplacement_valide(
+	p_carte: Vector2i,
+	id: int,
+	chemin: Array[Vector2i]
+) -> void:
+	if en_transition and p_carte == carte_suivante:
+		en_attente.append(_on_deplacement_valide.bind(p_carte, id, chemin))
+		return
+	if p_carte != carte.coordonnees or not vues.has(id):
+		return
+
+	var vue: EntiteVue = vues[id]
+
+	if id == personnage.id:
+		personnage.cellule = chemin[-1]
+
+	en_marche[id] = true
+
+	for i in range(1, chemin.size()):
+		# Le joueur a pu partir ou se déconnecter pendant la marche.
+		if not is_instance_valid(vue):
+			return
+		vue.jouer_marche()
+		vue.regarder(chemin[i] - chemin[i - 1])
+		var tween := create_tween()
+		tween.tween_property(
+			vue,
+			"position",
+			grille.cellule_vers_position(chemin[i]),
+			ServeurMonde.DUREE_PAR_CASE
+		)
+		await tween.finished
+
+	if not is_instance_valid(vue):
+		return
+	vue.jouer_repos([])
+	en_marche[id] = false
+
+
+# Un autre joueur arrive sur notre carte.
+func _on_joueur_arrive(fiche: Dictionary) -> void:
+	if en_transition and fiche["carte"] == carte_suivante:
+		en_attente.append(_on_joueur_arrive.bind(fiche))
+		return
+	if personnage == null or fiche["carte"] != carte.coordonnees:
+		return
+	ajouter_presents([fiche])
+
+
+# Un autre joueur quitte notre carte (changement de carte ou déconnexion).
+func _on_joueur_parti(id: int) -> void:
+	if en_transition:
+		en_attente.append(_on_joueur_parti.bind(id))
+		return
+	# On le laisse finir sa marche jusqu'au bord avant de le retirer.
+	while en_marche.get(id, false):
+		await get_tree().process_frame
+	retirer_vue(id)
+
+
+# Nous changeons de carte : le serveur envoie la nouvelle carte,
+# notre case d'arrivée et les joueurs déjà présents.
+func _on_changement_carte(
+	_ancienne: Vector2i,
+	nouvelle: Vector2i,
+	cellule: Vector2i,
+	presents: Array
+) -> void:
+	en_transition = true
+	carte_suivante = nouvelle
+	# On laisse d'abord finir notre marche jusqu'à la case de sortie.
+	while en_marche.get(personnage.id, false):
+		await get_tree().process_frame
+
+	# On retire les joueurs de l'ancienne carte (tous sauf nous).
+	for id in vues.keys():
+		if id != personnage.id:
+			retirer_vue(id)
+
+	personnage.carte = nouvelle
+	personnage.cellule = cellule
+	afficher_carte(cartes[nouvelle])
+	vues[personnage.id].position = grille.cellule_vers_position(cellule)
+	ajouter_presents(presents)
+	# Arrivés : on rejoue dans l'ordre ce qui s'est passé entre-temps.
+	en_transition = false
+	var messages := en_attente.duplicate()
+	en_attente.clear()
+	for message in messages:
+		message.call()
+
+func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
+	var origine := camera.project_ray_origin(pos_ecran)
+	var direction := camera.project_ray_normal(pos_ecran)
+	var sol := Plane(Vector3.UP, 0)
+	var point = sol.intersects_ray(origine, direction)
+	if point == null:
+		return Vector2i(-1, -1)
+	return grille.position_vers_cellule(point)
