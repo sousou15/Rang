@@ -5,6 +5,19 @@ uniform sampler2D sol_texture : source_color, filter_linear_mipmap, repeat_disab
 uniform vec2 taille_sol = vec2(44.0, 44.0);
 uniform vec2 dimensions_carte = vec2(15.0, 15.0);
 uniform bool mode_tactique = false;
+uniform vec2 dimensions_texture = vec2(15.0, 15.0);
+
+// Masque exact des cases et distance au contour réel.
+uniform bool utiliser_masque = false;
+uniform sampler2D masque_carte : filter_nearest, repeat_disable;
+uniform sampler2D distance_bordure : filter_linear, repeat_disable;
+uniform float distance_bordure_max = 8.0;
+
+// Les coordonnées locales XZ sont identiques à celles de Grille.
+varying vec2 position_sol;
+void vertex() {
+    position_sol = VERTEX.xz;
+}
 
 // Paramètres artistiques réutilisables pour chaque biome.
 uniform vec4 couleur_terre : source_color = vec4(0.24, 0.42, 0.47, 1.0);
@@ -33,16 +46,30 @@ float bruit(vec2 p) {
 
 void fragment() {
     // Une unité du monde correspond à une case du moteur de combat.
-    vec2 pos = (UV - vec2(0.5)) * taille_sol;
-    vec2 uv_carte = pos / dimensions_carte + vec2(0.5);
-    vec2 uv_miroir = vec2(1.0) - abs(mod(uv_carte, vec2(2.0)) - vec2(1.0));
+    vec2 pos = position_sol;
+    vec2 uv_texture = (UV - vec2(0.5)) * taille_sol / dimensions_texture + vec2(0.5);
+    vec2 uv_miroir = vec2(1.0) - abs(mod(uv_texture, vec2(2.0)) - vec2(1.0));
     vec3 foret = texture(sol_texture, uv_miroir).rgb;
     vec3 resultat = foret;
 
-    if (mode_tactique) {
-        vec2 cellule = pos + dimensions_carte * 0.5;
-        vec2 distances = min(cellule, dimensions_carte - cellule);
-        float bord = min(distances.x, distances.y);
+    vec2 cellule = pos + dimensions_carte * 0.5;
+    vec2 distances = min(cellule, dimensions_carte - cellule);
+    float bord = min(distances.x, distances.y);
+    bool dans_rectangle = cellule.x >= 0.0 && cellule.y >= 0.0
+                       && cellule.x < dimensions_carte.x && cellule.y < dimensions_carte.y;
+    bool case_existante = dans_rectangle;
+    vec2 uv_masque = cellule / dimensions_carte;
+    if (mode_tactique && utiliser_masque && dans_rectangle) {
+        case_existante = texture(masque_carte, uv_masque).r > 0.5;
+        bord = texture(distance_bordure, uv_masque).r * distance_bordure_max;
+    }
+
+    // Dérivées calculées avant la branche du masque pour les bords fins.
+    vec2 d = abs(fract(cellule + vec2(0.5)) - vec2(0.5));
+    float dist_ligne = min(d.x, d.y);
+    float aa = max(fwidth(dist_ligne) * 0.65, 0.001);
+
+    if (mode_tactique && case_existante) {
         // Des touffes irrégulières de la vraie texture de forêt entrent
         // dans les premières rangées. Pas de contour rectiligne artificiel.
         float contour = 0.65 * bruit(pos * 0.62 + vec2(37.0, 9.0))
@@ -82,9 +109,6 @@ void fragment() {
 
         // Lignes fines, continues, antialiasées, exactement sur les cases.
         // Limitées au plateau : elles n'apparaissent jamais dans le décor.
-        vec2 d = abs(fract(cellule + vec2(0.5)) - vec2(0.5));
-        float dist_ligne = min(d.x, d.y);
-        float aa = max(fwidth(dist_ligne) * 0.65, 0.001);
         float ligne = 1.0 - smoothstep(
             epaisseur_lignes * 0.5 - aa,
             epaisseur_lignes * 0.5 + aa,

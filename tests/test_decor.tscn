@@ -12,7 +12,15 @@
 [sub_resource type="GDScript" id="GDScript_placement"]
 script/source = "extends Node3D
 
-const TAILLE_CARTE := 15
+const PRECISION_BORDURE := 8
+const DISTANCE_BORDURE_MAX := 8.0
+const DIRECTIONS_BORDURE: Array[Vector2i] = [
+	Vector2i(-1, 0), Vector2i(1, 0),
+	Vector2i(0, -1), Vector2i(0, 1)
+]
+
+# Le plan est une donnée de la scène, modifiable carte par carte.
+@export_multiline var plan_carte := \"\"
 
 # Les visuels sont configurés dans la scène, pas dans les règles du combat.
 @export var modele_rocher: PackedScene
@@ -74,17 +82,13 @@ func boite_maillages(objet: Node3D) -> AABB:
 # Pour ce prototype, les objets marques obstacle definissent une case bloquee.
 # La definition du plan sera ensuite partagee entre exploration et combat.
 func preparer_plateau() -> void:
-	var lignes := PackedStringArray()
-	for _z in range(TAILLE_CARTE):
-		lignes.append(\".\".repeat(TAILLE_CARTE))
-
 	var carte := Carte.new()
 	carte.nom = \"Bois de Picolor - Test tactique\"
-	carte.plan = \"\\n\".join(lignes)
+	carte.plan = plan_carte
+	var lignes := carte.lignes()
 
-	# Reutilise exactement les conversions de cellules du moteur de combat.
+	# Le contour est déjà défini par Carte et Grille.
 	var grille_vide := Grille.new(carte)
-	var limites := Rect2i(0, 0, TAILLE_CARTE, TAILLE_CARTE)
 
 	for enfant in $Champignons.get_children():
 		var objet := enfant as Node3D
@@ -93,7 +97,7 @@ func preparer_plateau() -> void:
 		var cellule := grille_vide.position_vers_cellule(
 			to_local(objet.global_position)
 		)
-		if not limites.has_point(cellule):
+		if not grille_vide.cellule_existe(cellule):
 			continue
 		var ligne := lignes[cellule.y]
 		lignes[cellule.y] = (
@@ -115,7 +119,69 @@ func preparer_plateau() -> void:
 		\"dimensions_carte\",
 		Vector2(plateau_tactique.grille.largeur, plateau_tactique.grille.hauteur)
 	)
+	preparer_masque_sol(plateau_tactique.grille)
 	preparer_rendu_tactique()
+
+
+# Envoie au shader deux textures de données, créées une seule fois.
+# Le masque indique les cases existantes ; le champ de distance mesure
+# la proximité du contour réel, y compris les renfoncements.
+func preparer_masque_sol(grille: Grille) -> void:
+	var masque := Image.create_empty(grille.largeur, grille.hauteur, false, Image.FORMAT_R8)
+	masque.fill(Color.BLACK)
+
+	var champ := Image.create_empty(
+		grille.largeur * PRECISION_BORDURE,
+		grille.hauteur * PRECISION_BORDURE,
+		false, Image.FORMAT_R8
+	)
+	champ.fill(Color.BLACK)
+
+	# Chaque segment représente un côté exposé, en coordonnées de cases.
+	var segments: Array[Vector4] = []
+	var cellules := grille.toutes_les_cellules()
+	for cellule in cellules:
+		masque.set_pixel(cellule.x, cellule.y, Color.WHITE)
+		var x := float(cellule.x)
+		var y := float(cellule.y)
+		for direction in DIRECTIONS_BORDURE:
+			if grille.cellule_existe(cellule + direction):
+				continue
+			match direction:
+				Vector2i(-1, 0):
+					segments.append(Vector4(x, y, x, y + 1.0))
+				Vector2i(1, 0):
+					segments.append(Vector4(x + 1.0, y, x + 1.0, y + 1.0))
+				Vector2i(0, -1):
+					segments.append(Vector4(x, y, x + 1.0, y))
+				Vector2i(0, 1):
+					segments.append(Vector4(x, y + 1.0, x + 1.0, y + 1.0))
+
+	# À huit échantillons par case, le fondu reste lisse aux coins.
+	# La valeur est la distance au segment exposé le plus proche.
+	for cellule in cellules:
+		for sy in PRECISION_BORDURE:
+			for sx in PRECISION_BORDURE:
+				var p := Vector2(cellule) + Vector2(
+					(float(sx) + 0.5) / PRECISION_BORDURE,
+					(float(sy) + 0.5) / PRECISION_BORDURE
+				)
+				var d2 := DISTANCE_BORDURE_MAX * DISTANCE_BORDURE_MAX
+				for segment in segments:
+					var dx := maxf(0.0, maxf(segment.x - p.x, p.x - segment.z))
+					var dy := maxf(0.0, maxf(segment.y - p.y, p.y - segment.w))
+					d2 = minf(d2, dx * dx + dy * dy)
+				var valeur := sqrt(d2) / DISTANCE_BORDURE_MAX
+				champ.set_pixel(
+					cellule.x * PRECISION_BORDURE + sx,
+					cellule.y * PRECISION_BORDURE + sy,
+					Color(valeur, 0.0, 0.0, 1.0)
+				)
+
+	materiau_sol.set_shader_parameter(\"masque_carte\", ImageTexture.create_from_image(masque))
+	materiau_sol.set_shader_parameter(\"distance_bordure\", ImageTexture.create_from_image(champ))
+	materiau_sol.set_shader_parameter(\"distance_bordure_max\", DISTANCE_BORDURE_MAX)
+	materiau_sol.set_shader_parameter(\"utiliser_masque\", true)
 
 
 func preparer_rendu_tactique() -> void:
@@ -216,8 +282,11 @@ render_priority = 0
 shader = ExtResource("6_sol_tactique")
 shader_parameter/sol_texture = ExtResource("1_sol")
 shader_parameter/taille_sol = Vector2(44, 44)
-shader_parameter/dimensions_carte = Vector2(15, 15)
+shader_parameter/dimensions_carte = Vector2(20, 20)
 shader_parameter/mode_tactique = false
+shader_parameter/dimensions_texture = Vector2(15, 15)
+shader_parameter/utiliser_masque = false
+shader_parameter/distance_bordure_max = 8.0
 shader_parameter/couleur_terre = Color(0.25, 0.42, 0.44, 1)
 shader_parameter/couleur_mousse = Color(0.33, 0.52, 0.42, 1)
 shader_parameter/couleur_lignes = Color(0.055, 0.13, 0.19, 1)
@@ -238,7 +307,7 @@ gradient = SubResource("Gradient_lucioles")
 
 [sub_resource type="ParticleProcessMaterial" id="Process_lucioles"]
 emission_shape = 3
-emission_box_extents = Vector3(6, 1, 6)
+emission_box_extents = Vector3(8, 1, 8)
 direction = Vector3(0, 1, 0)
 spread = 180.0
 initial_velocity_min = 0.06
@@ -276,8 +345,29 @@ rings = 4
 
 [node name="TestDecor" type="Node3D" unique_id=501969959]
 script = SubResource("GDScript_placement")
+plan_carte = "xxxxxx..........xxxx
+xxxxx.............xx
+xxxxx..............x
+xxx.................
+xx.................x
+xx..................
+x...................
+x..................x
+....................
+....................
+....................
+...................x
+...................x
+x...................
+...................x
+x.................xx
+xx...............xxx
+xx.............xxxxx
+xxx...........xxxxxx
+xxxxx........xxxxxxx"
 modele_rocher = ExtResource("7_rocher")
 modele_rocher_variante = ExtResource("8_rocher_variante")
+cellule_rocher_variante = Vector2i(4, 6)
 largeur_rocher_max = 1.35
 hauteur_rocher_max = 1.15
 
@@ -302,22 +392,22 @@ mesh = SubResource("Mesh_sol")
 [node name="Champignons" type="Node3D" parent="." unique_id=1633548343]
 
 [node name="Rose01" parent="Champignons" unique_id=610108925 instance=ExtResource("2_champi")]
-transform = Transform3D(1.580614, 0, 0.8634934, 0, 1.8011, 0, -0.8634934, 0, 1.580614, -4, 1.615, -3)
+transform = Transform3D(1.580614, 0, 0.8634934, 0, 1.8011, 0, -0.8634934, 0, 1.580614, -5.5, 1.615, -3.5)
 metadata/hauteur = 3.26
 metadata/obstacle = true
 
 [node name="Rose02" parent="Champignons" unique_id=1948299272 instance=ExtResource("2_champi")]
-transform = Transform3D(-0.31883264, 0, 1.3666004, 0, 1.4033, 0, -1.3666004, 0, -0.31883264, 3.4, 1.255, -3.6)
+transform = Transform3D(-0.3188326, 0, 1.3666004, 0, 1.4033, 0, -1.3666004, 0, -0.3188326, 4.5, 1.255, -5.5)
 metadata/hauteur = 2.54
 metadata/obstacle = true
 
 [node name="Rose03" parent="Champignons" unique_id=85351168 instance=ExtResource("2_champi")]
-transform = Transform3D(-1.4159716, 0, 0.5034203, 0, 1.5028, 0, -0.5034203, 0, -1.4159716, -3.5, 1.345, 4)
+transform = Transform3D(-1.4159716, 0, 0.5034203, 0, 1.5028, 0, -0.5034203, 0, -1.4159716, -5.5, 1.345, 5.5)
 metadata/hauteur = 2.72
 metadata/obstacle = true
 
 [node name="Rose04" parent="Champignons" unique_id=1462129975 instance=ExtResource("2_champi")]
-transform = Transform3D(1.1162635, 0, -1.1493479, 0, 1.6022, 0, 1.1493479, 0, 1.1162635, 4.8, 1.435, 4.4)
+transform = Transform3D(1.1162635, 0, -1.1493479, 0, 1.6022, 0, 1.1493479, 0, 1.1162635, 3.5, 1.435, 4.5)
 metadata/hauteur = 2.9
 metadata/obstacle = true
 
@@ -330,33 +420,33 @@ transform = Transform3D(-0.5337537, 0, 0.5973845, 0, 0.8011, 0, -0.5973845, 0, -
 metadata/hauteur = 1.45
 
 [node name="Rouge07" parent="Champignons" unique_id=387316540 instance=ExtResource("4_rouge")]
-transform = Transform3D(0.29032677, 0, 0.0898086, 0, 0.3039, 0, -0.0898086, 0, 0.29032677, -3.1, 0.26, -3.7)
+transform = Transform3D(0.2903268, 0, 0.0898086, 0, 0.3039, 0, -0.0898086, 0, 0.2903268, -4.6, 0.26, -4.2)
 metadata/hauteur = 0.55
 
 [node name="Rouge08" parent="Champignons" unique_id=1542440080 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.053983204, 0, 0.2313862, 0, 0.2376, 0, -0.2313862, 0, -0.053983204, -4.7, 0.2, -2.2)
+transform = Transform3D(-0.0539832, 0, 0.2313862, 0, 0.2376, 0, -0.2313862, 0, -0.0539832, -6.2, 0.2, -2.7)
 metadata/hauteur = 0.43
 
 [node name="Rouge09" parent="Champignons" unique_id=1658853066 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.20485726, 0, 0.28143758, 0, 0.3481, 0, -0.28143758, 0, -0.20485726, 4.2, 0.3, -4.2)
+transform = Transform3D(-0.2048573, 0, 0.2814376, 0, 0.3481, 0, -0.2814376, 0, -0.2048573, 5.3, 0.3, -6.1)
 metadata/hauteur = 0.63
 
 [node name="Rouge10" parent="Champignons" unique_id=1566508612 instance=ExtResource("4_rouge")]
-transform = Transform3D(0.1428374, 0, 0.28064123, 0, 0.3149, 0, -0.28064123, 0, 0.1428374, -4.4, 0.27, 4.8)
+transform = Transform3D(0.1428374, 0, 0.2806412, 0, 0.3149, 0, -0.2806412, 0, 0.1428374, -6.4, 0.27, 6.3)
 metadata/hauteur = 0.57
 
 [node name="Mauve11" parent="Champignons" unique_id=791261454 instance=ExtResource("3_mauve")]
-transform = Transform3D(-0.020971116, 0, 0.7178938, 0, 0.7182, 0, -0.7178938, 0, -0.020971116, 5.7, 0.635, 3.2)
+transform = Transform3D(-0.0209711, 0, 0.7178938, 0, 0.7182, 0, -0.7178938, 0, -0.0209711, 4.4, 0.635, 3.3)
 metadata/hauteur = 1.3
 
 [node name="Rouge12" parent="Champignons" unique_id=398045788 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.19555682, 0, -0.17913282, 0, 0.2652, 0, 0.17913282, 0, -0.19555682, 3.9, 0.225, 5.4)
+transform = Transform3D(-0.1955568, 0, -0.1791328, 0, 0.2652, 0, 0.1791328, 0, -0.1955568, 2.6, 0.225, 5.5)
 metadata/hauteur = 0.48
 
 [node name="Vegetation" type="Node3D" parent="." unique_id=1369726066]
 
 [node name="Plante01" parent="Vegetation" unique_id=1234200836 instance=ExtResource("5_plante")]
-transform = Transform3D(0.46023926, 0, 0.09329511, 0, 0.4696, 0, -0.09329511, 0, 0.46023926, -4.8, 0.41, -4.3)
+transform = Transform3D(0.4602393, 0, 0.0932951, 0, 0.4696, 0, -0.0932951, 0, 0.4602393, -6.3, 0.41, -4.8)
 metadata/hauteur = 0.85
 
 [node name="Plante02" parent="Vegetation" unique_id=1116584240 instance=ExtResource("5_plante")]
@@ -364,27 +454,27 @@ transform = Transform3D(-0.05125436, 0, 0.39448428, 0, 0.3978, 0, -0.39448428, 0
 metadata/hauteur = 0.72
 
 [node name="Plante03" parent="Vegetation" unique_id=1067588543 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.4497809, 0, 0.27058673, 0, 0.5249, 0, -0.27058673, 0, -0.4497809, 4.7, 0.46, -4.4)
+transform = Transform3D(-0.4497809, 0, 0.2705867, 0, 0.5249, 0, -0.2705867, 0, -0.4497809, 5.8, 0.46, -6.3)
 metadata/hauteur = 0.95
 
 [node name="Plante04" parent="Vegetation" unique_id=1459301210 instance=ExtResource("5_plante")]
-transform = Transform3D(0.13613778, 0, 0.35016707, 0, 0.3757, 0, -0.35016707, 0, 0.13613778, 2.4, 0.325, -3.2)
+transform = Transform3D(0.1361378, 0, 0.3501671, 0, 0.3757, 0, -0.3501671, 0, 0.1361378, 3.5, 0.325, -5.1)
 metadata/hauteur = 0.68
 
 [node name="Plante05" parent="Vegetation" unique_id=352185640 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.25100946, 0, 0.42918774, 0, 0.4972, 0, -0.42918774, 0, -0.25100946, -4.9, 0.435, 3.5)
+transform = Transform3D(-0.2510095, 0, 0.4291877, 0, 0.4972, 0, -0.4291877, 0, -0.2510095, -6.9, 0.435, 5)
 metadata/hauteur = 0.9
 
 [node name="Plante06" parent="Vegetation" unique_id=838924017 instance=ExtResource("5_plante")]
-transform = Transform3D(0.2535452, 0, -0.21355815, 0, 0.3315, 0, 0.21355815, 0, 0.2535452, -2.8, 0.285, 5.1)
+transform = Transform3D(0.2535452, 0, -0.2135582, 0, 0.3315, 0, 0.2135582, 0, 0.2535452, -4.8, 0.285, 6.6)
 metadata/hauteur = 0.6
 
 [node name="Plante07" parent="Vegetation" unique_id=912400143 instance=ExtResource("5_plante")]
-transform = Transform3D(0.21300872, 0, 0.41851097, 0, 0.4696, 0, -0.41851097, 0, 0.21300872, 4.7, 0.41, 5.6)
+transform = Transform3D(0.2130087, 0, 0.418511, 0, 0.4696, 0, -0.418511, 0, 0.2130087, 3.4, 0.41, 5.7)
 metadata/hauteur = 0.85
 
 [node name="Plante08" parent="Vegetation" unique_id=1863386693 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.305576, 0, -0.27991194, 0, 0.4144, 0, 0.27991194, 0, -0.305576, 6, 0.36, 3)
+transform = Transform3D(-0.305576, 0, -0.2799119, 0, 0.4144, 0, 0.2799119, 0, -0.305576, 4.7, 0.36, 3.1)
 metadata/hauteur = 0.75
 
 [node name="Plante09" parent="Vegetation" unique_id=2024101992 instance=ExtResource("5_plante")]
@@ -398,11 +488,11 @@ metadata/hauteur = 0.7
 [node name="VegetationBasse" type="Node3D" parent="." unique_id=1372994207]
 
 [node name="Pousse01" parent="VegetationBasse" unique_id=1383231182 instance=ExtResource("5_plante")]
-transform = Transform3D(0.15829927, 0, 0.0489677, 0, 0.1657, 0, -0.0489677, 0, 0.15829927, -6.55, 0.135, -4.65)
+transform = Transform3D(0.1582993, 0, 0.0489677, 0, 0.1657, 0, -0.0489677, 0, 0.1582993, -6.745699, 0.135, -4.7889314)
 metadata/hauteur = 0.3
 
 [node name="Pousse02" parent="VegetationBasse" unique_id=2048811726 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.07803525, 0, 0.10720661, 0, 0.1326, 0, -0.10720661, 0, -0.07803525, -5.95, 0.105, -4.28)
+transform = Transform3D(-0.0780353, 0, 0.1072066, 0, 0.1326, 0, -0.1072066, 0, -0.0780353, -6.631906, 0.105, -4.770514)
 metadata/hauteur = 0.24
 
 [node name="PetitRouge01" parent="VegetationBasse" unique_id=2005515771 instance=ExtResource("4_rouge")]
@@ -410,27 +500,27 @@ transform = Transform3D(-0.013528677, 0, 0.10412481, 0, 0.105, 0, -0.10412481, 0
 metadata/hauteur = 0.19
 
 [node name="Pousse03" parent="VegetationBasse" unique_id=385596573 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.036397766, 0, 0.15601039, 0, 0.1602, 0, -0.15601039, 0, -0.036397766, 2, 0.13, -6.55)
+transform = Transform3D(-0.0363978, 0, 0.1560104, 0, 0.1602, 0, -0.1560104, 0, -0.0363978, 2.6658354, 0.13, -8.730611)
 metadata/hauteur = 0.29
 
 [node name="Pousse04" parent="VegetationBasse" unique_id=1295581238 instance=ExtResource("5_plante")]
-transform = Transform3D(0.088551424, 0, -0.091175966, 0, 0.1271, 0, 0.091175966, 0, 0.088551424, 2.54, 0.1, -6.1)
+transform = Transform3D(0.0885514, 0, -0.091176, 0, 0.1271, 0, 0.091176, 0, 0.0885514, 3.6470733, 0.1, -8.758719)
 metadata/hauteur = 0.23
 
 [node name="PetitMauve01" parent="VegetationBasse" unique_id=263068311 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.07552561, 0, 0.09517422, 0, 0.1215, 0, -0.09517422, 0, 0.07552561, 2.85, 0.095, -6.68)
+transform = Transform3D(0.0755256, 0, 0.0951742, 0, 0.1215, 0, -0.0951742, 0, 0.0755256, 3.7447248, 0.095, -8.777109)
 metadata/hauteur = 0.22
 
 [node name="Pousse05" parent="VegetationBasse" unique_id=1834836734 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.11040193, 0, 0.123563364, 0, 0.1657, 0, -0.123563364, 0, -0.11040193, 6.63, 0.135, -0.65)
+transform = Transform3D(-0.1104019, 0, 0.1235634, 0, 0.1657, 0, -0.1235634, 0, -0.1104019, 8.540839, 0.135, -0.8373371)
 metadata/hauteur = 0.3
 
 [node name="Pousse06" parent="VegetationBasse" unique_id=1625758614 instance=ExtResource("5_plante")]
-transform = Transform3D(0.10027828, 0, 0.06860406, 0, 0.1215, 0, -0.06860406, 0, 0.10027828, 6.3, 0.095, 0.02)
+transform = Transform3D(0.1002783, 0, 0.0686041, 0, 0.1215, 0, -0.0686041, 0, 0.1002783, 8.219991, 0.095, 0.0260952)
 metadata/hauteur = 0.22
 
 [node name="PetitRouge02" parent="VegetationBasse" unique_id=7735437 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.013528677, 0, -0.10412481, 0, 0.105, 0, 0.10412481, 0, -0.013528677, 6.92, 0.08, -0.22)
+transform = Transform3D(-0.0135287, 0, -0.1041248, 0, 0.105, 0, 0.1041248, 0, -0.0135287, 8.719091, 0.08, -0.2771965)
 metadata/hauteur = 0.19
 
 [node name="Pousse07" parent="VegetationBasse" unique_id=422685381 instance=ExtResource("5_plante")]
@@ -438,65 +528,65 @@ transform = Transform3D(0.11934586, 0, 0.1228831, 0, 0.1713, 0, -0.1228831, 0, 0
 metadata/hauteur = 0.31
 
 [node name="Pousse08" parent="VegetationBasse" unique_id=918549094 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.10182536, 0, -0.07606581, 0, 0.1271, 0, 0.07606581, 0, -0.10182536, 3.7, 0.1, 6.22)
+transform = Transform3D(-0.1018254, 0, -0.0760658, 0, 0.1271, 0, 0.0760658, 0, -0.1018254, 3.8840468, 0.1, 6.5293975)
 metadata/hauteur = 0.23
 
 [node name="Pousse09" parent="VegetationBasse" unique_id=112742731 instance=ExtResource("5_plante")]
-transform = Transform3D(0.024407284, 0, 0.14151058, 0, 0.1436, 0, -0.14151058, 0, 0.024407284, -1.85, 0.115, 6.57)
+transform = Transform3D(0.0244073, 0, 0.1415106, 0, 0.1436, 0, -0.1415106, 0, 0.0244073, -2.467977, 0.115, 8.764653)
 metadata/hauteur = 0.26
 
 [node name="PetitMauve02" parent="VegetationBasse" unique_id=1993010604 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.09573893, 0, 0.06549852, 0, 0.116, 0, -0.06549852, 0, 0.09573893, -2.43, 0.09, 6.85)
+transform = Transform3D(0.0957389, 0, 0.0654985, 0, 0.116, 0, -0.0654985, 0, 0.0957389, -3.1120353, 0.09, 8.77261)
 metadata/hauteur = 0.21
 
 [node name="Pousse10" parent="VegetationBasse" unique_id=1455170685 instance=ExtResource("5_plante")]
-transform = Transform3D(0.14248814, 0, -0.060243014, 0, 0.1547, 0, 0.060243014, 0, 0.14248814, -6.35, 0.125, 3.95)
+transform = Transform3D(0.1424881, 0, -0.060243, 0, 0.1547, 0, 0.060243, 0, 0.1424881, -7.674632, 0.125, 4.773984)
 metadata/hauteur = 0.28
 
 [node name="Bordures" type="Node3D" parent="." unique_id=476068469]
 
 [node name="Rose01" parent="Bordures" unique_id=1686799370 instance=ExtResource("2_champi")]
-transform = Transform3D(2.2899418, 0, 0.9681719, 0, 2.4862, 0, -0.9681719, 0, 2.2899418, -9, 2.235, -6)
+transform = Transform3D(2.2899418, 0, 0.9681719, 0, 2.4862, 0, -0.9681719, 0, 2.2899418, -9.249615, 2.235, -6.16641)
 metadata/hauteur = 4.5
 
 [node name="Mauve02" parent="Bordures" unique_id=1488486881 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.35470352, 0, 1.2776781, 0, 1.326, 0, -1.2776781, 0, 0.35470352, -8.3, 1.185, -3.3)
+transform = Transform3D(0.3547035, 0, 1.2776781, 0, 1.326, 0, -1.2776781, 0, 0.3547035, -9.833258, 1.185, -3.9096084)
 metadata/hauteur = 2.4
 
 [node name="Rose03" parent="Bordures" unique_id=1191033352 instance=ExtResource("2_champi")]
-transform = Transform3D(1.7939543, 0, -0.9800417, 0, 2.0442, 0, 0.9800417, 0, 1.7939543, -9.2, 1.835, 3.6)
+transform = Transform3D(1.7939543, 0, -0.9800417, 0, 2.0442, 0, 0.9800417, 0, 1.7939543, -11.15561, 1.835, 4.3652387)
 metadata/hauteur = 3.7
 
 [node name="Mauve04" parent="Bordures" unique_id=632256935 instance=ExtResource("3_mauve")]
-transform = Transform3D(-0.7730134, 0, 0.8651672, 0, 1.1602, 0, -0.8651672, 0, -0.7730134, -8.9, 1.035, 6.1)
+transform = Transform3D(-0.7730134, 0, 0.8651672, 0, 1.1602, 0, -0.8651672, 0, -0.7730134, -9.642367, 1.035, 6.6088133)
 metadata/hauteur = 2.1
 
 [node name="Rose05" parent="Bordures" unique_id=1649489317 instance=ExtResource("2_champi")]
-transform = Transform3D(-1.6196504, 0, 1.812735, 0, 2.4309, 0, -1.812735, 0, -1.6196504, -6, 2.185, -9.4)
+transform = Transform3D(-1.6196504, 0, 1.812735, 0, 2.4309, 0, -1.812735, 0, -1.6196504, -6.080705, 2.185, -9.526439)
 metadata/hauteur = 4.4
 
 [node name="Mauve06" parent="Bordures" unique_id=355640561 instance=ExtResource("3_mauve")]
-transform = Transform3D(1.3576202, 0, 0.7416713, 0, 1.547, 0, -0.7416713, 0, 1.3576202, -3.1, 1.385, -8.4)
+transform = Transform3D(1.3576202, 0, 0.7416713, 0, 1.547, 0, -0.7416713, 0, 1.3576202, -4.0348015, 1.385, -10.933011)
 metadata/hauteur = 2.8
 
 [node name="Rose07" parent="Bordures" unique_id=1589759203 instance=ExtResource("2_champi")]
-transform = Transform3D(1.5396521, 0, -1.5852852, 0, 2.2099, 0, 1.5852852, 0, 1.5396521, 3.5, 1.985, -9.3)
+transform = Transform3D(1.5396521, 0, -1.5852852, 0, 2.2099, 0, 1.5852852, 0, 1.5396521, 4.186841, 1.985, -11.125034)
 metadata/hauteur = 4.0
 
 [node name="Mauve08" parent="Bordures" unique_id=365576939 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.09770221, 0, 1.37774, 0, 1.3812, 0, -1.37774, 0, 0.09770221, 6.4, 1.235, -8.4)
+transform = Transform3D(0.0977022, 0, 1.37774, 0, 1.3812, 0, -1.37774, 0, 0.0977022, 7.4908776, 1.235, -9.831778)
 metadata/hauteur = 2.5
 
 [node name="Mauve09" parent="Bordures" unique_id=241099841 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.10161398, 0, -1.4329015, 0, 1.4365, 0, 1.4329015, 0, 0.10161398, 8.9, 1.285, -6.5)
+transform = Transform3D(0.101614, 0, -1.4329015, 0, 1.4365, 0, 1.4329015, 0, 0.101614, 10.59587, 1.285, -7.738557)
 metadata/hauteur = 2.6
 
 [node name="Rose10" parent="Bordures" unique_id=2092223336 instance=ExtResource("2_champi")]
-transform = Transform3D(0.62061006, 0, 1.5963033, 0, 1.7127, 0, -1.5963033, 0, 0.62061006, 9.5, 1.535, -3.2)
+transform = Transform3D(0.6206101, 0, 1.5963033, 0, 1.7127, 0, -1.5963033, 0, 0.6206101, 11.205826, 1.535, -3.774594)
 metadata/hauteur = 3.1
 
 [node name="Mauve11" parent="Bordures" unique_id=1064554821 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.8663548, 0, -0.59270525, 0, 1.0497, 0, 0.59270525, 0, 0.8663548, 8.8, 0.935, 3.8)
+transform = Transform3D(0.8663548, 0, -0.5927052, 0, 1.0497, 0, 0.5927052, 0, 0.8663548, 10.590221, 0.935, 4.57305)
 metadata/hauteur = 1.9
 
 [node name="Rose12" parent="Bordures" unique_id=1073039898 instance=ExtResource("2_champi")]
@@ -504,15 +594,15 @@ transform = Transform3D(1.6362048, 0, 0.5061375, 0, 1.7127, 0, -0.5061375, 0, 1.
 metadata/hauteur = 3.1
 
 [node name="Mauve13" parent="Bordures" unique_id=2050250595 instance=ExtResource("3_mauve")]
-transform = Transform3D(-0.66942585, 0, 1.1446157, 0, 1.326, 0, -1.1446157, 0, -0.66942585, -6.8, 1.185, 8.6)
+transform = Transform3D(-0.6694258, 0, 1.1446157, 0, 1.326, 0, -1.1446157, 0, -0.6694258, -7.637318, 1.185, 9.658961)
 metadata/hauteur = 2.4
 
 [node name="Rose14" parent="Bordures" unique_id=1459414090 instance=ExtResource("2_champi")]
-transform = Transform3D(-0.41423476, 0, 1.775519, 0, 1.8232, 0, -1.775519, 0, -0.41423476, -3.8, 1.635, 9.3)
+transform = Transform3D(-0.4142348, 0, 1.775519, 0, 1.8232, 0, -1.775519, 0, -0.4142348, -4.594315, 1.635, 11.243981)
 metadata/hauteur = 3.3
 
 [node name="Mauve15" parent="Bordures" unique_id=1675099573 instance=ExtResource("3_mauve")]
-transform = Transform3D(0.8239645, 0, 0.6940157, 0, 1.0773, 0, -0.6940157, 0, 0.8239645, 3.8, 0.96, 8.9)
+transform = Transform3D(0.8239645, 0, 0.6940157, 0, 1.0773, 0, -0.6940157, 0, 0.8239645, 4.1534047, 0.96, 9.727711)
 metadata/hauteur = 1.95
 
 [node name="Rouge16" parent="Bordures" unique_id=1483455543 instance=ExtResource("4_rouge")]
@@ -520,39 +610,39 @@ transform = Transform3D(0.22390127, 0, 0.34870556, 0, 0.4144, 0, -0.34870556, 0,
 metadata/hauteur = 0.75
 
 [node name="Plante17" parent="Bordures" unique_id=238161372 instance=ExtResource("5_plante")]
-transform = Transform3D(0.55761594, 0, 0.304627, 0, 0.6354, 0, -0.304627, 0, 0.55761594, -8.5, 0.56, -4.8)
+transform = Transform3D(0.5576159, 0, 0.304627, 0, 0.6354, 0, -0.304627, 0, 0.5576159, -8.630613, 0.56, -4.873758)
 metadata/hauteur = 1.15
 
 [node name="Plante18" parent="Bordures" unique_id=1224491075 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.52959627, 0, 0.48511764, 0, 0.7182, 0, -0.48511764, 0, -0.52959627, -8.4, 0.635, 4.9)
+transform = Transform3D(-0.5295963, 0, 0.4851176, 0, 0.7182, 0, -0.4851176, 0, -0.5295963, -9.695668, 0.635, 5.6558065)
 metadata/hauteur = 1.3
 
 [node name="Plante19" parent="Bordures" unique_id=619472838 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.1317999, 0, 0.564929, 0, 0.5801, 0, -0.564929, 0, -0.1317999, -7.5, 0.51, 6.8)
+transform = Transform3D(-0.1317999, 0, 0.564929, 0, 0.5801, 0, -0.564929, 0, -0.1317999, -8.61125, 0.51, 7.8075333)
 metadata/hauteur = 1.05
 
 [node name="Plante20" parent="Bordures" unique_id=445922880 instance=ExtResource("5_plante")]
-transform = Transform3D(0.11268822, 0, 0.65335315, 0, 0.663, 0, -0.65335315, 0, 0.11268822, -4.6, 0.585, -8)
+transform = Transform3D(0.1126882, 0, 0.6533532, 0, 0.663, 0, -0.6533532, 0, 0.1126882, -5.4224772, 0.585, -9.430395)
 metadata/hauteur = 1.2
 
 [node name="Plante21" parent="Bordures" unique_id=1492204100 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.35763216, 0, 0.49132323, 0, 0.6077, 0, -0.49132323, 0, -0.35763216, 4.6, 0.535, -8)
+transform = Transform3D(-0.3576322, 0, 0.4913232, 0, 0.6077, 0, -0.4913232, 0, -0.3576322, 6.095413, 0.535, -10.6007185)
 metadata/hauteur = 1.1
 
 [node name="Plante22" parent="Bordures" unique_id=2001178534 instance=ExtResource("5_plante")]
-transform = Transform3D(0.084507674, 0, 0.48996562, 0, 0.4972, 0, -0.48996562, 0, 0.084507674, 7.9, 0.435, -4.7)
+transform = Transform3D(0.0845077, 0, 0.4899656, 0, 0.4972, 0, -0.4899656, 0, 0.0845077, 10.607131, 0.435, -6.3105717)
 metadata/hauteur = 0.9
 
 [node name="Plante23" parent="Bordures" unique_id=1099315855 instance=ExtResource("5_plante")]
-transform = Transform3D(0.6333881, 0, 0.1959299, 0, 0.663, 0, -0.1959299, 0, 0.6333881, 7.8, 0.585, 4.9)
+transform = Transform3D(0.6333881, 0, 0.1959299, 0, 0.663, 0, -0.1959299, 0, 0.6333881, 8.943148, 0.585, 5.6181316)
 metadata/hauteur = 1.2
 
 [node name="Plante24" parent="Bordures" unique_id=89806389 instance=ExtResource("5_plante")]
-transform = Transform3D(0.5471975, 0, -0.37435797, 0, 0.663, 0, 0.37435797, 0, 0.5471975, 4.8, 0.585, 7.8)
+transform = Transform3D(0.5471975, 0, -0.374358, 0, 0.663, 0, 0.374358, 0, 0.5471975, 5.2716875, 0.585, 8.566492)
 metadata/hauteur = 1.2
 
 [node name="Plante25" parent="Bordures" unique_id=736001441 instance=ExtResource("5_plante")]
-transform = Transform3D(-0.42776215, 0, 0.39183617, 0, 0.5801, 0, -0.39183617, 0, -0.42776215, -4.7, 0.51, 8.2)
+transform = Transform3D(-0.4277622, 0, 0.3918362, 0, 0.5801, 0, -0.3918362, 0, -0.4277622, -5.5951004, 0.51, 9.761664)
 metadata/hauteur = 1.05
 
 [node name="Plante26" parent="Bordures" unique_id=2005474041 instance=ExtResource("5_plante")]
@@ -564,27 +654,27 @@ transform = Transform3D(0.38027957, 0, 0.32030502, 0, 0.4972, 0, -0.32030502, 0,
 metadata/hauteur = 0.9
 
 [node name="Rouge28" parent="Bordures" unique_id=1975290866 instance=ExtResource("4_rouge")]
-transform = Transform3D(0.0657263, 0, 0.38107342, 0, 0.3867, 0, -0.38107342, 0, 0.0657263, -7.8, 0.335, 4.3)
+transform = Transform3D(0.0657263, 0, 0.3810734, 0, 0.3867, 0, -0.3810734, 0, 0.0657263, -10.03314, 0.335, 5.5310903)
 metadata/hauteur = 0.7
 
 [node name="Rouge29" parent="Bordures" unique_id=1173914826 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.19522396, 0, 0.3338031, 0, 0.3867, 0, -0.3338031, 0, -0.19522396, 4.4, 0.335, -7.7)
+transform = Transform3D(-0.195224, 0, 0.3338031, 0, 0.3867, 0, -0.3338031, 0, -0.195224, 6.0372586, 0.335, -10.565203)
 metadata/hauteur = 0.7
 
 [node name="Rouge30" parent="Bordures" unique_id=1345491525 instance=ExtResource("4_rouge")]
-transform = Transform3D(0.02970255, 0, -0.41884816, 0, 0.4199, 0, 0.41884816, 0, 0.02970255, 8.1, 0.365, -5.7)
+transform = Transform3D(0.0297026, 0, -0.4188482, 0, 0.4199, 0, 0.4188482, 0, 0.0297026, 10.430748, 0.365, -7.340156)
 metadata/hauteur = 0.76
 
 [node name="Rouge31" parent="Bordures" unique_id=1425035228 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.08158825, 0, 0.3497087, 0, 0.3591, 0, -0.3497087, 0, -0.08158825, 8, 0.31, 3.1)
+transform = Transform3D(-0.0815883, 0, 0.3497087, 0, 0.3591, 0, -0.3497087, 0, -0.0815883, 10.517592, 0.31, 4.075567)
 metadata/hauteur = 0.65
 
 [node name="Rouge32" parent="Bordures" unique_id=258563352 instance=ExtResource("4_rouge")]
-transform = Transform3D(0.3393612, 0, 0.18539385, 0, 0.3867, 0, -0.18539385, 0, 0.3393612, 3.3, 0.335, 8.1)
+transform = Transform3D(0.3393612, 0, 0.1853938, 0, 0.3867, 0, -0.1853938, 0, 0.3393612, 3.8659453, 0.335, 9.489139)
 metadata/hauteur = 0.7
 
 [node name="Rouge33" parent="Bordures" unique_id=798341608 instance=ExtResource("4_rouge")]
-transform = Transform3D(-0.2438749, 0, 0.3350409, 0, 0.4144, 0, -0.3350409, 0, -0.2438749, -3.1, 0.36, 8.2)
+transform = Transform3D(-0.2438749, 0, 0.3350409, 0, 0.4144, 0, -0.3350409, 0, -0.2438749, -4.001737, 0.36, 10.58524)
 metadata/hauteur = 0.75
 
 [node name="Plante34" parent="Bordures" unique_id=1561627699 instance=ExtResource("5_plante")]

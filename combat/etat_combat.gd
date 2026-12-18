@@ -322,12 +322,6 @@ func deplacer(destination: Vector2i) -> Array[Vector2i]:
 
 
 func cellule_libre(cellule: Vector2i) -> bool:
-	if cellule.x < 0 or cellule.x >= grille.largeur:
-		return false
-
-	if cellule.y < 0 or cellule.y >= grille.hauteur:
-		return false
-
 	if grille.est_infranchissable(cellule):
 		return false
 
@@ -482,10 +476,7 @@ func ciblage_valide(
 	if sort == null:
 		return false
 
-	if cellule.x < 0 or cellule.x >= grille.largeur:
-		return false
-
-	if cellule.y < 0 or cellule.y >= grille.hauteur:
+	if not grille.cellule_existe(cellule):
 		return false
 
 	if cellule in grille.obstacles:
@@ -564,6 +555,9 @@ func cellules_a_portee(sort: Sort) -> Array[Vector2i]:
 
 
 func a_ligne_de_vue(sort: Sort, cellule: Vector2i) -> bool:
+	if not grille.cellule_existe(cellule):
+		return false
+
 	if not sort.ligne_de_vue:
 		return true
 	var lanceur := entite_active()
@@ -931,13 +925,13 @@ func cellules_zone(
 ) -> Array[Vector2i]:
 	var resultat: Array[Vector2i] = []
 
+	if not grille.cellule_existe(origine) or not grille.cellule_existe(cible):
+		return resultat
+
 	var zone := sort.zone_effective()
 
 	for cellule in zone.cellules(origine, cible):
-		if cellule.x < 0 or cellule.x >= grille.largeur:
-			continue
-
-		if cellule.y < 0 or cellule.y >= grille.hauteur:
+		if not grille.cellule_existe(cellule):
 			continue
 
 		resultat.append(cellule)

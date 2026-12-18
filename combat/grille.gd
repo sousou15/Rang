@@ -8,6 +8,7 @@ var largeur: int
 var hauteur: int
 var obstacles: Array[Vector2i] = []
 var trous: Array[Vector2i] = []
+var hors_carte: Dictionary[Vector2i, bool] = {}
 var astar := AStarGrid2D.new()
 
 
@@ -22,16 +23,32 @@ func _init(carte: Carte):
 	for cellule in obstacles + trous:
 		astar.set_point_solid(cellule, true)
 
+	# Une case hors carte n'est ni un obstacle ni de l'eau :
+	# elle n'est jamais dessinée et reste définitivement inaccessible.
+	for cellule in carte.cases_hors_carte():
+		hors_carte[cellule] = true
+		astar.set_point_solid(cellule, true)
+
+
+func cellule_existe(cellule: Vector2i) -> bool:
+	return astar.region.has_point(cellule) and not hors_carte.has(cellule)
+
 
 func est_infranchissable(cellule: Vector2i) -> bool:
-	return cellule in obstacles or cellule in trous
+	return (
+		not cellule_existe(cellule)
+		or cellule in obstacles
+		or cellule in trous
+	)
 
 
 func toutes_les_cellules() -> Array[Vector2i]:
 	var cellules: Array[Vector2i] = []
 	for x in largeur:
 		for z in hauteur:
-			cellules.append(Vector2i(x, z))
+			var cellule := Vector2i(x, z)
+			if cellule_existe(cellule):
+				cellules.append(cellule)
 	return cellules
 
 
@@ -43,6 +60,9 @@ func cellules_dans_rayon(
 	centre: Vector2i, rayon_min: int, rayon_max: int
 ) -> Array[Vector2i]:
 	var resultat: Array[Vector2i] = []
+	if not cellule_existe(centre):
+		return resultat
+
 	for cellule in toutes_les_cellules():
 		var d := distance(centre, cellule)
 		if d >= rayon_min and d <= rayon_max:
@@ -81,17 +101,27 @@ func cellules_traversees(
 func vue_degagee(
 	depart: Vector2i, arrivee: Vector2i, bloqueurs: Array[Vector2i]
 ) -> bool:
+	if not cellule_existe(depart) or not cellule_existe(arrivee):
+		return false
+
 	for cellule in cellules_traversees(depart, arrivee):
-		if cellule in bloqueurs:
+		# Le décor situé en dehors du plateau coupe la ligne de vue.
+		if not cellule_existe(cellule) or cellule in bloqueurs:
 			return false
 	return true
 
 
 func bloquer(cellule: Vector2i, bloquee: bool):
+	if not cellule_existe(cellule):
+		return
+
 	astar.set_point_solid(cellule, bloquee or est_infranchissable(cellule))
 
 
 func chemin(depart: Vector2i, arrivee: Vector2i) -> Array[Vector2i]:
+	if not cellule_existe(depart) or not cellule_existe(arrivee):
+		return []
+
 	return astar.get_id_path(depart, arrivee)
 
 
