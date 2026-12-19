@@ -1,30 +1,181 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://cy7s68jtn5l0"]
 
-[ext_resource type="Script" path="res://vue/decor_carte_template.gd" id="1"]
-[ext_resource type="Script" path="res://vue/edition_carte_rang.gd" id="2"]
-[ext_resource type="Texture2D" path="res://decor/bois_picolor/sol_foret.png" id="3"]
-[ext_resource type="Shader" path="res://vue/sol_tactique.gdshader" id="4"]
+[ext_resource type="Script" uid="uid://budyiut74i6yu" path="res://vue/decor_carte_template.gd" id="1"]
+[ext_resource type="Script" uid="uid://r0vmcp2ngjd3" path="res://vue/edition_carte_rang.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://bskonxw4wv7w3" path="res://decor/bois_picolor/sols/picolor_08.png" id="3_t8a3x"]
+[ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="4"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="5"]
-
-[sub_resource type="PlaneMesh" id="Plane_sol"]
-resource_local_to_scene = true
-size = Vector2(49.4, 49.4)
 
 [sub_resource type="ShaderMaterial" id="Material_sol"]
 resource_local_to_scene = true
+render_priority = 0
 shader = ExtResource("4")
-shader_parameter/sol_texture = ExtResource("3")
-shader_parameter/taille_sol = Vector2(49.4, 49.4)
+shader_parameter/sol_texture = ExtResource("3_t8a3x")
+shader_parameter/taille_sol = Vector2(49.399998, 49.399998)
 shader_parameter/dimensions_carte = Vector2(19, 19)
-shader_parameter/dimensions_texture = Vector2(24, 24)
 shader_parameter/mode_tactique = false
+shader_parameter/dimensions_texture = Vector2(24, 24)
 shader_parameter/utiliser_masque = false
+shader_parameter/distance_bordure_max = 8.0
 shader_parameter/couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
 shader_parameter/couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
 shader_parameter/couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
 shader_parameter/largeur_degrade = 2.1
 shader_parameter/intrusion_vegetation = 3.2
 shader_parameter/epaisseur_lignes = 0.026
+
+[sub_resource type="PlaneMesh" id="Plane_sol"]
+resource_local_to_scene = true
+size = Vector2(49.399998, 49.399998)
+
+[sub_resource type="Gradient" id="Gradient_couleurs"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.23, 0.85, 1, 1, 1, 0.8, 0.3, 1, 0.75, 0.32, 1, 1, 0.75, 0.32, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="Texture_couleurs"]
+gradient = SubResource("Gradient_couleurs")
+
+[sub_resource type="Gradient" id="Gradient_vie"]
+offsets = PackedFloat32Array(0, 0.18, 0.37, 0.53, 0.74, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0.9, 1, 1, 1, 0.65, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Texture_vie"]
+gradient = SubResource("Gradient_vie")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_t8a3x"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 0.12, 0.26, 0.52, 1)
+colors = PackedColorArray(4, 4, 4, 1, 3, 3, 3, 0.95, 1.4, 1.4, 1.4, 0.65, 0.65, 0.65, 0.65, 0.22, 0.2, 0.2, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_halo"]
+gradient = SubResource("Gradient_halo")
+use_hdr = true
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jm7w1"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_ahc0a"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_jm7w1")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_f4xik"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ownix"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_aucsh"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_ownix")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_di7rk"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qa1t0"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_qx4mv"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_qa1t0")
+size = Vector2(0.22, 0.22)
 
 [sub_resource type="Environment" id="Environment_carte"]
 resource_local_to_scene = true
@@ -34,46 +185,52 @@ ambient_light_source = 2
 ambient_light_color = Color(0.65098, 0.78039, 0.83921, 1)
 ambient_light_energy = 0.65
 
-[node name="CarteTemplate" type="Node3D"]
+[node name="CarteTemplate" type="Node3D" unique_id=1366119680]
 script = ExtResource("1")
 
-[node name="Edition" type="Node3D" parent="."]
+[node name="Edition" type="Node3D" parent="." unique_id=422390346]
 script = ExtResource("2")
-texture_sol = ExtResource("3")
+texture_sol = ExtResource("3_t8a3x")
 
-[node name="Sol" type="MeshInstance3D" parent="."]
+[node name="Sol" type="MeshInstance3D" parent="." unique_id=1785518713]
+material_override = SubResource("Material_sol")
 cast_shadow = 0
 mesh = SubResource("Plane_sol")
-material_override = SubResource("Material_sol")
 
-[node name="Bordures" type="Node3D" parent="."]
+[node name="Bordures" type="Node3D" parent="." unique_id=1365053782]
 
-[node name="VegetationBasse" type="Node3D" parent="."]
+[node name="VegetationBasse" type="Node3D" parent="." unique_id=181692705]
 
-[node name="Obstacles" type="Node3D" parent="."]
+[node name="Obstacles" type="Node3D" parent="." unique_id=59754030]
 
-[node name="Eau" type="Node3D" parent="."]
+[node name="Eau" type="Node3D" parent="." unique_id=1635638338]
 
-[node name="Sorties" type="Node3D" parent="."]
+[node name="Sorties" type="Node3D" parent="." unique_id=493789046]
 
-[node name="Ambiance" type="Node3D" parent="."]
+[node name="Ambiance" type="Node3D" parent="." unique_id=1825480355]
 
-[node name="Lucioles1" parent="Ambiance" instance=ExtResource("5")]
-position = Vector3(-6, 0, -4)
+[node name="Lucioles1" parent="Ambiance" unique_id=1862920885 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
+process_material = SubResource("ParticleProcessMaterial_t8a3x")
+draw_pass_1 = SubResource("QuadMesh_ahc0a")
 
-[node name="Lucioles2" parent="Ambiance" instance=ExtResource("5")]
-position = Vector3(5, 0, 4)
+[node name="Lucioles2" parent="Ambiance" unique_id=1783796178 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
+process_material = SubResource("ParticleProcessMaterial_f4xik")
+draw_pass_1 = SubResource("QuadMesh_aucsh")
 
-[node name="Lucioles3" parent="Ambiance" instance=ExtResource("5")]
-position = Vector3(-2, 0, 7)
+[node name="Lucioles3" parent="Ambiance" unique_id=1594108349 instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 7)
+process_material = SubResource("ParticleProcessMaterial_di7rk")
+draw_pass_1 = SubResource("QuadMesh_qx4mv")
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." unique_id=2092529773]
 transform = Transform3D(0.70710677, -0.4082483, 0.57735026, 0, 0.81649655, 0.5773503, -0.70710677, -0.4082483, 0.57735026, 28, 28, 28)
+environment = SubResource("Environment_carte")
 projection = 1
 size = 17.513435
-environment = SubResource("Environment_carte")
 
-[node name="Lumiere" type="DirectionalLight3D" parent="."]
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=729028837]
 transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
 light_color = Color(1, 0.9098039, 0.7411765, 1)
 light_energy = 1.2
