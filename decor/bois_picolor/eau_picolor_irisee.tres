@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://vue/eau_irisee.gdshader" id="1_shader"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_shader")
+shader_parameter/centre_bassin = Vector2(0, -5.5)
+shader_parameter/demi_taille_bassin = Vector2(3, 2.5)
