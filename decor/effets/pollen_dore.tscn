@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/particules_chromatiques.gd" id="1"]
+
+[node name="PollenDore" type="Node3D"]
+script = ExtResource("1")
+visible_en_combat = false
+type_particule = 0
+couleur = Color(1, 0.68, 0.18, 1)
+couleur_secondaire = Color(1, 0.96, 0.53, 1)
+dimensions = Vector2(2.5, 2.5)
+quantite = 48
+taille = 0.09
+hauteur_emission = 0.65
+vitesse = 0.18
+duree = 6.0
+intensite = 0.86
+direction_vent = Vector2(0.35, 0.18)
+
+[node name="Visuel" type="Node3D" parent="."]

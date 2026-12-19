@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/motifs_chromatiques.gd" id="1"]
+
+[node name="LueursSouterraines" type="Node3D"]
+script = ExtResource("1")
+visible_en_combat = true
+type_motif = 1
+dimensions = Vector2(3.4, 3.0)
+intensite = 0.43
+vitesse = 0.12
+couleur = Color(0.20, 0.70, 0.85, 1)
+couleur_secondaire = Color(0.41, 1, 0.82, 1)
+densite = 0.78
+
+[node name="Visuel" type="Node3D" parent="."]

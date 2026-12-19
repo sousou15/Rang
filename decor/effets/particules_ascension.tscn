@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/particules_chromatiques.gd" id="1"]
+
+[node name="ParticulesAscension" type="Node3D"]
+script = ExtResource("1")
+visible_en_combat = false
+type_particule = 2
+couleur = Color(0.44, 0.82, 1, 1)
+couleur_secondaire = Color(1, 0.36, 0.76, 1)
+dimensions = Vector2(2.2, 2.2)
+quantite = 22
+taille = 0.17
+hauteur_emission = 0.08
+vitesse = 0.37
+duree = 4.5
+intensite = 0.85
+direction_vent = Vector2(0.04, 0.04)
+
+[node name="Visuel" type="Node3D" parent="."]

@@ -1,0 +1,19 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/brume_chromatique.gd" id="1"]
+
+[node name="BrumeViolette" type="Node3D"]
+script = ExtResource("1")
+visible_en_combat = false
+couleur = Color(0.30, 0.14, 0.48, 1)
+couleur_secondaire = Color(0.68, 0.38, 0.83, 1)
+dimensions = Vector2(5.5, 4.5)
+intensite = 0.33
+couches = 3
+vitesse = 0.22
+hauteur = 0.16
+espacement = 0.36
+echelle = 1.1
+ondulation_verticale = 0.22
+
+[node name="Visuel" type="Node3D" parent="."]

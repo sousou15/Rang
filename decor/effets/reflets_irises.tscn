@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/motifs_chromatiques.gd" id="1"]
+
+[node name="RefletsIrises" type="Node3D"]
+script = ExtResource("1")
+visible_en_combat = true
+type_motif = 0
+dimensions = Vector2(3.8, 3.0)
+intensite = 0.34
+vitesse = 0.21
+couleur = Color(0.25, 0.80, 1, 1)
+couleur_secondaire = Color(0.84, 0.40, 0.96, 1)
+
+[node name="Visuel" type="Node3D" parent="."]

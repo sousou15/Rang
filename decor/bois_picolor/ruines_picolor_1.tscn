@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/ruines_picolor_1.glb" id="1_34jf7"]
+
+[node name="ruines_picolor_1" type="Node3D" unique_id=2098519716]
+
+[node name="Support" type="Node3D" parent="." unique_id=2142088686]
+transform = Transform3D(0.7945768, 0, 0, 0, 0.7945768, 0, 0, 0, 0.7945768, 0.003146298, 0.7362488, 0.002418273)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=1689483425 instance=ExtResource("1_34jf7")]

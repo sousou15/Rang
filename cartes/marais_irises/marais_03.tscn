@@ -1,8 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
+[ext_resource type="Script" uid="uid://c054ejce30u64" path="res://vue/decor_carte_rang.gd" id="1_decor"]
 [ext_resource type="Resource" path="res://donnees/monde/marais_irises/marais_03.tres" id="2_carte"]
-[ext_resource type="Texture2D" path="res://decor/marais_irises/sols/marais_03.png" id="3_sol"]
+[ext_resource type="Texture2D" uid="uid://bl5flk01jfeyp" path="res://decor/bois_picolor/sols/picolor_01.png" id="3_sol"]
 
 [node name="marais_03" type="Node3D"]
 script = ExtResource("1_decor")
