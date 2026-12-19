@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/marais_irises/plante_marais_1.glb" id="1_qj63y"]
+
+[node name="plante_marais_1" type="Node3D" unique_id=1109832566]
+
+[node name="Support" type="Node3D" parent="." unique_id=1914380540]
+transform = Transform3D(0.78751117, 0, 0, 0, 0.78751117, 0, 0, 0, 0.78751117, 0.0012758108, 0.5628623, -0.004718294)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=488508968 instance=ExtResource("1_qj63y")]
