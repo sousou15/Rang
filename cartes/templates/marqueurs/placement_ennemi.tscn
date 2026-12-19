@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://vue/marqueur_carte_rang.gd" id="1"]
+
+[node name="PlacementEnnemi" type="Marker3D" groups=["rang_marqueur_carte"]]
+gizmo_extents = 0.6
+script = ExtResource("1")
+role = 2

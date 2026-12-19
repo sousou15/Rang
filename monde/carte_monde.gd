@@ -1,3 +1,4 @@
+@tool
 class_name CarteMonde
 extends Carte
 # Une carte du monde (exploration), repérée par ses coordonnées [x, y].
