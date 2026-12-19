@@ -2,9 +2,10 @@
 
 [ext_resource type="Script" uid="uid://budyiut74i6yu" path="res://vue/decor_carte_template.gd" id="1_ey0ms"]
 [ext_resource type="Script" uid="uid://r0vmcp2ngjd3" path="res://vue/edition_carte_rang.gd" id="2_pl5a7"]
-[ext_resource type="Texture2D" uid="uid://e0d1tyvl6s03" path="res://decor/bois_picolor/sol_foret.png" id="3_pl4ka"]
+[ext_resource type="Texture2D" uid="uid://bl5flk01jfeyp" path="res://decor/marais_irises/sols/marais_03.png" id="3_tn87y"]
 [ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="4_tn87y"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor_mauve.tscn" id="5_ilmrm"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/fanal_picolor_1.tscn" id="5_ugyvv"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor.tscn" id="6_0urv7"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor_rouge.tscn" id="7_kirb6"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_1.tscn" id="8_ugyvv"]
@@ -20,18 +21,23 @@
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_3.tscn" id="17_mtqw1"]
 [ext_resource type="PackedScene" path="res://cartes/templates/obstacle_multicase.tscn" id="18_f7hkc"]
 [ext_resource type="PackedScene" path="res://decor/eau/eau_editable.tscn" id="19_3jh0o"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/nenuphar_picolor_1.tscn" id="19_tn87y"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/sortie_editable.tscn" id="20_jnvfo"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/tombe_picolor_1.tscn" id="20_tn87y"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="21_u1n20"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/arrivee_joueur.tscn" id="22_6ybiq"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/placement_ennemi.tscn" id="23_7j4x8"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/placement_allie.tscn" id="24_xxn2l"]
+[ext_resource type="PackedScene" path="res://decor/effets/rayon_divin.tscn" id="25_ilmrm"]
+[ext_resource type="PackedScene" path="res://decor/effets/brume_foret.tscn" id="25_n3usr"]
+[ext_resource type="PackedScene" path="res://decor/effets/lumiere_fanal.tscn" id="26_nucqw"]
+[ext_resource type="PackedScene" path="res://decor/effets/lumiere_ambree.tscn" id="29_n3usr"]
 
 [sub_resource type="ShaderMaterial" id="Material_sol"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("4_tn87y")
-shader_parameter/sol_texture = ExtResource("3_pl4ka")
+shader_parameter/sol_texture = ExtResource("3_tn87y")
 shader_parameter/taille_sol = Vector2(49.399998, 49.399998)
 shader_parameter/dimensions_carte = Vector2(19, 19)
 shader_parameter/mode_tactique = false
@@ -332,7 +338,7 @@ script = ExtResource("2_pl5a7")
 nom_carte = "Clairière luminescente"
 zone_carte = "Bois de Picolor"
 coordonnees_monde = Vector2i(2, 0)
-texture_sol = ExtResource("3_pl4ka")
+texture_sol = ExtResource("3_tn87y")
 
 [node name="Sol" type="MeshInstance3D" parent="." unique_id=1900477102]
 material_override = SubResource("Material_sol")
@@ -340,6 +346,9 @@ cast_shadow = 0
 mesh = SubResource("Plane_sol")
 
 [node name="Bordures" type="Node3D" parent="." unique_id=1802837852]
+
+[node name="fanal_picolor_1" parent="Bordures" unique_id=990124824 instance=ExtResource("5_ugyvv")]
+transform = Transform3D(-2.6927512, 0, -1.3225322, 0, 3, 0, 1.3225322, 0, -2.6927512, -5.2320147, -0.11377525, 4.3426003)
 
 [node name="champi_picolor_mauve" parent="Bordures" unique_id=1463029060 instance=ExtResource("5_ilmrm")]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -10.293647, 0, 5.9187512)
@@ -405,7 +414,7 @@ transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 16.996689, 0, 0.9764728
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.071613, 0, 1.6143475)
 
 [node name="cabagne_picolor_1" parent="Bordures" unique_id=850750667 instance=ExtResource("10_pl4ka")]
-transform = Transform3D(0.45952752, 0, 7.9867916, 0, 8, 0, -7.9867916, 0, 0.45952752, -4.398776, 0, 10.191029)
+transform = Transform3D(-1.2595167, 0, 7.900229, 0, 8, 0, -7.900229, 0, -1.2595167, -2.9314651, 0, 14.83242)
 
 [node name="VegetationBasse" type="Node3D" parent="." unique_id=2043690955]
 
@@ -518,6 +527,12 @@ transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 6.1987987, 0, 15.17606)
 [node name="plante_picolor_33" parent="VegetationBasse" unique_id=1464917919 instance=ExtResource("17_mtqw1")]
 transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 8.223766, 0, 14.136857)
 
+[node name="nenuphar_picolor_1" parent="VegetationBasse" unique_id=134100843 instance=ExtResource("19_tn87y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11.570017)
+
+[node name="nenuphar_picolor_2" parent="VegetationBasse" unique_id=1425080591 instance=ExtResource("19_tn87y")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5987473, 0, -13.194508)
+
 [node name="Obstacles" type="Node3D" parent="." unique_id=1696443702]
 
 [node name="champi_picolor_mauve2" parent="Obstacles" unique_id=2118662591 instance=ExtResource("5_ilmrm")]
@@ -572,6 +587,29 @@ largeur_sortie = 5
 
 [node name="Ambiance" type="Node3D" parent="." unique_id=1011830929]
 
+[node name="BrumeForet2" parent="Ambiance" unique_id=1730392623 instance=ExtResource("25_n3usr")]
+transform = Transform3D(2.3, 0, 0, 0, 2.3, 0, 0, 0, 2.3, 6.1034765, 0, 7.7444324)
+intensite = 0.4
+vitesse = 0.42
+echelle = 1.5
+hauteur = 0.5900000000000001
+
+[node name="BrumeForet" parent="Ambiance" unique_id=1025255705 instance=ExtResource("25_n3usr")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 5.247465, 0, -8.78868)
+intensite = 0.39
+vitesse = 0.23
+echelle = 1.3499999999999999
+hauteur = 1.0
+
+[node name="LumiereFanal" parent="Ambiance" unique_id=1823395171 instance=ExtResource("26_nucqw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8926473, 0, 3.6870775)
+energie = 3.45
+rayon = 7.3
+hauteur = 1.0
+ombres = true
+taille_halo = 0.45
+intensite_halo = 0.56
+
 [node name="Lucioles1" parent="Ambiance" unique_id=606122151 instance=ExtResource("21_u1n20")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
 process_material = SubResource("ParticleProcessMaterial_2kymr")
@@ -596,6 +634,29 @@ draw_pass_1 = SubResource("QuadMesh_arqma")
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 6.828409, 0, 11.828963)
 process_material = SubResource("ParticleProcessMaterial_o55fi")
 draw_pass_1 = SubResource("QuadMesh_md2f3")
+
+[node name="RayonDivin" parent="Ambiance" unique_id=899374550 instance=ExtResource("25_ilmrm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2069416, 0, 0)
+intensite = 0.25
+
+[node name="RayonDivin3" parent="Ambiance" unique_id=1021658772 instance=ExtResource("25_ilmrm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79290676, 0, 0.28497696)
+intensite = 0.21
+decalage_source = Vector2(-10, -1)
+
+[node name="RayonDivin2" parent="Ambiance" unique_id=773385122 instance=ExtResource("25_ilmrm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3412552, 0, 0)
+intensite = 0.27
+hauteur = 15.8
+largeur = 3.6999999999999997
+decalage_source = Vector2(8, -2)
+
+[node name="LumiereAmbree" parent="Ambiance" unique_id=1924949244 instance=ExtResource("29_n3usr")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 14.893056, 0, 0.37401867)
+couleur = Color(0.493371, 0.00012639136, 0.47355187, 1)
+energie = 4.65
+rayon = 7.8
+hauteur = 5.15
 
 [node name="Camera" type="Camera3D" parent="." unique_id=292978130]
 transform = Transform3D(0.70710677, -0.4082483, 0.57735026, 0, 0.81649655, 0.5773503, -0.70710677, -0.4082483, 0.57735026, 28, 28, 28)

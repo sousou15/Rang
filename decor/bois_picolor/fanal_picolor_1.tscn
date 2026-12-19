@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/fanal_picolor_1.glb" id="1_48nuh"]
+
+[node name="fanal_picolor_1" type="Node3D" unique_id=990124824]
+
+[node name="Support" type="Node3D" parent="." unique_id=792553950]
+transform = Transform3D(0.78794986, 0, 0, 0, 0.78794986, 0, 0, 0, 0.78794986, 0.0012307771, 0.75120384, -7.7704375e-05)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=705698555 instance=ExtResource("1_48nuh")]

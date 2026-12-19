@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/lumiere_locale.gd" id="1"]
+
+[node name="LumiereAmbree" type="Node3D"]
+script = ExtResource("1")
+couleur = Color(1, 0.67, 0.29, 1)
+energie = 1.65
+rayon = 4.0
+hauteur = 1.5
+scintillement = 0.065
+vitesse = 0.45
+halo_visible = false
+taille_halo = 0.5
+
+[node name="Lumiere" type="OmniLight3D" parent="."]
+shadow_enabled = false
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+cast_shadow = 0

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/nenuphar_picolor_1.glb" id="1_6gaib"]
+
+[node name="nenuphar_picolor_1" type="Node3D" unique_id=134100843]
+
+[node name="Support" type="Node3D" parent="." unique_id=1025830535]
+transform = Transform3D(0.7869323, 0, 0, 0, 0.7869323, 0, 0, 0, 0.7869323, -0.000104879175, 0.23227832, 0.00013400707)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=1484163907 instance=ExtResource("1_6gaib")]

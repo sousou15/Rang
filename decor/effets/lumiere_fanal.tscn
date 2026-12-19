@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://decor/effets/lumiere_locale.gd" id="1"]
+
+[node name="LumiereFanal" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Lumiere" type="OmniLight3D" parent="."]
+shadow_enabled = false
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+cast_shadow = 0
