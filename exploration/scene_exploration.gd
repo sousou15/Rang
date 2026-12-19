@@ -30,6 +30,9 @@ var decor_naturel: DecorCarteRang
 var hud_exploration: Control
 # id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
+# Données et dimensions de survol des personnages présents.
+var fiches_presentes := {}
+var dimensions_survol := {}
 # id des personnages en train de marcher
 var en_marche := {}
 # Pendant un changement de carte : la carte où l'on va, et les messages
@@ -62,6 +65,7 @@ func _ready():
 	Reseau.changement_carte_recu.connect(_on_changement_carte)
 	Reseau.joueur_arrive_recu.connect(_on_joueur_arrive)
 	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
+	Reseau.renommee_recue.connect(_on_renommee)
 
 	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
 
@@ -98,6 +102,7 @@ func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 	hud_exploration = HUD_EXPLORATION.new()
 	canvas.add_child(hud_exploration)
 	hud_exploration.initialiser(personnage, cartes)
+	hud_exploration.choix_renommee_demande.connect(Reseau.envoyer_renommee)
 
 
 func _process(_delta: float) -> void:
@@ -107,6 +112,7 @@ func _process(_delta: float) -> void:
 	if vue != null:
 		# Position interpolée réelle, pas la case d'arrivée déjà validée.
 		hud_exploration.situer(carte, vue.position)
+	actualiser_survol()
 
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
@@ -168,6 +174,9 @@ func ajouter_vue(p_personnage: Personnage) -> void:
 	add_child(vue)
 	vue.jouer_repos([])
 	vues[p_personnage.id] = vue
+	fiches_presentes[p_personnage.id] = p_personnage
+	# Une fois par modèle, pas de parcours des maillages à chaque image.
+	dimensions_survol[p_personnage.id] = maxf(0.5, vue.hauteur())
 
 
 func ajouter_presents(fiches: Array) -> void:
@@ -182,12 +191,16 @@ func retirer_vue(id: int) -> void:
 		vues[id].queue_free()
 		vues.erase(id)
 	en_marche.erase(id)
+	fiches_presentes.erase(id)
+	dimensions_survol.erase(id)
+	if hud_exploration != null and hud_exploration.dernier_survol == id:
+		hud_exploration.masquer_survol()
 
 
 func _unhandled_input(event):
 	if personnage == null or en_transition or en_marche.get(personnage.id, false):
 		return
-	if hud_exploration != null and hud_exploration.fenetre_carte.visible:
+	if hud_exploration != null and hud_exploration.fenetre_ouverte():
 		return
 
 	if (
@@ -300,3 +313,55 @@ func clic_vers_cellule(pos_ecran: Vector2) -> Vector2i:
 	if point == null:
 		return Vector2i(-1, -1)
 	return grille.position_vers_cellule(point)
+
+
+# Réponse autoritaire ; les messages de la nouvelle carte attendent la fin
+# de l'animation de transition comme les déplacements et les arrivées.
+func _on_renommee(coordonnees: Vector2i, id: int, donnees: Dictionary) -> void:
+	if en_transition and coordonnees == carte_suivante:
+		en_attente.append(_on_renommee.bind(coordonnees, id, donnees))
+		return
+	if carte == null or coordonnees != carte.coordonnees or not fiches_presentes.has(id):
+		return
+	var fiche: Personnage = fiches_presentes[id]
+	fiche.actualiser_renommee(donnees)
+	if personnage != null and id == personnage.id and hud_exploration != null:
+		hud_exploration.actualiser_renommee()
+
+
+# Rectangle de survol projeté depuis le volume du personnage. Le plus
+# proche de la caméra l'emporte lorsque deux silhouettes se superposent.
+func joueur_survole(souris: Vector2) -> int:
+	var meilleur := -1
+	var distance := INF
+	for id in vues:
+		var vue: EntiteVue = vues[id]
+		if not vue.is_visible_in_tree() or camera.is_position_behind(vue.global_position):
+			continue
+		var hauteur: float = dimensions_survol[id]
+		var pieds := camera.unproject_position(vue.global_position)
+		var tete := camera.unproject_position(vue.global_position + Vector3.UP * hauteur)
+		var centre := (pieds + tete) * 0.5
+		var h := maxf(absf(pieds.y - tete.y), 16.0)
+		var largeur := maxf(h * 0.68, 22.0)
+		var rectangle := Rect2(centre - Vector2(largeur, h + 8.0) * 0.5, Vector2(largeur, h + 8.0))
+		if rectangle.has_point(souris):
+			var profondeur := camera.global_position.distance_squared_to(vue.global_position)
+			if profondeur < distance:
+				distance = profondeur
+				meilleur = id
+	return meilleur
+
+
+func actualiser_survol() -> void:
+	if en_transition or hud_exploration.fenetre_ouverte() \
+			or get_viewport().gui_get_hovered_control() != null:
+		hud_exploration.masquer_survol()
+		return
+	var id := joueur_survole(get_viewport().get_mouse_position())
+	if id < 0 or not fiches_presentes.has(id):
+		hud_exploration.masquer_survol()
+		return
+	var vue: EntiteVue = vues[id]
+	var tete := camera.unproject_position(vue.global_position + Vector3.UP * float(dimensions_survol[id]))
+	hud_exploration.afficher_survol(fiches_presentes[id], tete)

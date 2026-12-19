@@ -10,6 +10,10 @@ signal deplacement_valide(carte: Vector2i, id: int, chemin: Array[Vector2i])
 signal changement_carte(
 	id: int, ancienne: Vector2i, nouvelle: Vector2i, cellule: Vector2i
 )
+# La fiche cosmétique reste une décision du serveur.
+signal renommee_modifiee(carte: Vector2i, id: int, donnees: Dictionary)
+const RENOMMEE := preload("res://monde/catalogue_renommee.gd")
+
 # Durée d'une unité de marche (distance réelle), commune aux clients.
 const DUREE_PAR_CASE := 0.2
 # Petite marge pour les écarts de minuterie entre machines.
@@ -156,3 +160,50 @@ func instance(coordonnees: Vector2i) -> InstanceCarte:
 	if not instances.has(coordonnees):
 		instances[coordonnees] = InstanceCarte.new(cartes[coordonnees])
 	return instances[coordonnees]
+
+# Aucun identifiant de personnage ni liste de déblocages ne vient du client.
+func choisir_renommee(id: int, categorie: String, choix: String) -> bool:
+	var p := personnages.get(id) as Personnage
+	if p == null:
+		return false
+	match categorie:
+		"ornement":
+			if not RENOMMEE.ORNEMENTS.has(choix) or choix not in p.ornements_debloques:
+				return false
+			if p.ornement == choix:
+				return true
+			p.ornement = choix
+		"titre":
+			if not RENOMMEE.TITRES.has(choix) or choix not in p.titres_debloques:
+				return false
+			if p.titre == choix:
+				return true
+			p.titre = choix
+		_:
+			return false
+	renommee_modifiee.emit(p.carte, id, p.renommee_vers_dictionnaire())
+	return true
+
+
+# Point d'entrée interne pour le futur système de succès. Pas de RPC.
+func debloquer_renommee(id: int, categorie: String, choix: String) -> bool:
+	var p := personnages.get(id) as Personnage
+	if p == null:
+		return false
+	match categorie:
+		"ornement":
+			if not RENOMMEE.ORNEMENTS.has(choix):
+				return false
+			if choix in p.ornements_debloques:
+				return true
+			p.ornements_debloques.append(choix)
+		"titre":
+			if not RENOMMEE.TITRES.has(choix):
+				return false
+			if choix in p.titres_debloques:
+				return true
+			p.titres_debloques.append(choix)
+		_:
+			return false
+	renommee_modifiee.emit(p.carte, id, p.renommee_vers_dictionnaire())
+	return true

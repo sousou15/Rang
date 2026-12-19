@@ -15,6 +15,7 @@ signal changement_carte_recu(
 )
 signal joueur_arrive_recu(fiche: Dictionary)
 signal joueur_parti_recu(id: int)
+signal renommee_recue(carte: Vector2i, id: int, donnees: Dictionary)
 
 const PORT := 7777
 const MAX_JOUEURS := 32
@@ -43,6 +44,7 @@ func lancer_serveur(dossier_cartes: String, depart := Vector2i.ZERO) -> void:
 
 	serveur_monde.deplacement_valide.connect(_diffuser_deplacement)
 	serveur_monde.changement_carte.connect(_diffuser_changement_carte)
+	serveur_monde.renommee_modifiee.connect(_diffuser_renommee)
 
 	print("Serveur lancé sur le port %d — %d cartes, départ %s" % [
 		PORT, serveur_monde.cartes.size(), depart])
@@ -68,6 +70,30 @@ func rejoindre(adresse: String, nom: String, classe: String) -> void:
 
 func envoyer_deplacement(destination: Vector2i) -> void:
 	demander_deplacement.rpc_id(1, destination)
+
+
+func envoyer_renommee(categorie: String, choix: String) -> void:
+	demander_renommee.rpc_id(1, categorie, choix)
+
+
+@rpc("any_peer", "reliable")
+func demander_renommee(categorie: String, choix: String) -> void:
+	if not multiplayer.is_server() or serveur_monde == null:
+		return
+	var pair := multiplayer.get_remote_sender_id()
+	if not joueurs.has(pair):
+		return
+	serveur_monde.choisir_renommee(joueurs[pair], categorie, choix)
+
+
+@rpc("authority", "reliable")
+func renommee(carte: Vector2i, id: int, donnees: Dictionary) -> void:
+	renommee_recue.emit(carte, id, donnees)
+
+
+func _diffuser_renommee(carte: Vector2i, id: int, donnees: Dictionary) -> void:
+	for pair in joueurs_sur_carte(carte):
+		renommee.rpc_id(pair, carte, id, donnees)
 
 
 # =====================================================================

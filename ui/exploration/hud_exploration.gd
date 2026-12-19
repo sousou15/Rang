@@ -5,10 +5,15 @@ extends Control
 const CARTOGRAPHIE := preload("res://ui/exploration/cartographie.gd")
 const VUE_CARTE := preload("res://ui/exploration/vue_carte.gd")
 const MINI_CARTE := preload("res://ui/exploration/mini_carte.gd")
+const FICHE_PERSONNAGE := preload("res://ui/exploration/fiche_personnage.gd")
+const MENU_RENOMMEE := preload("res://ui/exploration/menu_renommee.gd")
+const CARTOUCHE := preload("res://ui/exploration/cartouche_renommee.gd")
 const FOND := Color("#201729")
 const CUIVRE := Color("#98744e")
 const DORE := Color("#f0d4a3")
 const TEXTE := Color("#eee5f5")
+
+signal choix_renommee_demande(categorie: String, choix: String)
 
 var cadre: CadreHud
 var fioles: Hud
@@ -21,6 +26,15 @@ var titre_zone: Label
 var menu_entrees: VBoxContainer
 var bouton_menu: Button
 var bouton_carte: Button
+var bouton_fiche: Button
+var bouton_renommee: Button
+var fenetre_fiche: Control
+var fenetre_renommee: Control
+var fiche_personnage: RefCounted
+var menu_renommee: RefCounted
+var cartouche: Control
+var dernier_survol := -1
+var derniere_renommee: Array = []
 
 
 func initialiser(personnage: Personnage, cartes: Dictionary) -> void:
@@ -34,6 +48,18 @@ func initialiser(personnage: Personnage, cartes: Dictionary) -> void:
 	creer_minicarte()
 	creer_menu()
 	creer_fenetre_carte()
+	fiche_personnage = FICHE_PERSONNAGE.new()
+	fenetre_fiche = fiche_personnage.initialiser(self, personnage, basculer_fiche)
+	menu_renommee = MENU_RENOMMEE.new()
+	fenetre_renommee = menu_renommee.initialiser(self, personnage, basculer_renommee)
+	menu_renommee.choix_demande.connect(func(categorie: String, choix: String):
+		choix_renommee_demande.emit(categorie, choix))
+	cartouche = CARTOUCHE.new()
+	cartouche.name = "NomSurvol"
+	cartouche.size = Vector2(300, 100)
+	cartouche.z_index = 45
+	add_child(cartouche)
+	cartouche.hide()
 
 
 func creer_barre(personnage: Personnage) -> void:
@@ -80,7 +106,7 @@ func creer_menu() -> void:
 	add_child(colonne)
 	colonne.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	colonne.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	colonne.offset_left = -206
+	colonne.offset_left = -254
 	colonne.offset_right = -24
 	colonne.offset_top = -76
 	colonne.offset_bottom = -18
@@ -93,6 +119,10 @@ func creer_menu() -> void:
 	bouton_carte.icon = creer_icone(
 		'<path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>'
 	)
+	bouton_fiche = ajouter_entree_menu("Caractéristiques  ·  C", basculer_fiche)
+	bouton_fiche.icon = creer_icone('<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>')
+	bouton_renommee = ajouter_entree_menu("Renommée  ·  R", basculer_renommee)
+	bouton_renommee.icon = creer_icone('<path d="M12 2l3 5 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/>')
 	bouton_menu = creer_bouton("Menu  ▴")
 	bouton_menu.tooltip_text = "Afficher ou masquer les menus"
 	bouton_menu.icon = creer_icone(
@@ -216,14 +246,63 @@ func creer_fenetre_carte() -> void:
 	fenetre_carte.hide()
 
 
-func basculer_carte() -> void:
-	fenetre_carte.visible = not fenetre_carte.visible
-	if fenetre_carte.visible:
+func fermer_fenetres() -> void:
+	fenetre_carte.hide()
+	carte_monde.glisse = false
+	fenetre_fiche.hide()
+	fenetre_renommee.hide()
+
+
+func fenetre_ouverte() -> bool:
+	return fenetre_carte.visible or fenetre_fiche.visible or fenetre_renommee.visible
+
+
+func basculer_fenetre(fenetre: Control) -> void:
+	var ouvrir := not fenetre.visible
+	fermer_fenetres()
+	if ouvrir:
+		fenetre.show()
 		menu_entrees.hide()
 		bouton_menu.text = "Menu  ▴"
+		masquer_survol()
+
+
+func basculer_carte() -> void:
+	basculer_fenetre(fenetre_carte)
+	if fenetre_carte.visible:
 		carte_monde.ajuster.call_deferred()
-	else:
-		carte_monde.glisse = false
+
+
+func basculer_fiche() -> void:
+	fiche_personnage.actualiser()
+	basculer_fenetre(fenetre_fiche)
+
+
+func basculer_renommee() -> void:
+	menu_renommee.actualiser()
+	basculer_fenetre(fenetre_renommee)
+
+
+func actualiser_renommee() -> void:
+	menu_renommee.actualiser()
+
+
+func masquer_survol() -> void:
+	if cartouche != null:
+		cartouche.hide()
+	dernier_survol = -1
+
+
+func afficher_survol(personnage: Personnage, tete: Vector2) -> void:
+	if personnage.id != dernier_survol or derniere_renommee != [personnage.ornement, personnage.titre, personnage.nom]:
+		cartouche.afficher(personnage.nom, personnage.ornement, personnage.titre)
+		dernier_survol = personnage.id
+		derniere_renommee = [personnage.ornement, personnage.titre, personnage.nom]
+	var ecran := get_viewport_rect().size
+	cartouche.position = Vector2(
+		clampf(tete.x - cartouche.size.x * 0.5, 0, maxf(0, ecran.x - cartouche.size.x)),
+		clampf(tete.y - cartouche.size.y - 4, 0, maxf(0, ecran.y - cartouche.size.y)))
+	cartouche.show()
 
 
 func situer(carte: CarteMonde, position: Vector3) -> void:
@@ -236,8 +315,16 @@ func situer(carte: CarteMonde, position: Vector3) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if fenetre_carte == null or not event is InputEventKey 			or not event.pressed or event.echo:
+	if fenetre_carte == null or fenetre_fiche == null or not event is InputEventKey \
+			or not event.pressed or event.echo:
 		return
-	if event.keycode == KEY_M or (event.keycode == KEY_ESCAPE and fenetre_carte.visible):
-		basculer_carte()
-		get_viewport().set_input_as_handled()
+	match event.keycode:
+		KEY_M: basculer_carte()
+		KEY_C: basculer_fiche()
+		KEY_R: basculer_renommee()
+		KEY_ESCAPE:
+			if not fenetre_ouverte():
+				return
+			fermer_fenetres()
+		_: return
+	get_viewport().set_input_as_handled()

@@ -4,6 +4,8 @@ extends RefCounted
 # Elle se convertit en dictionnaire pour passer sur le réseau
 # ou être sauvegardée (plus tard dans la base de données).
 
+const RENOMMEE := preload("res://monde/catalogue_renommee.gd")
+
 var id := 0
 var nom := ""
 # Identifiant de la classe, ex. "flambeur" (voir ClassesJouables)
@@ -17,6 +19,11 @@ var pa := 0
 var pa_max := 0
 var pm := 0
 var pm_max := 0
+var caracteristiques: Dictionary = {}
+var ornement := RENOMMEE.ORNEMENT_INITIAL
+var titre := RENOMMEE.TITRE_INITIAL
+var ornements_debloques: Array[String] = [RENOMMEE.ORNEMENT_INITIAL]
+var titres_debloques: Array[String] = [RENOMMEE.TITRE_INITIAL]
 # Carte où il se trouve, en coordonnées du monde [x, y]
 var carte := Vector2i.ZERO
 # Case où il se trouve sur cette carte
@@ -34,6 +41,25 @@ func initialiser_points() -> void:
 	pa_max = entite.pa_max
 	pm = entite.pm
 	pm_max = entite.pm_max
+	caracteristiques.clear()
+	for propriete in Caracteristiques.PROPRIETES:
+		caracteristiques[String(propriete)] = int(entite.caracteristiques.get(propriete))
+
+
+func renommee_vers_dictionnaire() -> Dictionary:
+	return {
+		"ornement": ornement,
+		"titre": titre,
+		"ornements_debloques": ornements_debloques.duplicate(),
+		"titres_debloques": titres_debloques.duplicate(),
+	}
+
+
+func actualiser_renommee(donnees: Dictionary) -> void:
+	ornement = donnees.get("ornement", RENOMMEE.ORNEMENT_INITIAL)
+	titre = donnees.get("titre", RENOMMEE.TITRE_INITIAL)
+	ornements_debloques.assign(donnees.get("ornements_debloques", [RENOMMEE.ORNEMENT_INITIAL]))
+	titres_debloques.assign(donnees.get("titres_debloques", [RENOMMEE.TITRE_INITIAL]))
 
 
 func vers_dictionnaire() -> Dictionary:
@@ -48,6 +74,8 @@ func vers_dictionnaire() -> Dictionary:
 		"pa_max": pa_max,
 		"pm": pm,
 		"pm_max": pm_max,
+		"caracteristiques": caracteristiques.duplicate(),
+		"renommee": renommee_vers_dictionnaire(),
 		"carte": carte,
 		"cellule": cellule,
 	}
@@ -65,6 +93,8 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Personnage:
 	personnage.pa_max = donnees.get("pa_max", 0)
 	personnage.pm = donnees.get("pm", 0)
 	personnage.pm_max = donnees.get("pm_max", 0)
+	personnage.caracteristiques = donnees.get("caracteristiques", {}).duplicate()
+	personnage.actualiser_renommee(donnees.get("renommee", {}))
 	personnage.carte = donnees["carte"]
 	personnage.cellule = donnees["cellule"]
 	return personnage
