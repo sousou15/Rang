@@ -9,10 +9,31 @@ var nom := ""
 # Identifiant de la classe, ex. "flambeur" (voir ClassesJouables)
 var classe := ""
 var niveau := 1
+# Valeurs permanentes du personnage, calculées par le serveur à partir
+# de sa classe. Aucun coût de PA/PM ne s'applique à la marche MMO.
+var pv := 0
+var pv_max := 1
+var pa := 0
+var pa_max := 0
+var pm := 0
+var pm_max := 0
 # Carte où il se trouve, en coordonnées du monde [x, y]
 var carte := Vector2i.ZERO
 # Case où il se trouve sur cette carte
 var cellule := Vector2i.ZERO
+
+
+func initialiser_points() -> void:
+	var definition := ClassesJouables.charger(classe)
+	if definition == null:
+		return
+	var entite := definition.creer_entite(cellule, 0)
+	pv = entite.pv
+	pv_max = entite.pv_max
+	pa = entite.pa
+	pa_max = entite.pa_max
+	pm = entite.pm
+	pm_max = entite.pm_max
 
 
 func vers_dictionnaire() -> Dictionary:
@@ -21,6 +42,12 @@ func vers_dictionnaire() -> Dictionary:
 		"nom": nom,
 		"classe": classe,
 		"niveau": niveau,
+		"pv": pv,
+		"pv_max": pv_max,
+		"pa": pa,
+		"pa_max": pa_max,
+		"pm": pm,
+		"pm_max": pm_max,
 		"carte": carte,
 		"cellule": cellule,
 	}
@@ -32,6 +59,12 @@ static func depuis_dictionnaire(donnees: Dictionary) -> Personnage:
 	personnage.nom = donnees["nom"]
 	personnage.classe = donnees["classe"]
 	personnage.niveau = donnees["niveau"]
+	personnage.pv = donnees.get("pv", 0)
+	personnage.pv_max = donnees.get("pv_max", 1)
+	personnage.pa = donnees.get("pa", 0)
+	personnage.pa_max = donnees.get("pa_max", 0)
+	personnage.pm = donnees.get("pm", 0)
+	personnage.pm_max = donnees.get("pm_max", 0)
 	personnage.carte = donnees["carte"]
 	personnage.cellule = donnees["cellule"]
 	return personnage

@@ -9,6 +9,7 @@ extends Node3D
 const DOSSIER_CARTES := "res://donnees/cartes_generees"
 # Provisoire ; remplacé plus tard par la position sauvegardée du personnage.
 const CARTE_DEPART := Vector2i(2, 0)
+const HUD_EXPLORATION := preload("res://ui/exploration/hud_exploration.gd")
 
 @export var nom_joueur := "Youssef"
 # Identifiant de la classe (voir ClassesJouables)
@@ -26,6 +27,7 @@ var grille: Grille
 var decor: Decor
 var plateau: Plateau
 var decor_naturel: DecorCarteRang
+var hud_exploration: Control
 # id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
 # id des personnages en train de marcher
@@ -90,6 +92,21 @@ func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 	afficher_carte(cartes[personnage.carte])
 	ajouter_vue(personnage)
 	ajouter_presents(presents)
+	var canvas := CanvasLayer.new()
+	canvas.name = "InterfaceExploration"
+	add_child(canvas)
+	hud_exploration = HUD_EXPLORATION.new()
+	canvas.add_child(hud_exploration)
+	hud_exploration.initialiser(personnage, cartes)
+
+
+func _process(_delta: float) -> void:
+	if hud_exploration == null or personnage == null or carte == null:
+		return
+	var vue := vues.get(personnage.id) as EntiteVue
+	if vue != null:
+		# Position interpolée réelle, pas la case d'arrivée déjà validée.
+		hud_exploration.situer(carte, vue.position)
 
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
@@ -169,6 +186,8 @@ func retirer_vue(id: int) -> void:
 
 func _unhandled_input(event):
 	if personnage == null or en_transition or en_marche.get(personnage.id, false):
+		return
+	if hud_exploration != null and hud_exploration.fenetre_carte.visible:
 		return
 
 	if (

@@ -78,6 +78,7 @@ func connecter(nom: String, classe: String) -> Personnage:
 	personnage.classe = classe
 	personnage.carte = carte_depart
 	personnage.cellule = case_apparition(instance(carte_depart))
+	personnage.initialiser_points()
 
 	personnages[personnage.id] = personnage
 	instance(personnage.carte).ajouter(personnage)
