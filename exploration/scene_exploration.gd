@@ -197,21 +197,20 @@ func _on_deplacement_valide(
 		personnage.cellule = chemin[-1]
 
 	en_marche[id] = true
-
+	vue.jouer_marche()
+	# Un seul tween linéaire : pas de pause entre les segments et pas
+	# de changement de vitesse sur les diagonales. Le serveur a déjà
+	# validé tous les raccourcis et calcule les mêmes durées.
+	var tween := vue.create_tween().set_trans(Tween.TRANS_LINEAR)
 	for i in range(1, chemin.size()):
-		# Le joueur a pu partir ou se déconnecter pendant la marche.
-		if not is_instance_valid(vue):
-			return
-		vue.jouer_marche()
-		vue.regarder(chemin[i] - chemin[i - 1])
-		var tween := create_tween()
+		tween.tween_callback(vue.regarder.bind(chemin[i] - chemin[i - 1]))
 		tween.tween_property(
 			vue,
 			"position",
 			grille.cellule_vers_position(chemin[i]),
-			ServeurMonde.DUREE_PAR_CASE
+			ServeurMonde.duree_segment(chemin[i - 1], chemin[i])
 		)
-		await tween.finished
+	await tween.finished
 
 	if not is_instance_valid(vue):
 		return

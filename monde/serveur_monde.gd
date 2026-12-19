@@ -10,7 +10,7 @@ signal deplacement_valide(carte: Vector2i, id: int, chemin: Array[Vector2i])
 signal changement_carte(
 	id: int, ancienne: Vector2i, nouvelle: Vector2i, cellule: Vector2i
 )
-# Durée d'une case de marche, la même que l'animation des clients.
+# Durée d'une unité de marche (distance réelle), commune aux clients.
 const DUREE_PAR_CASE := 0.2
 # Petite marge pour les écarts de minuterie entre machines.
 const TOLERANCE_MARCHE_MS := 100
@@ -110,8 +110,7 @@ func demander_deplacement(id: int, destination: Vector2i) -> void:
 	if chemin.is_empty():
 		return
 
-	var nb_cases := chemin.size() - 1
-	fin_marche[id] = maintenant + int(nb_cases * DUREE_PAR_CASE * 1000)
+	fin_marche[id] = maintenant + ceili(duree_chemin(chemin) * 1000.0)
 
 	deplacement_valide.emit(personnage.carte, id, chemin)
 
@@ -121,6 +120,18 @@ func demander_deplacement(id: int, destination: Vector2i) -> void:
 
 	if direction != Vector2i.ZERO and direction in carte.directions_accessibles(cartes):
 		changer_carte(personnage, direction)
+
+
+# Vitesse constante, y compris pour un segment diagonal ou très long.
+static func duree_segment(depart: Vector2i, arrivee: Vector2i) -> float:
+	return Vector2(depart).distance_to(Vector2(arrivee)) * DUREE_PAR_CASE
+
+
+static func duree_chemin(chemin: Array[Vector2i]) -> float:
+	var duree := 0.0
+	for i in range(1, chemin.size()):
+		duree += duree_segment(chemin[i - 1], chemin[i])
+	return duree
 
 
 # Retire le personnage de sa carte et le place en face sur la voisine.

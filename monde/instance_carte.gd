@@ -23,7 +23,7 @@ func retirer(id: int) -> void:
 
 
 # Vérifie la demande et déplace le personnage.
-# Renvoie le chemin complet (case de départ incluse), ou [] si refusé.
+# Renvoie le chemin lissé (case de départ incluse), ou [] si refusé.
 func deplacer(id: int, destination: Vector2i) -> Array[Vector2i]:
 	var refuse: Array[Vector2i] = []
 
@@ -45,4 +45,47 @@ func deplacer(id: int, destination: Vector2i) -> Array[Vector2i]:
 		return refuse
 
 	personnage.cellule = destination
-	return chemin
+	return lisser_chemin(chemin)
+
+
+# Un segment relie les centres de deux cases. On utilise le parcours
+# géométrique de la grille, mais en exploration on interdit aussi de
+# frôler le coin d'une case bloquée (contrairement à la ligne de vue).
+func segment_praticable(depart: Vector2i, arrivee: Vector2i) -> bool:
+	if grille.est_infranchissable(depart):
+		return false
+
+	var cases := grille.cellules_traversees(depart, arrivee)
+	cases.append(arrivee)
+	var precedente := depart
+	for cellule in cases:
+		if grille.est_infranchissable(cellule):
+			return false
+		if cellule.x != precedente.x and cellule.y != precedente.y:
+			var cote_x := Vector2i(cellule.x, precedente.y)
+			var cote_y := Vector2i(precedente.x, cellule.y)
+			if grille.est_infranchissable(cote_x) \
+					or grille.est_infranchissable(cote_y):
+				return false
+		precedente = cellule
+	return true
+
+
+# Conserve seulement les points nécessaires pour contourner les obstacles.
+# Le chemin A* à quatre directions reste la référence de navigabilité.
+# Ce lissage est propre à l'instance MMO : Grille (combat) reste intacte.
+func lisser_chemin(chemin: Array[Vector2i]) -> Array[Vector2i]:
+	if chemin.size() < 2:
+		return chemin
+
+	var resultat: Array[Vector2i] = [chemin[0]]
+	var index := 0
+	while index < chemin.size() - 1:
+		var suivant := chemin.size() - 1
+		while suivant > index + 1:
+			if segment_praticable(chemin[index], chemin[suivant]):
+				break
+			suivant -= 1
+		resultat.append(chemin[suivant])
+		index = suivant
+	return resultat
