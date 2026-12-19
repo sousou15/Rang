@@ -66,3 +66,10 @@ func regler_lumiere(lumiere: DirectionalLight3D) -> void:
 	lumiere.light_energy = reference.light_energy
 	lumiere.light_specular = reference.light_specular
 	lumiere.shadow_enabled = reference.shadow_enabled
+
+
+func changer_mode(actif: bool) -> void:
+	super.changer_mode(actif)
+	for enfant in get_children():
+		if enfant is EauOrganique:
+			enfant.changer_mode_eau(actif)
