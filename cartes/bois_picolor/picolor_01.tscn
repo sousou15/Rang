@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_1.tscn" id="8_ugyvv"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_4.tscn" id="9_n3usr"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/pousses_bleues.tscn" id="10_nucqw"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/cabagne_picolor_1.tscn" id="10_pl4ka"]
 [ext_resource type="Shader" uid="uid://dqe3nlfcdga54" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="11_nch2a"]
 [ext_resource type="Texture2D" uid="uid://1tvfxynnyh1e" path="res://decor/bois_picolor/textures_lumineuses/pousses_bleues.png" id="12_mdaw5"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/mousse_doree.tscn" id="13_vvua8"]
@@ -20,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://cartes/templates/obstacle_multicase.tscn" id="18_f7hkc"]
 [ext_resource type="PackedScene" path="res://decor/eau/eau_editable.tscn" id="19_3jh0o"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/sortie_editable.tscn" id="20_jnvfo"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/tombe_picolor_1.tscn" id="20_tn87y"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="21_u1n20"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/arrivee_joueur.tscn" id="22_6ybiq"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/placement_ennemi.tscn" id="23_7j4x8"]
@@ -402,6 +404,9 @@ transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 16.996689, 0, 0.9764728
 [node name="champi_picolor_rouge4" parent="Bordures" unique_id=1733133253 instance=ExtResource("7_kirb6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.071613, 0, 1.6143475)
 
+[node name="cabagne_picolor_1" parent="Bordures" unique_id=850750667 instance=ExtResource("10_pl4ka")]
+transform = Transform3D(0.45952752, 0, 7.9867916, 0, 8, 0, -7.9867916, 0, 0.45952752, -4.398776, 0, 10.191029)
+
 [node name="VegetationBasse" type="Node3D" parent="." unique_id=2043690955]
 
 [node name="PoussesBleues" parent="VegetationBasse" unique_id=320489471 instance=ExtResource("10_nucqw")]
@@ -519,8 +524,11 @@ transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 8.223766, 0, 14.136857)
 transform = Transform3D(4.8, 0, 0, 0, 4.8, 0, 0, 0, 4.8, -7.9883957, 0, 2.8416238)
 
 [node name="ObstacleMulticase" parent="Obstacles" unique_id=1524887742 instance=ExtResource("18_f7hkc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57604694, 0, -0.60308933)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25081158, 0, -0.19993496)
 cases_x = 4
+
+[node name="tombe_picolor_1" parent="Obstacles/ObstacleMulticase" unique_id=379553863 instance=ExtResource("20_tn87y")]
+transform = Transform3D(-0.14614265, 0, 2.7961833, 0, 2.8, 0, -2.7961833, 0, -0.14614265, 0, 0, 0)
 
 [node name="Eau" type="Node3D" parent="." unique_id=1878994518]
 
