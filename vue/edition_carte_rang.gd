@@ -1,15 +1,24 @@
 @tool
 extends Node3D
 ## Configuration et aides visuelles de l'éditeur de cartes.
-## Ne sauvegarde aucune ressource CarteMonde et ne modifie aucun autre fichier.
+## Génère une ressource CarteMonde uniquement sur action explicite.
 
 const EMPREINTE := preload("res://vue/empreinte_obstacle_rang.gd")
 const EAU := preload("res://vue/eau_editable.gd")
+const MARQUEUR := preload("res://vue/marqueur_carte_rang.gd")
+const ANALYSE := preload("res://vue/analyse_marqueurs_rang.gd")
+const GENERATION := preload("res://vue/generation_carte_rang.gd")
 const SHADER := preload("res://vue/sol_tactique.gdshader")
 
 @export_group("Carte")
 @export_range(3, 40, 1) var largeur := 19
 @export_range(3, 40, 1) var hauteur := 19
+
+@export_group("Génération")
+@export var nom_carte := ""
+@export var zone_carte := ""
+@export var coordonnees_monde := Vector2i.ZERO
+@export_tool_button("Générer la carte (.tres)", "Save") var bouton_generer: Callable = generer_carte
 
 @export_group("Sol")
 @export var texture_sol: Texture2D
@@ -21,12 +30,18 @@ const SHADER := preload("res://vue/sol_tactique.gdshader")
 @export_group("Aides d'édition")
 @export var afficher_grille := true
 @export var afficher_empreintes := true
+@export var afficher_marqueurs := true
+@export var alignement_auto := true
+@export_tool_button("Aligner les marqueurs", "Node3D") var bouton_aligner_marqueurs: Callable = aligner_marqueurs
+@export_tool_button("Vérifier les marqueurs", "Info") var bouton_verifier: Callable = verifier_marqueurs
 @export_tool_button("Aligner les obstacles", "Node3D") var bouton_aligner: Callable = aligner_obstacles
 
 var _aide: MeshInstance3D
 var _etat_sol: Array = []
 var _etat_aide: Array = []
+var _etat_alignement: Array = []
 var _attente := 0.0
+var _avertissements := PackedStringArray()
 
 
 func _ready() -> void:
@@ -73,7 +88,7 @@ func empreintes() -> Dictionary:
 	if conteneur == null:
 		return cellules
 	for enfant in conteneur.get_children():
-		if not enfant is Node3D:
+		if not enfant is Node3D or enfant is MARQUEUR:
 			continue
 		var rectangle := rectangle_obstacle(enfant as Node3D)
 		for z in range(rectangle.position.y, rectangle.end.y):
@@ -121,17 +136,64 @@ func cases_eau() -> Array[Vector2i]:
 	return resultat
 
 
-func construire_plan() -> String:
-	# Plan transitoire pour F6 ; les données définitives viendront en phase 3.4.
+func marqueurs() -> Array[Node3D]:
+	var resultat: Array[Node3D] = []
+	if not is_inside_tree():
+		return resultat
+	var carte := get_parent() as Node3D
+	for candidat in get_tree().get_nodes_in_group("rang_marqueur_carte"):
+		if candidat is MARQUEUR and carte.is_ancestor_of(candidat):
+			resultat.append(candidat as Node3D)
+	return resultat
+
+
+func analyser_marqueurs() -> Dictionary:
+	return ANALYSE.analyser(get_parent() as Node3D, dimensions(), marqueurs(),
+		empreintes(), empreintes_eau())
+
+
+func verifier_marqueurs() -> void:
+	var analyse := analyser_marqueurs()
+	print("Carte : %d sorties (cases), %d placements alliés, %d ennemis, arrivée %s." % [
+		analyse["sorties"].size(), analyse["allies"].size(), analyse["ennemis"].size(),
+		str(analyse["arrivee"]) if analyse["arrivee_valide"] else "à définir"
+	])
+	var erreurs: PackedStringArray = analyse["erreurs"]
+	if erreurs.is_empty():
+		print("Marqueurs valides.")
+	else:
+		for erreur in erreurs:
+			push_warning(erreur)
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return _avertissements
+
+
+func construire_plan(analyse: Dictionary = {}) -> String:
+	# Même plan pour F6 et pour la ressource définitive.
+	if analyse.is_empty():
+		analyse = analyser_marqueurs()
 	var bloquees := empreintes()
 	var eaux := empreintes_eau()
+	var allies: Array[Vector2i] = analyse["allies"]
+	var ennemis: Array[Vector2i] = analyse["ennemis"]
 	var ls := PackedStringArray()
 	var taille := dimensions()
 	for z in taille.y:
 		var ligne := ""
 		for x in taille.x:
 			var c := Vector2i(x, z)
-			ligne += "#" if bloquees.has(c) else ("o" if eaux.has(c) else ".")
+			if bloquees.has(c):
+				ligne += "#"
+			elif eaux.has(c):
+				ligne += "o"
+			elif c in allies:
+				ligne += "A"
+			elif c in ennemis:
+				ligne += "B"
+			else:
+				ligne += "."
 		ls.append(ligne)
 	return "\n".join(ls)
 
@@ -177,7 +239,106 @@ func _actualiser_editeur() -> void:
 	if etat != _etat_sol:
 		_etat_sol = etat
 		appliquer_sol()
-	afficher_aide(afficher_grille, afficher_empreintes)
+	_actualiser_alignement()
+	var analyse := analyser_marqueurs()
+	if _avertissements != analyse["erreurs"]:
+		_avertissements = analyse["erreurs"]
+		update_configuration_warnings()
+	# Après un rechargement à chaud, une nouvelle propriété @export peut être Nil.
+	afficher_aide(
+		_aide_active(get("afficher_grille")),
+		_aide_active(get("afficher_empreintes")),
+		_aide_active(get("afficher_marqueurs")),
+		false, analyse
+	)
+
+
+func _aide_active(valeur: Variant) -> bool:
+	# Conserver le réglage choisi ; utiliser la valeur par défaut si non initialisé.
+	return true if valeur == null else bool(valeur)
+
+
+# Les marqueurs sont des données de la scène ouverte, pas des décors.
+# Attendre la fin du geste dans la vue 3D avant de modifier leur position.
+func _actualiser_alignement() -> void:
+	if not _aide_active(get("alignement_auto")):
+		_etat_alignement = []
+		return
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) \
+			or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) \
+			or Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE):
+		_etat_alignement = []
+		return
+	var etat: Array = [dimensions()]
+	for marqueur in marqueurs():
+		etat.append([marqueur.get_instance_id(), marqueur.global_position,
+			marqueur.role, marqueur.cote, marqueur.largeur_sortie,
+			marqueur.cases_x, marqueur.cases_z])
+	if etat != _etat_alignement:
+		_etat_alignement = etat
+		return
+	aligner_marqueurs()
+
+
+func aligner_marqueurs() -> void:
+	if not Engine.is_editor_hint() or not is_inside_tree():
+		return
+	var editeur := Engine.get_singleton("EditorInterface")
+	var carte := get_parent() as Node3D
+	if editeur == null or editeur.call("get_edited_scene_root") != carte:
+		return
+	var modifie := false
+	for marqueur in marqueurs():
+		# Ne pas toucher aux marqueurs internes d'une scène instanciée.
+		if marqueur.owner != carte:
+			continue
+		var cible: Vector3 = marqueur.position_alignee(carte, dimensions())
+		if not cible.is_equal_approx(marqueur.position):
+			marqueur.position = cible
+			modifie = true
+	if modifie:
+		editeur.call("mark_scene_as_unsaved")
+
+
+func generer_carte() -> void:
+	if not Engine.is_editor_hint() or not is_inside_tree():
+		return
+	var editeur := Engine.get_singleton("EditorInterface")
+	var carte := get_parent() as Node3D
+	if editeur == null or editeur.call("get_edited_scene_root") != carte:
+		push_warning("Ouvrir directement la scène de la carte avant de la générer.")
+		return
+	# Lire les exports via get pour tolérer un rechargement à chaud.
+	var nom := str(get("nom_carte")) if get("nom_carte") != null else ""
+	var zone := str(get("zone_carte")) if get("zone_carte") != null else ""
+	var coordonnees: Variant = get("coordonnees_monde")
+	if not coordonnees is Vector2i:
+		push_warning("Renseigner Coordonnees Monde (X et Y).")
+		return
+	var resultat := GENERATION.construire(self, carte.scene_file_path, nom, zone, coordonnees)
+	if not resultat["erreurs"].is_empty():
+		push_warning("Génération annulée : corriger les problèmes ci-dessous.")
+		for erreur in resultat["erreurs"]:
+			push_warning(erreur)
+		return
+	if _aide_active(get("alignement_auto")):
+		aligner_marqueurs()
+	# Les données pointent toujours sur la dernière version sauvegardée.
+	var erreur_scene: Error = editeur.call("save_scene")
+	if erreur_scene != OK:
+		push_error("La scène n'a pas pu être sauvegardée : " + error_string(erreur_scene))
+		return
+	var erreur := GENERATION.enregistrer(resultat)
+	if erreur != OK:
+		push_error("Échec de la génération .tres : " + error_string(erreur))
+		return
+	var filesystem = editeur.call("get_resource_filesystem")
+	if filesystem != null:
+		filesystem.scan()
+	print("Carte générée : %s | %s | %s | %d × %d." % [
+		resultat["chemin"], nom, str(coordonnees), dimensions().x, dimensions().y
+	])
+	print("Prête pour l'intégration au monde. Les cartes de donnees/monde n'ont pas été modifiées.")
 
 
 func aligner_obstacles() -> void:
@@ -195,7 +356,7 @@ func aligner_obstacles() -> void:
 	var cibles: Array[Node3D] = []
 	var positions: Array[Vector3] = []
 	for enfant in conteneur.get_children():
-		if not enfant is Node3D:
+		if not enfant is Node3D or enfant is MARQUEUR:
 			continue
 		var objet := enfant as Node3D
 		var rect := rectangle_obstacle(objet)
@@ -224,13 +385,17 @@ func _materiau(couleur: Color) -> StandardMaterial3D:
 	return mat
 
 
-func afficher_aide(grille_visible: bool, obstacles_visibles: bool) -> void:
+func afficher_aide(grille_visible: bool, obstacles_visibles: bool,
+		marqueurs_visibles := false, placements_seuls := false, analyse: Dictionary = {}) -> void:
 	var cellules := empreintes() if obstacles_visibles else {}
 	var taille := dimensions()
 	var eaux := empreintes_eau() if obstacles_visibles else {}
 	for c in cellules:
 		eaux.erase(c)
-	var etat := [taille, grille_visible, obstacles_visibles, cellules, eaux]
+	if marqueurs_visibles and analyse.is_empty():
+		analyse = analyser_marqueurs()
+	var etat := [taille, grille_visible, obstacles_visibles, cellules, eaux,
+		marqueurs_visibles, placements_seuls, analyse if marqueurs_visibles else {}]
 	if etat == _etat_aide and is_instance_valid(_aide):
 		return
 	_etat_aide = etat
@@ -240,7 +405,7 @@ func afficher_aide(grille_visible: bool, obstacles_visibles: bool) -> void:
 		_aide.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_aide)
 		# Aucun owner : l'aide ne sera jamais sauvegardée dans la scène.
-	_aide.visible = grille_visible or obstacles_visibles
+	_aide.visible = grille_visible or obstacles_visibles or marqueurs_visibles
 	var mesh := ImmediateMesh.new()
 	if grille_visible:
 		mesh.surface_begin(Mesh.PRIMITIVE_LINES, _materiau(Color(0.38, 0.85, 0.92, 0.65)))
@@ -280,4 +445,30 @@ func afficher_aide(grille_visible: bool, obstacles_visibles: bool) -> void:
 				for sommet in [a, b, e, a, e, d]:
 					mesh.surface_add_vertex(sommet)
 			mesh.surface_end()
+	if marqueurs_visibles:
+		_dessiner_cases(mesh, analyse["allies"], Color(0.19, 0.33, 1.0, 0.68), 0.054)
+		_dessiner_cases(mesh, analyse["ennemis"], Color(0.98, 0.12, 0.22, 0.68), 0.054)
+		if not placements_seuls:
+			_dessiner_cases(mesh, analyse["sorties"], Color(0.34, 0.96, 0.48, 0.7), 0.054)
+			_dessiner_cases(mesh, analyse["invalides"].keys(), Color(1.0, 0.79, 0.06, 0.78), 0.060)
+			if analyse["arrivee_valide"]:
+				_dessiner_cases(mesh, [analyse["arrivee"]], Color(1.0, 0.82, 0.22, 0.95), 0.067, 0.26)
 	_aide.mesh = mesh
+
+
+func _dessiner_cases(mesh: ImmediateMesh, cellules: Array, couleur: Color,
+		niveau: float, rayon := 0.46) -> void:
+	if cellules.is_empty():
+		return
+	var taille := dimensions()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _materiau(couleur))
+	for c in cellules:
+		var p := Vector3(c.x - taille.x / 2.0 + 0.5, niveau, c.y - taille.y / 2.0 + 0.5)
+		var a := p + Vector3(-rayon, 0, -rayon)
+		var b := p + Vector3(rayon, 0, -rayon)
+		var d := p + Vector3(-rayon, 0, rayon)
+		var e := p + Vector3(rayon, 0, rayon)
+		for sommet in [a, b, e, a, e, d]:
+			mesh.surface_add_vertex(sommet)
+	mesh.surface_end()
+

@@ -1,78 +1,625 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://cb1cdjp8apcds"]
 
-[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
-[ext_resource type="Resource" path="res://donnees/monde/bois_picolor/picolor_01.tres" id="2_carte"]
-[ext_resource type="Texture2D" path="res://decor/bois_picolor/sols/picolor_01.png" id="3_sol"]
+[ext_resource type="Script" uid="uid://budyiut74i6yu" path="res://vue/decor_carte_template.gd" id="1_ey0ms"]
+[ext_resource type="Script" uid="uid://r0vmcp2ngjd3" path="res://vue/edition_carte_rang.gd" id="2_pl5a7"]
+[ext_resource type="Texture2D" uid="uid://e0d1tyvl6s03" path="res://decor/bois_picolor/sol_foret.png" id="3_pl4ka"]
+[ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="4_tn87y"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor_mauve.tscn" id="5_ilmrm"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor.tscn" id="6_0urv7"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor_rouge.tscn" id="7_kirb6"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_1.tscn" id="8_ugyvv"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_4.tscn" id="9_n3usr"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/pousses_bleues.tscn" id="10_nucqw"]
+[ext_resource type="Shader" uid="uid://dqe3nlfcdga54" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="11_nch2a"]
+[ext_resource type="Texture2D" uid="uid://1tvfxynnyh1e" path="res://decor/bois_picolor/textures_lumineuses/pousses_bleues.png" id="12_mdaw5"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/mousse_doree.tscn" id="13_vvua8"]
+[ext_resource type="Texture2D" uid="uid://bxtru8c7i7cx2" path="res://decor/bois_picolor/textures_lumineuses/mousse_doree.png" id="14_r5i0u"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/fleurs_mauves.tscn" id="15_ojx7w"]
+[ext_resource type="Texture2D" uid="uid://kig0vfx6tegh" path="res://decor/bois_picolor/textures_lumineuses/fleurs_mauves.png" id="16_2fkuw"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_3.tscn" id="17_mtqw1"]
+[ext_resource type="PackedScene" path="res://cartes/templates/obstacle_multicase.tscn" id="18_f7hkc"]
+[ext_resource type="PackedScene" path="res://decor/eau/eau_editable.tscn" id="19_3jh0o"]
+[ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/sortie_editable.tscn" id="20_jnvfo"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="21_u1n20"]
+[ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/arrivee_joueur.tscn" id="22_6ybiq"]
+[ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/placement_ennemi.tscn" id="23_7j4x8"]
+[ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/placement_allie.tscn" id="24_xxn2l"]
 
-[node name="picolor_01" type="Node3D"]
-script = ExtResource("1_decor")
-carte = ExtResource("2_carte")
-texture_sol = ExtResource("3_sol")
-dimensions_texture = Vector2(24, 24)
-couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
-couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
-couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
-couleur_eau = Color(0.1608, 0.1490, 0.3647, 1)
-couleur_eau_claire = Color(0.2941, 0.7725, 0.7922, 1)
-couleur_lumiere = Color(0.7686, 0.8902, 1.0000, 1)
-couleur_ambiante = Color(0.6078, 0.7373, 0.7922, 1)
-couleur_rocher = Color(0.2039, 0.2902, 0.3216, 1)
-couleur_plante = Color(0.2196, 0.6431, 0.6275, 1)
-couleur_accent = Color(0.7137, 0.4196, 0.8588, 1)
-placements = Array[Dictionary]([
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(-7.500, -5.500), "hauteur": 1.01, "largeur": 1.12, "angle": 21},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-5.500, -3.500), "hauteur": 0.92, "largeur": 1.12, "angle": 300},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-7.500, -2.500), "hauteur": 1.11, "largeur": 1.12, "angle": 310},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(5.500, 0.500), "hauteur": 1.02, "largeur": 1.12, "angle": 120},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(3.500, 2.500), "hauteur": 1.32, "largeur": 1.12, "angle": 120},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-7.500, 3.500), "hauteur": 1.16, "largeur": 1.12, "angle": 185},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-4.500, 3.500), "hauteur": 1.03, "largeur": 1.12, "angle": 352},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(2.500, 3.500), "hauteur": 1.13, "largeur": 1.12, "angle": 261},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(0.500, 4.500), "hauteur": 0.97, "largeur": 1.12, "angle": 201},
-{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(4.500, 4.500), "hauteur": 1.32, "largeur": 1.12, "angle": 45},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-10.500, -5.500), "hauteur": 2.64, "largeur": 1.72, "angle": 95},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(10.500, -5.500), "hauteur": 1.78, "largeur": 1.54, "angle": 287},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-8.500, -10.500), "hauteur": 3.19, "largeur": 1.74, "angle": 315},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-2.500, -10.500), "hauteur": 2.68, "largeur": 2.05, "angle": 55},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-5.500, 8.500), "hauteur": 2.87, "largeur": 2.48, "angle": 88},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(7.500, 6.500), "hauteur": 3.48, "largeur": 2.07, "angle": 284},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-1.500, 10.500), "hauteur": 2.82, "largeur": 1.78, "angle": 239},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-6.500, -11.500), "hauteur": 1.84, "largeur": 1.62, "angle": 266},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(8.500, -7.500), "hauteur": 3.34, "largeur": 1.89, "angle": 300},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-4.500, 10.500), "hauteur": 2.38, "largeur": 1.77, "angle": 348},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-0.500, 12.500), "hauteur": 3.42, "largeur": 2.4, "angle": 304},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-10.500, -3.500), "hauteur": 0.73, "largeur": 1.08, "angle": 12},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-8.500, 5.500), "hauteur": 0.66, "largeur": 1.21, "angle": 298},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-12.500, -2.500), "hauteur": 1.18, "largeur": 0.68, "angle": 351},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-0.500, -11.500), "hauteur": 0.68, "largeur": 1.0, "angle": 136},
-{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(12.500, -2.500), "hauteur": 1.1, "largeur": 0.96, "angle": 302},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(11.500, -0.500), "hauteur": 1.23, "largeur": 1.27, "angle": 76},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-12.500, 2.500), "hauteur": 1.28, "largeur": 1.23, "angle": 326},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(5.500, 7.500), "hauteur": 0.6, "largeur": 1.22, "angle": 255},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-11.500, -7.500), "hauteur": 0.81, "largeur": 1.11, "angle": 99},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-9.500, -9.500), "hauteur": 1.08, "largeur": 0.88, "angle": 273},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(6.500, -8.500), "hauteur": 1.1, "largeur": 1.18, "angle": 214},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(-5.500, -12.500), "hauteur": 0.8, "largeur": 1.09, "angle": 222},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(7.500, -6.500), "hauteur": 0.62, "largeur": 1.03, "angle": 206},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-11.500, -4.500), "hauteur": 0.75, "largeur": 0.93, "angle": 339},
-{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(11.500, -4.500), "hauteur": 0.61, "largeur": 0.65, "angle": 118},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(0.500, -12.500), "hauteur": 0.84, "largeur": 0.99, "angle": 171},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(10.500, -3.500), "hauteur": 0.62, "largeur": 0.76, "angle": 192},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-3.500, -12.500), "hauteur": 1.23, "largeur": 1.17, "angle": 127},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-8.500, -8.500), "hauteur": 0.62, "largeur": 1.02, "angle": 74},
-{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(-11.500, 3.500), "hauteur": 1.05, "largeur": 0.77, "angle": 96},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-10.500, -8.500), "hauteur": 1.24, "largeur": 0.64, "angle": 222},
-{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-3.500, 11.500), "hauteur": 0.7, "largeur": 1.1, "angle": 200},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(10.500, -1.500), "hauteur": 0.74, "largeur": 1.22, "angle": 225},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(-2.500, 12.500), "hauteur": 0.8, "largeur": 1.16, "angle": 198},
-{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(8.500, -5.500), "hauteur": 0.99, "largeur": 1.01, "angle": 313},
-{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-3.500, 9.500), "hauteur": 1.13, "largeur": 0.73, "angle": 136},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(3.655, 1.638), "hauteur": 0.14, "largeur": 0.37, "angle": 288},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(0.537, -2.350), "hauteur": 0.22, "largeur": 0.31, "angle": 310},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-0.650, -2.545), "hauteur": 0.36, "largeur": 0.43, "angle": 22},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-5.525, -9.586), "hauteur": 0.17, "largeur": 0.38, "angle": 138},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-2.572, -6.372), "hauteur": 0.16, "largeur": 0.55, "angle": 17},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(2.544, -3.601), "hauteur": 0.15, "largeur": 0.36, "angle": 189},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-5.406, 6.470), "hauteur": 0.33, "largeur": 0.38, "angle": 288},
-{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-1.549, -3.349), "hauteur": 0.32, "largeur": 0.33, "angle": 333}
-])
+[sub_resource type="ShaderMaterial" id="Material_sol"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_tn87y")
+shader_parameter/sol_texture = ExtResource("3_pl4ka")
+shader_parameter/taille_sol = Vector2(49.399998, 49.399998)
+shader_parameter/dimensions_carte = Vector2(19, 19)
+shader_parameter/mode_tactique = false
+shader_parameter/dimensions_texture = Vector2(24, 24)
+shader_parameter/utiliser_masque = false
+shader_parameter/distance_bordure_max = 8.0
+shader_parameter/couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
+shader_parameter/couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
+shader_parameter/couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
+shader_parameter/largeur_degrade = 2.1
+shader_parameter/intrusion_vegetation = 3.2
+shader_parameter/epaisseur_lignes = 0.026
+
+[sub_resource type="PlaneMesh" id="Plane_sol"]
+resource_local_to_scene = true
+size = Vector2(49.399998, 49.399998)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v5gun"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("11_nch2a")
+shader_parameter/motif = ExtResource("12_mdaw5")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dgavu"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("11_nch2a")
+shader_parameter/motif = ExtResource("14_r5i0u")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_57rcv"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("11_nch2a")
+shader_parameter/motif = ExtResource("14_r5i0u")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yeycp"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("11_nch2a")
+shader_parameter/motif = ExtResource("16_2fkuw")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="Gradient" id="Gradient_couleurs"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.23, 0.85, 1, 1, 1, 0.8, 0.3, 1, 0.75, 0.32, 1, 1, 0.75, 0.32, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="Texture_couleurs"]
+gradient = SubResource("Gradient_couleurs")
+
+[sub_resource type="Gradient" id="Gradient_vie"]
+offsets = PackedFloat32Array(0, 0.18, 0.37, 0.53, 0.74, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0.9, 1, 1, 1, 0.65, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Texture_vie"]
+gradient = SubResource("Gradient_vie")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_2kymr"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 0.12, 0.26, 0.52, 1)
+colors = PackedColorArray(4, 4, 4, 1, 3, 3, 3, 0.95, 1.4, 1.4, 1.4, 0.65, 0.65, 0.65, 0.65, 0.22, 0.2, 0.2, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_halo"]
+gradient = SubResource("Gradient_halo")
+use_hdr = true
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wrp7w"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_eccvj"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_wrp7w")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_b5247"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6q0rb"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_ur2qw"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_6q0rb")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_yenus"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r6pbf"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_kyf8t"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_r6pbf")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ibuia"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p8qsy"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_arqma"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_p8qsy")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_o55fi"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o33aj"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_md2f3"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_o33aj")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="Environment" id="Environment_carte"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.091755, 0.13059, 0.14472, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.65098, 0.78039, 0.83921, 1)
+ambient_light_energy = 0.65
+
+[node name="CarteTemplate" type="Node3D" unique_id=1626807192]
+script = ExtResource("1_ey0ms")
+
+[node name="Edition" type="Node3D" parent="." unique_id=913099891]
+script = ExtResource("2_pl5a7")
+nom_carte = "Clairière luminescente"
+zone_carte = "Bois de Picolor"
+coordonnees_monde = Vector2i(2, 0)
+texture_sol = ExtResource("3_pl4ka")
+
+[node name="Sol" type="MeshInstance3D" parent="." unique_id=1900477102]
+material_override = SubResource("Material_sol")
+cast_shadow = 0
+mesh = SubResource("Plane_sol")
+
+[node name="Bordures" type="Node3D" parent="." unique_id=1802837852]
+
+[node name="champi_picolor_mauve" parent="Bordures" unique_id=1463029060 instance=ExtResource("5_ilmrm")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -10.293647, 0, 5.9187512)
+
+[node name="champi_picolor" parent="Bordures" unique_id=690338555 instance=ExtResource("6_0urv7")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, -15.758535, 0, 2.976574)
+
+[node name="champi_picolor_rouge" parent="Bordures" unique_id=188432770 instance=ExtResource("7_kirb6")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -9.229046, 0, 2.0744615)
+
+[node name="champi_picolor_rouge2" parent="Bordures" unique_id=528878748 instance=ExtResource("7_kirb6")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -8.415106, 0, 4.009007)
+
+[node name="champi_picolor_rouge3" parent="Bordures" unique_id=803880147 instance=ExtResource("7_kirb6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.969921, 0, 2.568965)
+
+[node name="plante_picolor_1" parent="Bordures" unique_id=1370988379 instance=ExtResource("8_ugyvv")]
+transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, -11.313444, 0, -5.187255)
+
+[node name="plante_picolor_2" parent="Bordures" unique_id=1090001158 instance=ExtResource("8_ugyvv")]
+transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, -8.820185, -1.9073486e-06, -9.988945)
+
+[node name="plante_picolor_3" parent="Bordures" unique_id=968203910 instance=ExtResource("8_ugyvv")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -5.7156677, 0, -11.745165)
+
+[node name="plante_picolor_4" parent="Bordures" unique_id=695907039 instance=ExtResource("9_n3usr")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -1.1842833, 0, -13.457527)
+
+[node name="plante_picolor_5" parent="Bordures" unique_id=1539150577 instance=ExtResource("9_n3usr")]
+transform = Transform3D(3.1, 0, 0, 0, 3.1, 0, 0, 0, 3.1, 3.8454833, 0, -12.700367)
+
+[node name="plante_picolor_6" parent="Bordures" unique_id=1159768418 instance=ExtResource("9_n3usr")]
+transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, -0.42390823, 0, -16.771719)
+
+[node name="plante_picolor_7" parent="Bordures" unique_id=234597113 instance=ExtResource("9_n3usr")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 2.9443893, 0, -17.296844)
+
+[node name="plante_picolor_8" parent="Bordures" unique_id=544482403 instance=ExtResource("9_n3usr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72163486, 0, -15.867405)
+
+[node name="plante_picolor_9" parent="Bordures" unique_id=50605203 instance=ExtResource("9_n3usr")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0.96075344, 0, -14.373144)
+
+[node name="plante_picolor_10" parent="Bordures" unique_id=714346967 instance=ExtResource("9_n3usr")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6.34515, 0, -15.152197)
+
+[node name="plante_picolor_11" parent="Bordures" unique_id=449695281 instance=ExtResource("9_n3usr")]
+transform = Transform3D(1.9, 0, 0, 0, 1.9, 0, 0, 0, 1.9, 6.143014, -1.9073486e-06, -12.166006)
+
+[node name="champi_picolor2" parent="Bordures" unique_id=894675246 instance=ExtResource("6_0urv7")]
+transform = Transform3D(0.9, 0, 0, 0, 1.3, 0, 0, 0, 0.9, 14.916, -0.2, 0)
+
+[node name="champi_picolor_mauve2" parent="Bordures" unique_id=414945887 instance=ExtResource("5_ilmrm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.656055, -1.9073486e-06, 1.3988543)
+
+[node name="champi_picolor_mauve3" parent="Bordures" unique_id=236204339 instance=ExtResource("5_ilmrm")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 17.25085, 0, 0)
+
+[node name="champi_picolor3" parent="Bordures" unique_id=868261140 instance=ExtResource("6_0urv7")]
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 16.996689, 0, 0.97647285)
+
+[node name="champi_picolor_rouge4" parent="Bordures" unique_id=1733133253 instance=ExtResource("7_kirb6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.071613, 0, 1.6143475)
+
+[node name="VegetationBasse" type="Node3D" parent="." unique_id=2043690955]
+
+[node name="PoussesBleues" parent="VegetationBasse" unique_id=320489471 instance=ExtResource("10_nucqw")]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 11.0487175, 0, 5.330281)
+material_override = SubResource("ShaderMaterial_v5gun")
+
+[node name="MousseDoree" parent="VegetationBasse" unique_id=3808281 instance=ExtResource("13_vvua8")]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 11.999989, 0, -0.062077522)
+material_override = SubResource("ShaderMaterial_dgavu")
+
+[node name="MousseDoree2" parent="VegetationBasse" unique_id=1861912046 instance=ExtResource("13_vvua8")]
+transform = Transform3D(3.6, 0, 0, 0, 3.6, 0, 0, 0, 3.6, 9.956404, 0, 2.0684261)
+material_override = SubResource("ShaderMaterial_57rcv")
+
+[node name="FleursMauves" parent="VegetationBasse" unique_id=1344947864 instance=ExtResource("15_ojx7w")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 15.113836, 0, -0.5716343)
+material_override = SubResource("ShaderMaterial_yeycp")
+
+[node name="plante_picolor_3" parent="VegetationBasse" unique_id=1874185273 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.795621, -0.21585178, 7.5121613)
+
+[node name="plante_picolor_4" parent="VegetationBasse" unique_id=550431327 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 3.015, -1.0380089, 7.42)
+
+[node name="plante_picolor_5" parent="VegetationBasse" unique_id=1348344448 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1.3, 0, 0, 0, 1, 5.100755, 0, 7.378067)
+
+[node name="plante_picolor_6" parent="VegetationBasse" unique_id=316355429 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.315551, 0, 7.300498)
+
+[node name="plante_picolor_7" parent="VegetationBasse" unique_id=1896727294 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1.5, 0, 0, 0, 1, 6.0948853, 0, 7.7813635)
+
+[node name="plante_picolor_8" parent="VegetationBasse" unique_id=1230892797 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.800446, 0, 8.473375)
+
+[node name="plante_picolor_9" parent="VegetationBasse" unique_id=679203316 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 3.500867, 0, 8.968003)
+
+[node name="plante_picolor_10" parent="VegetationBasse" unique_id=1994374309 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0112224, 0, 8.300549)
+
+[node name="plante_picolor_11" parent="VegetationBasse" unique_id=1309782914 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.084284, 0, 9.386228)
+
+[node name="plante_picolor_12" parent="VegetationBasse" unique_id=1743612111 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1762047, 0, 8.739236)
+
+[node name="plante_picolor_13" parent="VegetationBasse" unique_id=1721604829 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.320255, 0, 9.874921)
+
+[node name="plante_picolor_14" parent="VegetationBasse" unique_id=1282543762 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2954087, 0, 11.399338)
+
+[node name="plante_picolor_15" parent="VegetationBasse" unique_id=1140985407 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.536163, 0, 9.661786)
+
+[node name="plante_picolor_16" parent="VegetationBasse" unique_id=1504884668 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6082764, 0, 10.948114)
+
+[node name="plante_picolor_17" parent="VegetationBasse" unique_id=1950879464 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.886059, 0, 12.771698)
+
+[node name="plante_picolor_18" parent="VegetationBasse" unique_id=1906804302 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.266884, 0, 11.677122)
+
+[node name="plante_picolor_19" parent="VegetationBasse" unique_id=825296319 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.825305, 0, 11.167324)
+
+[node name="plante_picolor_20" parent="VegetationBasse" unique_id=1569440040 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.350503, 0, 12.610973)
+
+[node name="plante_picolor_21" parent="VegetationBasse" unique_id=1766253264 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.520087, 0, 11.9553175)
+
+[node name="plante_picolor_22" parent="VegetationBasse" unique_id=758847143 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.714669, 0, 11.4136095)
+
+[node name="plante_picolor_23" parent="VegetationBasse" unique_id=1302256917 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.72425, 0, 11.331171)
+
+[node name="plante_picolor_24" parent="VegetationBasse" unique_id=1570641062 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.609186, 0, 12.73789)
+
+[node name="plante_picolor_25" parent="VegetationBasse" unique_id=1570096125 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 4.4022737, 0, 10.406135)
+
+[node name="plante_picolor_26" parent="VegetationBasse" unique_id=1678575334 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 6.33909, 0, 12.023722)
+
+[node name="plante_picolor_27" parent="VegetationBasse" unique_id=175512642 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 8.364058, 0, 10.984519)
+
+[node name="plante_picolor_28" parent="VegetationBasse" unique_id=351454961 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5743775, 0, 14.565948)
+
+[node name="plante_picolor_29" parent="VegetationBasse" unique_id=1882579326 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.583958, 0, 14.483509)
+
+[node name="plante_picolor_30" parent="VegetationBasse" unique_id=336404044 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4688945, 0, 15.890228)
+
+[node name="plante_picolor_31" parent="VegetationBasse" unique_id=564737892 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 4.261982, 0, 13.558473)
+
+[node name="plante_picolor_32" parent="VegetationBasse" unique_id=1973523502 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 6.1987987, 0, 15.17606)
+
+[node name="plante_picolor_33" parent="VegetationBasse" unique_id=1464917919 instance=ExtResource("17_mtqw1")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 8.223766, 0, 14.136857)
+
+[node name="Obstacles" type="Node3D" parent="." unique_id=1696443702]
+
+[node name="champi_picolor_mauve2" parent="Obstacles" unique_id=2118662591 instance=ExtResource("5_ilmrm")]
+transform = Transform3D(4.8, 0, 0, 0, 4.8, 0, 0, 0, 4.8, -7.9883957, 0, 2.8416238)
+
+[node name="ObstacleMulticase" parent="Obstacles" unique_id=1524887742 instance=ExtResource("18_f7hkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57604694, 0, -0.60308933)
+cases_x = 4
+
+[node name="Eau" type="Node3D" parent="." unique_id=1878994518]
+
+[node name="Bassin" parent="Eau" unique_id=191808970 instance=ExtResource("19_3jh0o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4408598, 0, -13.675404)
+longueur_cases = 10
+decoratif = true
+
+[node name="Bassin2" parent="Eau" unique_id=285387977 instance=ExtResource("19_3jh0o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7626553, 0, 5.3979597)
+largeur_cases = 7
+
+[node name="Bassin3" parent="Eau" unique_id=811954668 instance=ExtResource("19_3jh0o")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.740982, 0, 13.39218)
+largeur_cases = 2
+longueur_cases = 3
+decoratif = true
+intensite_brume = 0.35
+
+[node name="Sorties" type="Node3D" parent="." unique_id=1865825785]
+
+[node name="Sortie" parent="Sorties" unique_id=1765459853 instance=ExtResource("20_jnvfo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -9)
+cote = 1
+largeur_sortie = 6
+
+[node name="Sortie2" parent="Sorties" unique_id=709921761 instance=ExtResource("20_jnvfo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
+cote = 2
+largeur_sortie = 5
+
+[node name="Sortie3" parent="Sorties" unique_id=1098950493 instance=ExtResource("20_jnvfo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 9)
+cote = 3
+largeur_sortie = 6
+
+[node name="Sortie4" parent="Sorties" unique_id=121442782 instance=ExtResource("20_jnvfo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
+cote = 4
+largeur_sortie = 5
+
+[node name="Ambiance" type="Node3D" parent="." unique_id=1011830929]
+
+[node name="Lucioles1" parent="Ambiance" unique_id=606122151 instance=ExtResource("21_u1n20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
+process_material = SubResource("ParticleProcessMaterial_2kymr")
+draw_pass_1 = SubResource("QuadMesh_eccvj")
+
+[node name="Lucioles2" parent="Ambiance" unique_id=232931804 instance=ExtResource("21_u1n20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
+process_material = SubResource("ParticleProcessMaterial_b5247")
+draw_pass_1 = SubResource("QuadMesh_ur2qw")
+
+[node name="Lucioles3" parent="Ambiance" unique_id=1472485153 instance=ExtResource("21_u1n20")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7377844, 0, 13.612873)
+process_material = SubResource("ParticleProcessMaterial_yenus")
+draw_pass_1 = SubResource("QuadMesh_kyf8t")
+
+[node name="Lucioles" parent="Ambiance" unique_id=2140324740 instance=ExtResource("21_u1n20")]
+transform = Transform3D(2.3, 0, 0, 0, 2.3, 0, 0, 0, 2.3, 1.069839, 0, -12.897329)
+process_material = SubResource("ParticleProcessMaterial_ibuia")
+draw_pass_1 = SubResource("QuadMesh_arqma")
+
+[node name="Lucioles4" parent="Ambiance" unique_id=1418332758 instance=ExtResource("21_u1n20")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 6.828409, 0, 11.828963)
+process_material = SubResource("ParticleProcessMaterial_o55fi")
+draw_pass_1 = SubResource("QuadMesh_md2f3")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=292978130]
+transform = Transform3D(0.70710677, -0.4082483, 0.57735026, 0, 0.81649655, 0.5773503, -0.70710677, -0.4082483, 0.57735026, 28, 28, 28)
+environment = SubResource("Environment_carte")
+projection = 1
+size = 17.513435
+
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=1130967726]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+light_color = Color(1, 0.9098039, 0.7411765, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="ArriveeJoueur" parent="." unique_id=2001540625 instance=ExtResource("22_6ybiq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="PlacementEnnemi" parent="." unique_id=538826676 instance=ExtResource("23_7j4x8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, -6.5)
+cases_x = 3
+
+[node name="PlacementAllie" parent="." unique_id=2083656993 instance=ExtResource("24_xxn2l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 5.5)
+
+[node name="PlacementAllie2" parent="." unique_id=1318184105 instance=ExtResource("24_xxn2l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 4)
+cases_x = 1
+cases_z = 1
+
+[node name="PlacementAllie4" parent="." unique_id=263401387 instance=ExtResource("24_xxn2l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 3)
+cases_x = 1
+cases_z = 1
+
+[node name="PlacementAllie3" parent="." unique_id=1209902257 instance=ExtResource("24_xxn2l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 0.5)
