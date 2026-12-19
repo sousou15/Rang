@@ -13,8 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://7c381fl7vow0" path="res://decor/bois_picolor/champi_picolor.glb" id="11_2c4qo"]
 [ext_resource type="PackedScene" uid="uid://dsvhds8x7a4ac" path="res://decor/bois_picolor/champi_picolor_mauve.glb" id="12_hf45f"]
 [ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="13_ci1au"]
-[ext_resource type="Shader" uid="uid://8b1dd7g8e2e3" path="res://vue/eau.gdshader" id="14_1i4ra"]
 [ext_resource type="Texture2D" uid="uid://e0d1tyvl6s03" path="res://decor/bois_picolor/sol_foret.png" id="14_i6u37"]
+[ext_resource type="Material" path="res://decor/bois_picolor/eau_picolor_irisee.tres" id="15_g66ik"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="16_g66ik"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/pousses_bleues.tscn" id="17_2c4qo"]
 [ext_resource type="Shader" uid="uid://dqe3nlfcdga54" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="18_hf45f"]
@@ -70,25 +70,6 @@ shader_parameter/epaisseur_lignes = 0.026
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_5we2q"]
 size = Vector2(52, 52)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_ih5a3"]
-frequency = 0.045
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dq365"]
-width = 128
-height = 128
-noise = SubResource("FastNoiseLite_ih5a3")
-seamless = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_c48de"]
-render_priority = 0
-shader = ExtResource("14_1i4ra")
-shader_parameter/couleur_profonde = Color(0.1608, 0.149, 0.3647, 1)
-shader_parameter/couleur_claire = Color(0.2941, 0.7725, 0.7922, 1)
-shader_parameter/bruit = SubResource("NoiseTexture2D_dq365")
-shader_parameter/vitesse = 0.035
-shader_parameter/echelle = 0.35
-shader_parameter/lueur = 0.18
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_4077h"]
 _surfaces = [{
@@ -1210,13 +1191,13 @@ cast_shadow = 0
 mesh = SubResource("PlaneMesh_5we2q")
 
 [node name="Eau" type="MeshInstance3D" parent="." unique_id=1901806484]
-material_override = SubResource("ShaderMaterial_c48de")
+material_override = ExtResource("15_g66ik")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4077h")
 
 [node name="Eau2" type="MeshInstance3D" parent="." unique_id=706016114]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 19.63471, 0, 8.1495)
-material_override = SubResource("ShaderMaterial_c48de")
+material_override = ExtResource("15_g66ik")
 cast_shadow = 0
 mesh = SubResource("ArrayMesh_4077h")
 
