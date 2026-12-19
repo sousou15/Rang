@@ -390,9 +390,9 @@ cote = 2
 largeur_sortie = 10
 
 [node name="Sortie3" parent="Sorties" unique_id=1008999724 instance=ExtResource("16_0fj6x")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 9)
 cote = 3
-largeur_sortie = 10
+largeur_sortie = 6
 
 [node name="Sortie4" parent="Sorties" unique_id=1431026728 instance=ExtResource("16_0fj6x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -3.5)
