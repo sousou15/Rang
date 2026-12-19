@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CarteMonde" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://monde/carte_monde.gd" id="1_carte"]
+
+[resource]
+script = ExtResource("1_carte")
+coordonnees = Vector2i(6, 0)
+zone = "Marais irisés"
+nom = "Les Méandres nacrés"
+plan = "xxxxxxxx......xxxxxx\nxxxxxxx........xxxxx\nxxxxxx.#..#...B.xxxx\nxxxxx.......oooooxxx\nxxxx...#...oooooooxx\nxxx.......ooooooooox\nxx........#ooooooo..\nx...ooo....Booooo...\n...ooooo....BBBB....\n...ooooo..#..BB.....\n..#ooooo............\n.....oo....#........\n.....AA.............\n.....AA.............\nx...AAA.....#.......\nxx...A.............x\nxxx..............#xx\nxxxx.......#...#.xxx\nxxxxx...........xxxx\nxxxxxx.........xxxxx"
+case_arrivee = Vector2i(10, 10)
+scene_decor = "res://cartes/marais_irises/marais_05.tscn"
+sorties_configurees = true
+sorties = Array[Vector2i]([Vector2i(0, 11), Vector2i(0, 12), Vector2i(0, 13), Vector2i(7, 19), Vector2i(8, 19), Vector2i(9, 19)])

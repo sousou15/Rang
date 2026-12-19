@@ -1,0 +1,6 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+flambeur : hauteur 1.50 m
+picolor : hauteur 1.50 m
+picolor2 : hauteur 1.50 m
+OK Combat sur le Pont des Reflets, même plan et décor, 3 combattants.

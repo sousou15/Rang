@@ -1,0 +1,78 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
+[ext_resource type="Resource" path="res://donnees/monde/bois_picolor/picolor_01.tres" id="2_carte"]
+[ext_resource type="Texture2D" path="res://decor/bois_picolor/sols/picolor_01.png" id="3_sol"]
+
+[node name="picolor_01" type="Node3D"]
+script = ExtResource("1_decor")
+carte = ExtResource("2_carte")
+texture_sol = ExtResource("3_sol")
+dimensions_texture = Vector2(24, 24)
+couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
+couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
+couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
+couleur_eau = Color(0.1608, 0.1490, 0.3647, 1)
+couleur_eau_claire = Color(0.2941, 0.7725, 0.7922, 1)
+couleur_lumiere = Color(0.7686, 0.8902, 1.0000, 1)
+couleur_ambiante = Color(0.6078, 0.7373, 0.7922, 1)
+couleur_rocher = Color(0.2039, 0.2902, 0.3216, 1)
+couleur_plante = Color(0.2196, 0.6431, 0.6275, 1)
+couleur_accent = Color(0.7137, 0.4196, 0.8588, 1)
+placements = Array[Dictionary]([
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(-7.500, -5.500), "hauteur": 1.01, "largeur": 1.12, "angle": 21},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-5.500, -3.500), "hauteur": 0.92, "largeur": 1.12, "angle": 300},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-7.500, -2.500), "hauteur": 1.11, "largeur": 1.12, "angle": 310},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(5.500, 0.500), "hauteur": 1.02, "largeur": 1.12, "angle": 120},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(3.500, 2.500), "hauteur": 1.32, "largeur": 1.12, "angle": 120},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-7.500, 3.500), "hauteur": 1.16, "largeur": 1.12, "angle": 185},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(-4.500, 3.500), "hauteur": 1.03, "largeur": 1.12, "angle": 352},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(2.500, 3.500), "hauteur": 1.13, "largeur": 1.12, "angle": 261},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(0.500, 4.500), "hauteur": 0.97, "largeur": 1.12, "angle": 201},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(4.500, 4.500), "hauteur": 1.32, "largeur": 1.12, "angle": 45},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-10.500, -5.500), "hauteur": 2.64, "largeur": 1.72, "angle": 95},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(10.500, -5.500), "hauteur": 1.78, "largeur": 1.54, "angle": 287},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-8.500, -10.500), "hauteur": 3.19, "largeur": 1.74, "angle": 315},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-2.500, -10.500), "hauteur": 2.68, "largeur": 2.05, "angle": 55},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-5.500, 8.500), "hauteur": 2.87, "largeur": 2.48, "angle": 88},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(7.500, 6.500), "hauteur": 3.48, "largeur": 2.07, "angle": 284},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-1.500, 10.500), "hauteur": 2.82, "largeur": 1.78, "angle": 239},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-6.500, -11.500), "hauteur": 1.84, "largeur": 1.62, "angle": 266},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(8.500, -7.500), "hauteur": 3.34, "largeur": 1.89, "angle": 300},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_rouge.glb", "pos": Vector2(-4.500, 10.500), "hauteur": 2.38, "largeur": 1.77, "angle": 348},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor.glb", "pos": Vector2(-0.500, 12.500), "hauteur": 3.42, "largeur": 2.4, "angle": 304},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-10.500, -3.500), "hauteur": 0.73, "largeur": 1.08, "angle": 12},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-8.500, 5.500), "hauteur": 0.66, "largeur": 1.21, "angle": 298},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-12.500, -2.500), "hauteur": 1.18, "largeur": 0.68, "angle": 351},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-0.500, -11.500), "hauteur": 0.68, "largeur": 1.0, "angle": 136},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(12.500, -2.500), "hauteur": 1.1, "largeur": 0.96, "angle": 302},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(11.500, -0.500), "hauteur": 1.23, "largeur": 1.27, "angle": 76},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-12.500, 2.500), "hauteur": 1.28, "largeur": 1.23, "angle": 326},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(5.500, 7.500), "hauteur": 0.6, "largeur": 1.22, "angle": 255},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-11.500, -7.500), "hauteur": 0.81, "largeur": 1.11, "angle": 99},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-9.500, -9.500), "hauteur": 1.08, "largeur": 0.88, "angle": 273},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(6.500, -8.500), "hauteur": 1.1, "largeur": 1.18, "angle": 214},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(-5.500, -12.500), "hauteur": 0.8, "largeur": 1.09, "angle": 222},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(7.500, -6.500), "hauteur": 0.62, "largeur": 1.03, "angle": 206},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-11.500, -4.500), "hauteur": 0.75, "largeur": 0.93, "angle": 339},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(11.500, -4.500), "hauteur": 0.61, "largeur": 0.65, "angle": 118},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(0.500, -12.500), "hauteur": 0.84, "largeur": 0.99, "angle": 171},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(10.500, -3.500), "hauteur": 0.62, "largeur": 0.76, "angle": 192},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-3.500, -12.500), "hauteur": 1.23, "largeur": 1.17, "angle": 127},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-8.500, -8.500), "hauteur": 0.62, "largeur": 1.02, "angle": 74},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor_2.glb", "pos": Vector2(-11.500, 3.500), "hauteur": 1.05, "largeur": 0.77, "angle": 96},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-10.500, -8.500), "hauteur": 1.24, "largeur": 0.64, "angle": 222},
+{"role": "bordure", "type": "champi", "modele": "res://decor/bois_picolor/champi_picolor_mauve.glb", "pos": Vector2(-3.500, 11.500), "hauteur": 0.7, "largeur": 1.1, "angle": 200},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(10.500, -1.500), "hauteur": 0.74, "largeur": 1.22, "angle": 225},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(-2.500, 12.500), "hauteur": 0.8, "largeur": 1.16, "angle": 198},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_picolor/rocher_picolor.glb", "pos": Vector2(8.500, -5.500), "hauteur": 0.99, "largeur": 1.01, "angle": 313},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-3.500, 9.500), "hauteur": 1.13, "largeur": 0.73, "angle": 136},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(3.655, 1.638), "hauteur": 0.14, "largeur": 0.37, "angle": 288},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(0.537, -2.350), "hauteur": 0.22, "largeur": 0.31, "angle": 310},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-0.650, -2.545), "hauteur": 0.36, "largeur": 0.43, "angle": 22},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-5.525, -9.586), "hauteur": 0.17, "largeur": 0.38, "angle": 138},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_4.glb", "pos": Vector2(-2.572, -6.372), "hauteur": 0.16, "largeur": 0.55, "angle": 17},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_1.glb", "pos": Vector2(2.544, -3.601), "hauteur": 0.15, "largeur": 0.36, "angle": 189},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_2.glb", "pos": Vector2(-5.406, 6.470), "hauteur": 0.33, "largeur": 0.38, "angle": 288},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_picolor/plante_picolor_3.glb", "pos": Vector2(-1.549, -3.349), "hauteur": 0.32, "largeur": 0.33, "angle": 333}
+])

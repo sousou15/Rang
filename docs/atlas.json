@@ -1,0 +1,2059 @@
+[
+  {
+    "id": "picolor_01",
+    "zone": "Bois de Picolor",
+    "name": "Lisière luminescente",
+    "world": [
+      2,
+      0
+    ],
+    "profile": "pool",
+    "central": false,
+    "plan": "xxx...........xxxxxx\nxx.............xxxxx\nx........oo.....xxxx\n........ooo......xxx\n..#....oooo.......xx\n........ooooo......x\n....#....ooo........\n..#.A...............\n..AAAA.........B....\n.....AA.......BBB...\n.....A.......BB#B...\n..............B.....\n.............#......\nx.#..#......#.......\nxx........#...#...xx\nxxx..............xxx\nxxxx............xxxx\nxxxxx..........xxxxx\nxxxxxx........xxxxxx\nxxxxxxx.......xxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 10,
+    "water": 17,
+    "free": 292,
+    "scene": "res://cartes/bois_picolor/picolor_01.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_01.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_01.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 55
+  },
+  {
+    "id": "picolor_02",
+    "zone": "Bois de Picolor",
+    "name": "Clairière des spores",
+    "world": [
+      3,
+      0
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxxx...........xxxxx\nxxx.............xxxx\nxx...............xxx\nx.................xx\n...................x\n....................\n..#A.#..............\n..AA................\n..AAA...............\n..AA................\n...............BB...\n.....#........BBBB..\n...............BB...\n....................\n................#...\nx...................\nxx...........#......\nxxx.................\nxxxx...............x\nxxxxx.............xx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        19,
+        9
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 5,
+    "water": 0,
+    "free": 352,
+    "scene": "res://cartes/bois_picolor/picolor_02.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_02.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_02.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 27
+  },
+  {
+    "id": "picolor_03",
+    "zone": "Bois de Picolor",
+    "name": "Sous-bois des lianes",
+    "world": [
+      2,
+      1
+    ],
+    "profile": "diagonal",
+    "central": false,
+    "plan": "xxxxx............xxx\nxxxx..............xx\nxxx................x\nxx..................\nx....#....#......#..\n.....#........#.....\n.....#..............\n.............#......\n...AA..##......B....\n..AAAA.##.....BB....\n..#AA..##....BBBB...\n..............B.....\n...........#..#.....\nx........#..........\nxx................xx\nxxx#......#......xxx\nxxxx.#..........xxxx\nxxxxx..........xxxxx\nxxxxxx........xxxxxx\nxxxxxxx.......xxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        11,
+        0
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 20,
+    "water": 0,
+    "free": 305,
+    "scene": "res://cartes/bois_picolor/picolor_03.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_03.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_03.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 80
+  },
+  {
+    "id": "picolor_04",
+    "zone": "Bois de Picolor",
+    "name": "Îlot des racines",
+    "world": [
+      3,
+      1
+    ],
+    "profile": "central",
+    "central": true,
+    "plan": "xxxxxxx.......xxxxxx\nxxxxxxx........xxxxx\nxxxxxx..........xxxx\nxxxxx............xxx\nxxxx..............xx\nxxx..........BB....x\nxx..........BBBB....\nx........#...BB.....\n.....#..............\n..........####......\n.........#####......\n.....A...#####......\n.....AA..####.#.....\n.....AA............x\nxxx.AA............xx\nxxxx.A........#..xxx\nxxxxx...........xxxx\nxxxxxx.........xxxxx\nxxxxxxx.......xxxxxx\nxxxxxxx......xxxxxxx",
+    "spawn": [
+      8,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        19,
+        9
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 22,
+    "water": 0,
+    "free": 262,
+    "scene": "res://cartes/bois_picolor/picolor_04.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_04.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_04.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 77
+  },
+  {
+    "id": "picolor_05",
+    "zone": "Bois de Picolor",
+    "name": "Le Lacet des spores",
+    "world": [
+      2,
+      -1
+    ],
+    "profile": "corridor",
+    "central": false,
+    "plan": "xxx.......xxxxxxxxxx\nxx........xxxxxxxxxx\nx.........xxxxxxxxxx\n................xxxx\n.....#####.......xxx\n....A#####........xx\n...AAAA............x\n....AA..............\n.....A..............\n....................\n..............B.....\n.............BB.....\n..........#####.....\n..........#####.....\n............BBBB....\nx.............B....x\nxx................xx\nxxx..............xxx\nxxxx............xxxx\nxxxxx..........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 20,
+    "water": 0,
+    "free": 304,
+    "scene": "res://cartes/bois_picolor/picolor_05.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_05.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_05.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 73
+  },
+  {
+    "id": "picolor_06",
+    "zone": "Bois de Picolor",
+    "name": "Ruisseau des Picolors",
+    "world": [
+      3,
+      -1
+    ],
+    "profile": "river",
+    "central": false,
+    "plan": "xxx.......ooo.xxxxxx\nxx........ooo..xxxxx\nx.......#.ooo...xxxx\n..........ooo....xxx\n..........ooo..#..xx\n.....#....ooo......x\n...A#...............\n..AA..#.............\n..AAA...#...........\n..AA......ooo...B...\n..........ooo..BB...\n..........ooo.#BBB..\n..........ooo..BB...\n..........ooo.......\nxxx...#...ooo......x\nxxxx......ooo...#.xx\nxxxxx.....ooo....xxx\nxxxxxx....ooo...xxxx\nxxxxxxx...ooo..xxxxx\nxxxxxxx...ooo.xxxxxx",
+    "spawn": [
+      9,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        19
+      ]
+    ],
+    "bridge": [
+      [
+        10,
+        6
+      ],
+      [
+        10,
+        7
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        11,
+        6
+      ],
+      [
+        11,
+        7
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        12,
+        6
+      ],
+      [
+        12,
+        7
+      ],
+      [
+        12,
+        8
+      ]
+    ],
+    "obstacles": 9,
+    "water": 51,
+    "free": 260,
+    "scene": "res://cartes/bois_picolor/picolor_06.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_06.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_06.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 51
+  },
+  {
+    "id": "picolor_07",
+    "zone": "Bois de Picolor",
+    "name": "Prairie des lucioles",
+    "world": [
+      4,
+      0
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxx...............xx\nxx.................x\nx...................\n....................\n...............#....\n...A#...............\n..AAA...............\n....................\n.....A..............\n....................\n..AA...........BB...\n...A..........BBBB..\n...............BB...\n...............#....\n....................\nx...................\nxx..................\nxxx.........#.......\nxxxx...............x\nxxxxx.............xx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        11,
+        19
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 4,
+    "water": 0,
+    "free": 369,
+    "scene": "res://cartes/bois_picolor/picolor_07.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_07.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_07.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 25
+  },
+  {
+    "id": "picolor_08",
+    "zone": "Bois de Picolor",
+    "name": "Les Petites Frondes",
+    "world": [
+      2,
+      2
+    ],
+    "profile": "edge",
+    "central": false,
+    "plan": "xxx...........xxxxxx\nxx............xxxxxx\nx....#.........xxxxx\n................xxxx\n.......#.........xxx\n.............BB...xx\n...##.......BBBB...x\n...##........BB.....\n...##...............\n....................\n....................\n....................\n....AA..............\n...AAAA.............\n....AA.##.......#...\n.......##..........x\nx......##.........xx\nxx...............xxx\nxxx..xxxxxx.....xxxx\nxxxx.xxxxxx....xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 15,
+    "water": 0,
+    "free": 315,
+    "scene": "res://cartes/bois_picolor/picolor_08.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_08.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_08.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 72
+  },
+  {
+    "id": "picolor_09",
+    "zone": "Bois de Picolor",
+    "name": "La Fracture bleue",
+    "world": [
+      3,
+      2
+    ],
+    "profile": "diagonal",
+    "central": false,
+    "plan": "xxxxxxx......xxxxxxx\nxxxxxxx......xxxxxxx\nxxxxxx.......xxxxxxx\nxxxxx............xxx\nxxxx..............xx\nxxx................x\nxx....#.............\nx.....#......#......\n...AA.....#.........\n..AAAA....#...BB....\n...AA.....#..BBBB...\n.......#......BB....\n..............##....\n............#.##....\n..............##....\n....................\nx....#.........#...x\nxx#...............xx\nxxx..............xxx\nxxxx............xxxx",
+    "spawn": [
+      9,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 17,
+    "water": 0,
+    "free": 301,
+    "scene": "res://cartes/bois_picolor/picolor_09.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_09.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_09.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb"
+    ],
+    "props": 62
+  },
+  {
+    "id": "picolor_10",
+    "zone": "Bois de Picolor",
+    "name": "Le Pont des Reflets",
+    "world": [
+      4,
+      1
+    ],
+    "profile": "river",
+    "central": false,
+    "plan": "xxxx....o...xxxxxxxx\nxxx.....o....xxxxxxx\nxx......o.....xxxxxx\nx.......o......xxxxx\n........o.......xxxx\n...A....ooo......xxx\n..AAA...ooo.#....#xx\n........ooo........x\n.....A......#.......\n....................\n..AA#.........B.....\n...A....ooo..BB.....\n........ooo..#BBBB..\n...#....ooo.....B..x\nx.......ooo#......xx\nxx......ooo....#.xxx\nxxx...#.ooo.....xxxx\nxxxx#...ooo....xxxxx\nxxxxx...ooo...xxxxxx\nxxxxxx..ooo..xxxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [
+      [
+        8,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        10,
+        9
+      ],
+      [
+        10,
+        10
+      ]
+    ],
+    "obstacles": 10,
+    "water": 41,
+    "free": 254,
+    "scene": "res://cartes/bois_picolor/picolor_10.tscn",
+    "resource": "res://donnees/monde/bois_picolor/picolor_10.tres",
+    "texture": "res://decor/bois_picolor/sols/picolor_10.png",
+    "models": [
+      "res://decor/bois_picolor/champi_picolor.glb",
+      "res://decor/bois_picolor/champi_picolor_mauve.glb",
+      "res://decor/bois_picolor/champi_picolor_rouge.glb",
+      "res://decor/bois_picolor/plante_picolor_1.glb",
+      "res://decor/bois_picolor/plante_picolor_2.glb",
+      "res://decor/bois_picolor/plante_picolor_3.glb",
+      "res://decor/bois_picolor/plante_picolor_4.glb",
+      "res://decor/bois_picolor/rocher_picolor.glb",
+      "res://decor/bois_picolor/rocher_picolor_2.glb",
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb"
+    ],
+    "props": 55
+  },
+  {
+    "id": "marais_01",
+    "zone": "Marais irisés",
+    "name": "Les Berges irisées",
+    "world": [
+      5,
+      1
+    ],
+    "profile": "pool",
+    "central": false,
+    "plan": "xxx...........xxxxxx\nxx.............xxxxx\nx...............xxxx\n....#............xxx\n..................xx\n.............BB..#.x\n....#.......BBBB....\n......#......BB..#..\n....................\n.....A...........#..\n.....A..............\n.....oA..#..........\nx.AAoooA............\nxxAoooooA.#.#.......\nxxxooooo...........x\nxxxxoooo..........xx\nxxxxxoo..........xxx\nxxxxxx..........xxxx\nxxxxxxx........xxxxx\nxxxxxxxx......xxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 9,
+    "water": 20,
+    "free": 287,
+    "scene": "res://cartes/marais_irises/marais_01.tscn",
+    "resource": "res://donnees/monde/marais_irises/marais_01.tres",
+    "texture": "res://decor/marais_irises/sols/marais_01.png",
+    "models": [
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/plante_marais_2.glb",
+      "res://decor/marais_irises/rocher_marais_1.glb",
+      "res://decor/marais_irises/rocher_marais_2.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb"
+    ],
+    "props": 59
+  },
+  {
+    "id": "marais_02",
+    "zone": "Marais irisés",
+    "name": "Le Delta des roseaux",
+    "world": [
+      6,
+      1
+    ],
+    "profile": "river",
+    "central": false,
+    "plan": "xxxxxxx.......xxxxxx\nxxxxxxx........xxxxx\nxxxxxx..........xxxx\nxxxxx.........#..xxx\nxxxx#.............xx\nxxx....ooo.........x\nxx.A................\nx.AA................\n..AAA........#......\n..AA...ooo..........\n.......ooo.....BBB..\n.......ooo.#..#BB#..\n.......ooo.....BB..x\n.....#.ooo......B.xx\n.......ooo.#.....xxx\nx............#..xxxx\nxx#............xxxxx\nxxx...........xxxxxx\nxxxx.........xxxxxxx\nxxxxx.......xxxxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        19,
+        9
+      ]
+    ],
+    "bridge": [
+      [
+        7,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        8,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        9,
+        7
+      ],
+      [
+        9,
+        8
+      ]
+    ],
+    "obstacles": 10,
+    "water": 21,
+    "free": 262,
+    "scene": "res://cartes/marais_irises/marais_02.tscn",
+    "resource": "res://donnees/monde/marais_irises/marais_02.tres",
+    "texture": "res://decor/marais_irises/sols/marais_02.png",
+    "models": [
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/plante_marais_2.glb",
+      "res://decor/marais_irises/rocher_marais_1.glb",
+      "res://decor/marais_irises/rocher_marais_2.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb"
+    ],
+    "props": 57
+  },
+  {
+    "id": "marais_03",
+    "zone": "Marais irisés",
+    "name": "Les Rives d'ambre",
+    "world": [
+      6,
+      2
+    ],
+    "profile": "edge",
+    "central": false,
+    "plan": "xxxxxxx......xxxxxxx\nxxxxxx........xxxxxx\nxxxxx..........xxxxx\nxxxx............xxxx\nxxx..............xxx\nxx...........BB...xx\nx..##.......BBBB...x\n...##........BB.....\n....................\n....................\n....................\n....................\n....AA............xx\n...AAAA.........##xx\nx...AA..........##xx\nxx..............##.x\nxxx.....##.........x\nxxxx....##.......xxx\nxxxxx...........xxxx\nxxxxxx.........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 14,
+    "water": 0,
+    "free": 289,
+    "scene": "res://cartes/marais_irises/marais_03.tscn",
+    "resource": "res://donnees/monde/marais_irises/marais_03.tres",
+    "texture": "res://decor/marais_irises/sols/marais_03.png",
+    "models": [
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/plante_marais_2.glb",
+      "res://decor/marais_irises/rocher_marais_1.glb",
+      "res://decor/marais_irises/rocher_marais_2.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb",
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb"
+    ],
+    "props": 52
+  },
+  {
+    "id": "marais_04",
+    "zone": "Marais irisés",
+    "name": "L'Île aux iris",
+    "world": [
+      5,
+      0
+    ],
+    "profile": "central_pool",
+    "central": true,
+    "plan": "xxxxxx.......xxxxxxx\nxxxxx.........xxxxxx\nxxxx.....ooo...xxxxx\nxxx.....ooooo...xxxx\nxx.....ooooooo...xxx\nx.......oooooBB...xx\n.....#...oooBBBB...x\n.............BB.....\n....................\n....................\n........####........\n.......#####........\n....AA.####..oo.....\n...AAAA####.ooo.....\n....AA.....ooooooo..\n..............ooo...\n....#.........oo...x\nx.................xx\nxx...............xxx\nxxx.............xxxx",
+    "spawn": [
+      10,
+      9
+    ],
+    "exits": [
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 19,
+    "water": 40,
+    "free": 276,
+    "scene": "res://cartes/marais_irises/marais_04.tscn",
+    "resource": "res://donnees/monde/marais_irises/marais_04.tres",
+    "texture": "res://decor/marais_irises/sols/marais_04.png",
+    "models": [
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/plante_marais_2.glb",
+      "res://decor/marais_irises/rocher_marais_1.glb",
+      "res://decor/marais_irises/rocher_marais_2.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb"
+    ],
+    "props": 72
+  },
+  {
+    "id": "marais_05",
+    "zone": "Marais irisés",
+    "name": "Les Méandres nacrés",
+    "world": [
+      6,
+      0
+    ],
+    "profile": "pool",
+    "central": false,
+    "plan": "xxxxxxxx......xxxxxx\nxxxxxxx........xxxxx\nxxxxxx.#..#...B.xxxx\nxxxxx.......oooooxxx\nxxxx...#...oooooooxx\nxxx.......ooooooooox\nxx........#ooooooo..\nx...ooo....Booooo...\n...ooooo....BBBB....\n...ooooo..#..BB.....\n..#ooooo............\n.....oo....#........\n.....AA.............\n.....AA.............\nx...AAA.....#.......\nxx...A.............x\nxxx..............#xx\nxxxx.......#...#.xxx\nxxxxx...........xxxx\nxxxxxx.........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        19
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 11,
+    "water": 53,
+    "free": 243,
+    "scene": "res://cartes/marais_irises/marais_05.tscn",
+    "resource": "res://donnees/monde/marais_irises/marais_05.tres",
+    "texture": "res://decor/marais_irises/sols/marais_05.png",
+    "models": [
+      "res://decor/marais_irises/plante_marais_1.glb",
+      "res://decor/marais_irises/plante_marais_2.glb",
+      "res://decor/marais_irises/rocher_marais_1.glb",
+      "res://decor/marais_irises/rocher_marais_2.glb",
+      "res://decor/marais_irises/roseau_marais_1.glb",
+      "res://decor/marais_irises/roseau_marais_2.glb"
+    ],
+    "props": 56
+  },
+  {
+    "id": "ambre_01",
+    "zone": "Plaines d'ambre",
+    "name": "La Savane des braises",
+    "world": [
+      7,
+      1
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxxx..............xx\nxxx................x\nxx#....#............\nx..........#........\n....................\n...A................\n..AAA.......#.......\n....................\n.....A..............\n....................\n..AA..........B.....\n...A.........BB.....\n..............BBBB..\n................B...\n........#...........\nx...................\nxx............#.....\nxxx.................\nxxxx...............x\nxxxxx.............xx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 6,
+    "water": 0,
+    "free": 363,
+    "scene": "res://cartes/plaines_ambre/ambre_01.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_01.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_01.png",
+    "models": [
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 34
+  },
+  {
+    "id": "ambre_02",
+    "zone": "Plaines d'ambre",
+    "name": "Les Grandes Herbes",
+    "world": [
+      8,
+      1
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxxx.............xxx\nxxx...............xx\nxx.................x\nx...................\n....................\n........#...........\n...A.#..............\n..AAA...............\n..AAAA..............\n................B...\n..............BBBB..\n.............BB.....\n....#.........B.....\n....................\n....................\n....................\nx...#.........#.....\nxx.................x\nxxx...............xx\nxxxx.............xxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 5,
+    "water": 0,
+    "free": 363,
+    "scene": "res://cartes/plaines_ambre/ambre_02.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_02.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_02.png",
+    "models": [
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 27
+  },
+  {
+    "id": "ambre_03",
+    "zone": "Plaines d'ambre",
+    "name": "La Crête d'ocre",
+    "world": [
+      9,
+      1
+    ],
+    "profile": "diagonal",
+    "central": false,
+    "plan": "xxxxx.......xxxxxxxx\nxxxx........xxxxxxxx\nxxx......A..xxxxxxxx\nxx....#.AA..xxxxxxxx\nx.#....AAAA#....xxxx\n........#A.......xxx\n......#...........xx\n......#.............\n......#.............\n....................\n.........#..........\n.........#.....#....\n...............#...x\n..........B...#...xx\nx........BBB#....xxx\nxx........BB....xxxx\nxxx.......B....xxxxx\nxxxx......B...xxxxxx\nxxxxx........xxxxxxx\nxxxxxx......xxxxxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        19,
+        7
+      ],
+      [
+        19,
+        8
+      ],
+      [
+        19,
+        9
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 13,
+    "water": 0,
+    "free": 274,
+    "scene": "res://cartes/plaines_ambre/ambre_03.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_03.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_03.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 41
+  },
+  {
+    "id": "ambre_04",
+    "zone": "Plaines d'ambre",
+    "name": "Le Roc des Vents",
+    "world": [
+      7,
+      2
+    ],
+    "profile": "central",
+    "central": true,
+    "plan": "xxxxxx......xxxxxxxx\nxxxxx........xxxxxxx\nxxxx..........xxxxxx\nxxx.#..........xxxxx\nxx..............xxxx\nx............BB..xxx\n............BBBB..xx\n.............BB....x\n....................\n....................\n........####........\n.......#####........\n....AA.#####.......x\n...AAAA####.......xx\n....AA...........xxx\nx...............xxxx\nxx.............xxxxx\nxxx...#.......xxxxxx\nxxxx.........xxxxxxx\nxxxxx.......xxxxxxxx",
+    "spawn": [
+      10,
+      9
+    ],
+    "exits": [
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 20,
+    "water": 0,
+    "free": 272,
+    "scene": "res://cartes/plaines_ambre/ambre_04.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_04.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_04.png",
+    "models": [
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 48
+  },
+  {
+    "id": "ambre_05",
+    "zone": "Plaines d'ambre",
+    "name": "Les Roches rouges",
+    "world": [
+      8,
+      2
+    ],
+    "profile": "edge",
+    "central": false,
+    "plan": "xxxxxxxx......xxxxxx\nxxxxxxx.......xxxxxx\nxxxxxx#.......xxxxxx\nxxxxxA.........xxxxx\nxxxxAA........#.xxxx\nxxxAAA#..........xxx\nxx..#A...#........xx\nx...#A.....#.#.....x\n....#.....#.#.......\n....................\n....................\n....................\nxx....#.............\nxx...........BB.....\nxx......#...BBBB....\nxx....##.....BB.....\nx.....##...........x\nxx......#........#xx\nxxx..............xxx\nxxxx............xxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 19,
+    "water": 0,
+    "free": 284,
+    "scene": "res://cartes/plaines_ambre/ambre_05.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_05.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_05.png",
+    "models": [
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 57
+  },
+  {
+    "id": "ambre_06",
+    "zone": "Plaines d'ambre",
+    "name": "Le Plateau doré",
+    "world": [
+      9,
+      2
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxx............xxxxx\nxx..............xxxx\nx.....A.....#....xxx\n.....AA...A.......xx\n......A............x\n.......AA...........\n...#...#A...........\n....................\n....................\n....................\n....................\n....................\n....................\n....................\n...........B...#....\n..........BBB......x\nx........#BBB.....xx\nxx........#B.....xxx\nxxx.............xxxx\nxxxx...........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 6,
+    "water": 0,
+    "free": 348,
+    "scene": "res://cartes/plaines_ambre/ambre_06.tscn",
+    "resource": "res://donnees/monde/plaines_ambre/ambre_06.tres",
+    "texture": "res://decor/plaines_ambre/sols/ambre_06.png",
+    "models": [
+      "res://decor/plaines_ambre/arbre_ambre_1.glb",
+      "res://decor/plaines_ambre/arbre_ambre_2.glb",
+      "res://decor/plaines_ambre/plante_ambre_1.glb",
+      "res://decor/plaines_ambre/plante_ambre_2.glb",
+      "res://decor/plaines_ambre/rocher_ambre_1.glb",
+      "res://decor/plaines_ambre/rocher_ambre_2.glb"
+    ],
+    "props": 28
+  },
+  {
+    "id": "cristal_01",
+    "zone": "Bois cristallins",
+    "name": "Les Premiers Prismes",
+    "world": [
+      10,
+      1
+    ],
+    "profile": "edge",
+    "central": false,
+    "plan": "xxxxx.........xxxxxx\nxxxx...........xxxxx\nxxx.............xxxx\nxx...............xxx\nx.................xx\n...................x\n....A...............\n.....#..............\n.....A........BB....\n.....AA......BB.....\nxxxxAA......BBB.....\n...AA........B#.....\n........#.....##....\n..............##....\nx...................\nxx.................x\nxxx...##..........xx\nxxxx..##.........xxx\nxxxxx.##........xxxx\nxxxxxx.........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 13,
+    "water": 0,
+    "free": 311,
+    "scene": "res://cartes/bois_cristallins/cristal_01.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_01.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_01.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 51
+  },
+  {
+    "id": "cristal_02",
+    "zone": "Bois cristallins",
+    "name": "La Gorge de cobalt",
+    "world": [
+      11,
+      1
+    ],
+    "profile": "corridor",
+    "central": false,
+    "plan": "xxxxx..........xxxxx\nxxxx............xxxx\nxxx..............xxx\nxx...A............xx\nx...AA.............x\n...A###.............\n..AA###A............\n...A###.............\n....###.............\n.....##.....##......\n............##B.....\n............##B.....\n............##B.....\nx..........B##B.....\nxx..........##BB....\nxxx...........B.....\nxxxx................\nxxxxx..xxxx........x\nxxxxxx.xxxx.......xx\nxxxxxxxxxxx......xxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 26,
+    "water": 0,
+    "free": 298,
+    "scene": "res://cartes/bois_cristallins/cristal_02.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_02.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_02.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 66
+  },
+  {
+    "id": "cristal_03",
+    "zone": "Bois cristallins",
+    "name": "Les Éclats de lune",
+    "world": [
+      10,
+      2
+    ],
+    "profile": "diagonal",
+    "central": false,
+    "plan": "xxxxxxx.........xxxx\nxxxxxx...........xxx\nxxxxx.............xx\nxxxx...............x\nxxx...........#.#...\nxx..#........BB.....\nx...#.......BBBB....\n.............BB.....\n.........##.........\n.........##.........\n.........##.........\n.....A........#.....\n....AA........##....\n...AAA#.......##....\n....AA...#..#......x\n..................xx\nx............#...xxx\nxx...#..........xxxx\nxxx...xxx......xxxxx\nxxxx..xxx.....xxxxxx",
+    "spawn": [
+      10,
+      11
+    ],
+    "exits": [
+      [
+        9,
+        0
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 20,
+    "water": 0,
+    "free": 305,
+    "scene": "res://cartes/bois_cristallins/cristal_03.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_03.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_03.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 63
+  },
+  {
+    "id": "cristal_04",
+    "zone": "Bois cristallins",
+    "name": "La Clairière des reflets",
+    "world": [
+      11,
+      2
+    ],
+    "profile": "open",
+    "central": false,
+    "plan": "xxx...............xx\nxx.................x\nx.#.....#...........\n....................\n....................\n..#.......#.#.......\n..A#.#..............\n..AAA...............\n..AAAA..............\n................B...\n..............BBBB..\n.............BB.....\n..............B.....\n..#.................\n...........#........\n....................\n....................\nx...............#..x\nxx................xx\nxxx..............xxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        11,
+        19
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        13,
+        19
+      ],
+      [
+        19,
+        11
+      ],
+      [
+        19,
+        12
+      ],
+      [
+        19,
+        13
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 10,
+    "water": 0,
+    "free": 369,
+    "scene": "res://cartes/bois_cristallins/cristal_04.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_04.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_04.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 39
+  },
+  {
+    "id": "cristal_05",
+    "zone": "Bois cristallins",
+    "name": "Le Verger minéral",
+    "world": [
+      12,
+      1
+    ],
+    "profile": "edge",
+    "central": false,
+    "plan": "xxxxxx.....xxx...xxx\nxxxxx......xxx....xx\nxxxx...............x\nxxx.................\nxx..............#...\nx...................\n....#...............\n....#...............\n...AA..........B....\n..AAAA....#...B#B...\n..#AA.#......BBBB...\n..............B#....\n...............#....\n........#......#....\n......##............\n......#.............\nx.....#.............\nxx.................x\nxxx...............xx\nxxxx.............xxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        9,
+        19
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 15,
+    "water": 0,
+    "free": 336,
+    "scene": "res://cartes/bois_cristallins/cristal_05.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_05.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_05.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 53
+  },
+  {
+    "id": "cristal_06",
+    "zone": "Bois cristallins",
+    "name": "Le Cœur d'améthyste",
+    "world": [
+      12,
+      2
+    ],
+    "profile": "central",
+    "central": true,
+    "plan": "xxxxxxx..........xxx\nxxxxxx............xx\nxxxxx.#............x\nxxxx................\nxxx.AA........#.....\nxx.AAAA.............\nx...AA..............\n.......#............\n............#.......\n....................\n........####........\n.......#####........\n.......#####.....#..\n.......####..BB.#...\n............BBBB...x\n.............BB...xx\n.................xxx\nx.........#...#.xxxx\nxx.............xxxxx\nxxx...........xxxxxx",
+    "spawn": [
+      10,
+      9
+    ],
+    "exits": [
+      [
+        0,
+        11
+      ],
+      [
+        0,
+        12
+      ],
+      [
+        0,
+        13
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 26,
+    "water": 0,
+    "free": 313,
+    "scene": "res://cartes/bois_cristallins/cristal_06.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_06.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_06.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 71
+  },
+  {
+    "id": "cristal_07",
+    "zone": "Bois cristallins",
+    "name": "Les Veines de saphir",
+    "world": [
+      10,
+      3
+    ],
+    "profile": "diagonal",
+    "central": false,
+    "plan": "xxxxx..xx...x...xxxx\nxxxx...xx...x....xxx\nxxx....xx...x.....xx\nxx...A.xx...x......x\nx..##AA.............\n...##AA.............\n....AA..............\n.....A..........#...\n.....#..............\n....................\n..............#.....\n....................\n..#....##.....B.....\n.......##....BB.##..\n............BBBB##..\n.............B#.##.x\nx.................xx\nxx...#...........xxx\nxxx.............xxxx\nxxxx...........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        19,
+        9
+      ],
+      [
+        19,
+        10
+      ],
+      [
+        19,
+        11
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 20,
+    "water": 0,
+    "free": 318,
+    "scene": "res://cartes/bois_cristallins/cristal_07.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_07.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_07.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 54
+  },
+  {
+    "id": "cristal_08",
+    "zone": "Bois cristallins",
+    "name": "La Chambre des prismes",
+    "world": [
+      11,
+      3
+    ],
+    "profile": "corridor",
+    "central": false,
+    "plan": "xxxxxx..........xxxx\nxxxxx............xxx\nxxxx..............xx\nxxx................x\nxx...#####..........\nx...A#####..........\n...AAAA.............\n....AA..............\n.....A...........#..\n....................\n....................\n.............BB.....\nxxxx......######....\n..........######B...\n............BBBB....\n..............B....x\nx.................xx\nxx...........#...xxx\nxxx.............xxxx\nxxxx...........xxxxx",
+    "spawn": [
+      10,
+      10
+    ],
+    "exits": [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        0,
+        11
+      ],
+      [
+        11,
+        0
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        13,
+        0
+      ]
+    ],
+    "bridge": [],
+    "obstacles": 24,
+    "water": 0,
+    "free": 316,
+    "scene": "res://cartes/bois_cristallins/cristal_08.tscn",
+    "resource": "res://donnees/monde/bois_cristallins/cristal_08.tres",
+    "texture": "res://decor/bois_cristallins/sols/cristal_08.png",
+    "models": [
+      "res://decor/bois_cristallins/cristal_cristallin_1.glb",
+      "res://decor/bois_cristallins/cristal_cristallin_2.glb",
+      "res://decor/bois_cristallins/plante_cristallin_1.glb",
+      "res://decor/bois_cristallins/plante_cristallin_2.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_1.glb",
+      "res://decor/bois_cristallins/rocher_cristallin_2.glb"
+    ],
+    "props": 66
+  }
+]

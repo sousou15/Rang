@@ -1,0 +1,89 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
+[ext_resource type="Resource" path="res://donnees/monde/bois_cristallins/cristal_08.tres" id="2_carte"]
+[ext_resource type="Texture2D" path="res://decor/bois_cristallins/sols/cristal_08.png" id="3_sol"]
+
+[node name="cristal_08" type="Node3D"]
+script = ExtResource("1_decor")
+carte = ExtResource("2_carte")
+texture_sol = ExtResource("3_sol")
+dimensions_texture = Vector2(24, 24)
+couleur_terre = Color(0.2706, 0.3569, 0.5333, 1)
+couleur_mousse = Color(0.2745, 0.4353, 0.5137, 1)
+couleur_lignes = Color(0.0902, 0.1608, 0.2588, 1)
+couleur_eau = Color(0.1922, 0.1373, 0.3608, 1)
+couleur_eau_claire = Color(0.3608, 0.6078, 0.8745, 1)
+couleur_lumiere = Color(0.7686, 0.8667, 1.0000, 1)
+couleur_ambiante = Color(0.6000, 0.7098, 0.8902, 1)
+couleur_rocher = Color(0.2235, 0.2745, 0.3961, 1)
+couleur_plante = Color(0.2667, 0.5412, 0.6196, 1)
+couleur_accent = Color(0.3882, 0.7882, 0.9098, 1)
+placements = Array[Dictionary]([
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(-4.500, -5.500), "hauteur": 1.23, "largeur": 1.16, "angle": 279},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-3.500, -5.500), "hauteur": 1.52, "largeur": 1.16, "angle": 209},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(-2.500, -5.500), "hauteur": 1.77, "largeur": 1.16, "angle": 303},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-1.500, -5.500), "hauteur": 1.35, "largeur": 1.16, "angle": 75},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(-0.500, -5.500), "hauteur": 1.07, "largeur": 1.16, "angle": 144},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-4.500, -4.500), "hauteur": 1.89, "largeur": 1.16, "angle": 147},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(-3.500, -4.500), "hauteur": 1.79, "largeur": 1.16, "angle": 277},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-2.500, -4.500), "hauteur": 1.97, "largeur": 1.16, "angle": 109},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(-1.500, -4.500), "hauteur": 1.01, "largeur": 1.16, "angle": 53},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-0.500, -4.500), "hauteur": 1.31, "largeur": 1.16, "angle": 302},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(7.500, -1.500), "hauteur": 1.6, "largeur": 1.12, "angle": 257},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(0.500, 2.500), "hauteur": 1.42, "largeur": 1.16, "angle": 138},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(1.500, 2.500), "hauteur": 1.17, "largeur": 1.16, "angle": 42},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(2.500, 2.500), "hauteur": 1.83, "largeur": 1.16, "angle": 345},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(3.500, 2.500), "hauteur": 1.36, "largeur": 1.16, "angle": 144},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(4.500, 2.500), "hauteur": 1.99, "largeur": 1.16, "angle": 329},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(5.500, 2.500), "hauteur": 1.05, "largeur": 1.16, "angle": 110},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(0.500, 3.500), "hauteur": 1.31, "largeur": 1.16, "angle": 310},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(1.500, 3.500), "hauteur": 1.53, "largeur": 1.16, "angle": 236},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(2.500, 3.500), "hauteur": 1.96, "largeur": 1.16, "angle": 248},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(3.500, 3.500), "hauteur": 0.9, "largeur": 1.16, "angle": 348},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(4.500, 3.500), "hauteur": 1.51, "largeur": 1.16, "angle": 325},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(5.500, 3.500), "hauteur": 1.86, "largeur": 1.16, "angle": 3},
+{"role": "obstacle", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(3.500, 7.500), "hauteur": 1.71, "largeur": 1.12, "angle": 122},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(-5.500, 12.500), "hauteur": 2.13, "largeur": 2.28, "angle": 125},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-12.500, -3.500), "hauteur": 2.95, "largeur": 1.63, "angle": 34},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(4.500, 10.500), "hauteur": 2.58, "largeur": 1.83, "angle": 100},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-1.500, -12.500), "hauteur": 3.46, "largeur": 1.88, "angle": 44},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(10.500, -0.500), "hauteur": 1.82, "largeur": 1.79, "angle": 105},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(12.500, 4.500), "hauteur": 1.73, "largeur": 2.31, "angle": 337},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(7.500, -10.500), "hauteur": 2.45, "largeur": 2.07, "angle": 127},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-4.500, -9.500), "hauteur": 2.01, "largeur": 1.68, "angle": 157},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(12.500, -5.500), "hauteur": 2.79, "largeur": 1.7, "angle": 166},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(3.500, 12.500), "hauteur": 3.32, "largeur": 1.65, "angle": 348},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(-0.500, -11.500), "hauteur": 0.69, "largeur": 0.91, "angle": 77},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_2.glb", "pos": Vector2(11.500, 3.500), "hauteur": 0.84, "largeur": 0.81, "angle": 59},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(12.500, 2.500), "hauteur": 1.28, "largeur": 0.78, "angle": 81},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(-2.500, 12.500), "hauteur": 1.22, "largeur": 0.66, "angle": 273},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(-7.500, 10.500), "hauteur": 1.06, "largeur": 0.86, "angle": 338},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(8.500, -8.500), "hauteur": 0.48, "largeur": 0.97, "angle": 92},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(12.500, -3.500), "hauteur": 0.63, "largeur": 0.65, "angle": 176},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(11.500, 5.500), "hauteur": 0.48, "largeur": 1.1, "angle": 341},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(-4.500, 11.500), "hauteur": 0.78, "largeur": 0.72, "angle": 302},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(-6.500, 9.500), "hauteur": 0.93, "largeur": 0.84, "angle": 50},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(2.500, 11.500), "hauteur": 0.5, "largeur": 0.74, "angle": 231},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(10.500, -3.500), "hauteur": 0.5, "largeur": 0.64, "angle": 165},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(5.500, -12.500), "hauteur": 0.84, "largeur": 1.28, "angle": 19},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(5.500, 11.500), "hauteur": 1.2, "largeur": 0.63, "angle": 89},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(12.500, -0.500), "hauteur": 1.18, "largeur": 0.67, "angle": 98},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(-10.500, -5.500), "hauteur": 0.92, "largeur": 1.08, "angle": 254},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_1.glb", "pos": Vector2(-8.500, -5.500), "hauteur": 0.86, "largeur": 0.89, "angle": 115},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(-7.500, -6.500), "hauteur": 0.79, "largeur": 0.94, "angle": 86},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(11.500, -2.500), "hauteur": 0.59, "largeur": 1.03, "angle": 310},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(0.500, 12.500), "hauteur": 1.23, "largeur": 0.94, "angle": 337},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_1.glb", "pos": Vector2(-2.500, -10.500), "hauteur": 1.17, "largeur": 0.63, "angle": 215},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/bois_cristallins/rocher_cristallin_2.glb", "pos": Vector2(10.500, -6.500), "hauteur": 1.15, "largeur": 1.27, "angle": 347},
+{"role": "bordure", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(-12.500, 3.500), "hauteur": 0.76, "largeur": 1.15, "angle": 75},
+{"role": "bordure", "type": "cristal", "modele": "res://decor/bois_cristallins/cristal_cristallin_2.glb", "pos": Vector2(9.500, 7.500), "hauteur": 0.54, "largeur": 0.62, "angle": 92},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(6.374, -8.536), "hauteur": 0.38, "largeur": 0.54, "angle": 227},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(9.360, -1.560), "hauteur": 0.22, "largeur": 0.36, "angle": 121},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(-7.579, 3.355), "hauteur": 0.25, "largeur": 0.35, "angle": 108},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(-0.533, -3.581), "hauteur": 0.28, "largeur": 0.48, "angle": 23},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(7.506, -0.363), "hauteur": 0.38, "largeur": 0.37, "angle": 198},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(8.642, -6.609), "hauteur": 0.29, "largeur": 0.34, "angle": 280},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_1.glb", "pos": Vector2(8.341, 5.592), "hauteur": 0.34, "largeur": 0.31, "angle": 48},
+{"role": "bas", "type": "plante", "modele": "res://decor/bois_cristallins/plante_cristallin_2.glb", "pos": Vector2(9.531, -3.464), "hauteur": 0.29, "largeur": 0.48, "angle": 323}
+])

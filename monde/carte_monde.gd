@@ -9,6 +9,19 @@ extends Carte
 @export var image: Texture2D
 # Case où apparaît un joueur qui arrive sans venir d'une carte voisine.
 @export var case_arrivee := Vector2i(7, 7)
+@export var zone := "Rangi"
+# Chaîne plutôt que PackedScene : le serveur ne charge pas les décors 3D.
+@export_file("*.tscn") var scene_decor := ""
+@export var sorties_configurees := false
+@export var sorties: Array[Vector2i] = []
+
+func est_case_libre(cellule: Vector2i) -> bool:
+	var ls := lignes()
+	if cellule.y < 0 or cellule.y >= ls.size():
+		return false
+	if cellule.x < 0 or cellule.x >= ls[cellule.y].length():
+		return false
+	return ls[cellule.y][cellule.x] in [".", "A", "B"]
 
 
 # Direction de sortie d'une case du bord du losange :
@@ -17,6 +30,10 @@ extends Carte
 # (0, 0) si ce n'est pas une sortie. Les coins n'en sont pas :
 # ils touchent deux côtés à la fois.
 func direction_sortie(cellule: Vector2i) -> Vector2i:
+	if not est_case_libre(cellule):
+		return Vector2i.ZERO
+	if sorties_configurees and cellule not in sorties:
+		return Vector2i.ZERO
 	var dernier_x := largeur() - 1
 	var dernier_y := hauteur() - 1
 	var bord_x := cellule.x == 0 or cellule.x == dernier_x
@@ -51,21 +68,41 @@ func case_en_face(sortie: Vector2i, direction: Vector2i) -> Vector2i:
 		Vector2i(0, -1):
 			arrivee.y = hauteur() - 1
 
-	# Case bloquée en face : on retombe sur la case d'arrivée par défaut.
-	if arrivee in cases_de("#") or arrivee in cases_de("o"):
-		return case_arrivee
+	# Si la carte voisine a une autre taille ou une ouverture décalée,
+	# choisit la sortie réciproque la plus proche sur le bon bord.
+	if direction_sortie(arrivee) == -direction:
+		return arrivee
+	var meilleure := case_arrivee
+	var distance := 2147483647
+	for y in hauteur():
+		for x in largeur():
+			var cellule := Vector2i(x, y)
+			if direction_sortie(cellule) != -direction:
+				continue
+			var ecart := absi(cellule.x - arrivee.x) + absi(cellule.y - arrivee.y)
+			if ecart < distance:
+				distance = ecart
+				meilleure = cellule
+	return meilleure
 
-	return arrivee
 
-
-# Charge toutes les cartes d'un dossier : coordonnées -> CarteMonde.
-# Utilisé par le serveur ET par le client (chacun a les fichiers).
+# Charge aussi les sous-dossiers de zones (serveur et clients).
 static func charger_dossier(dossier: String) -> Dictionary:
 	var cartes := {}
-	for fichier in ResourceLoader.list_directory(dossier):
-		if not fichier.ends_with(".tres"):
-			continue
-		var carte := load(dossier.path_join(fichier)) as CarteMonde
-		if carte != null:
-			cartes[carte.coordonnees] = carte
+	_charger_recursif(dossier, cartes)
 	return cartes
+
+
+static func _charger_recursif(dossier: String, cartes: Dictionary) -> void:
+	for fichier in ResourceLoader.list_directory(dossier):
+		var chemin := dossier.path_join(fichier)
+		if fichier.ends_with("/"):
+			_charger_recursif(chemin.trim_suffix("/"), cartes)
+		elif fichier.ends_with(".tres"):
+			var carte := load(chemin) as CarteMonde
+			if carte == null:
+				continue
+			if cartes.has(carte.coordonnees):
+				push_error("Coordonnées de carte en double : %s" % carte.coordonnees)
+				continue
+			cartes[carte.coordonnees] = carte

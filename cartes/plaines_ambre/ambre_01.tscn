@@ -1,0 +1,57 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
+[ext_resource type="Resource" path="res://donnees/monde/plaines_ambre/ambre_01.tres" id="2_carte"]
+[ext_resource type="Texture2D" path="res://decor/plaines_ambre/sols/ambre_01.png" id="3_sol"]
+
+[node name="ambre_01" type="Node3D"]
+script = ExtResource("1_decor")
+carte = ExtResource("2_carte")
+texture_sol = ExtResource("3_sol")
+dimensions_texture = Vector2(24, 24)
+couleur_terre = Color(0.6157, 0.4549, 0.2745, 1)
+couleur_mousse = Color(0.6392, 0.5451, 0.3059, 1)
+couleur_lignes = Color(0.2863, 0.1961, 0.1294, 1)
+couleur_eau = Color(0.4039, 0.2353, 0.3020, 1)
+couleur_eau_claire = Color(0.8824, 0.6549, 0.5059, 1)
+couleur_lumiere = Color(1.0000, 0.9412, 0.8078, 1)
+couleur_ambiante = Color(0.8706, 0.8157, 0.6510, 1)
+couleur_rocher = Color(0.5333, 0.3294, 0.2431, 1)
+couleur_plante = Color(0.7490, 0.6353, 0.2824, 1)
+couleur_accent = Color(0.9255, 0.5529, 0.2431, 1)
+placements = Array[Dictionary]([
+{"role": "obstacle", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_1.glb", "pos": Vector2(-7.500, -7.500), "hauteur": 1.77, "largeur": 1.12, "angle": 277},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_2.glb", "pos": Vector2(-2.500, -7.500), "hauteur": 1.32, "largeur": 1.12, "angle": 284},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_1.glb", "pos": Vector2(1.500, -6.500), "hauteur": 1.1, "largeur": 1.12, "angle": 153},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_2.glb", "pos": Vector2(2.500, -3.500), "hauteur": 1.19, "largeur": 1.12, "angle": 308},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_1.glb", "pos": Vector2(-1.500, 4.500), "hauteur": 1.06, "largeur": 1.12, "angle": 20},
+{"role": "obstacle", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_2.glb", "pos": Vector2(4.500, 6.500), "hauteur": 1.88, "largeur": 1.12, "angle": 96},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_1.glb", "pos": Vector2(9.500, 9.500), "hauteur": 2.07, "largeur": 1.91, "angle": 2},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_2.glb", "pos": Vector2(-11.500, 3.500), "hauteur": 1.98, "largeur": 2.13, "angle": 109},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_1.glb", "pos": Vector2(11.500, -8.500), "hauteur": 2.37, "largeur": 2.39, "angle": 35},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_2.glb", "pos": Vector2(12.500, -1.500), "hauteur": 1.63, "largeur": 2.07, "angle": 346},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_1.glb", "pos": Vector2(10.500, 5.500), "hauteur": 2.99, "largeur": 1.78, "angle": 239},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_2.glb", "pos": Vector2(11.500, -3.500), "hauteur": 2.42, "largeur": 2.35, "angle": 109},
+{"role": "bordure", "type": "arbre", "modele": "res://decor/plaines_ambre/arbre_ambre_1.glb", "pos": Vector2(-1.500, -10.500), "hauteur": 3.27, "largeur": 1.91, "angle": 147},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-11.500, -6.500), "hauteur": 0.78, "largeur": 0.78, "angle": 41},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(0.500, -11.500), "hauteur": 0.96, "largeur": 1.04, "angle": 284},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_2.glb", "pos": Vector2(11.500, 4.500), "hauteur": 0.58, "largeur": 1.22, "angle": 53},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(-8.500, 7.500), "hauteur": 0.47, "largeur": 1.11, "angle": 25},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(4.500, 11.500), "hauteur": 1.17, "largeur": 0.73, "angle": 341},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(8.500, 10.500), "hauteur": 1.03, "largeur": 0.95, "angle": 101},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-9.500, 5.500), "hauteur": 0.61, "largeur": 1.2, "angle": 162},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_1.glb", "pos": Vector2(6.500, 10.500), "hauteur": 1.13, "largeur": 1.09, "angle": 302},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-11.500, 1.500), "hauteur": 0.85, "largeur": 0.76, "angle": 261},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(-4.500, -11.500), "hauteur": 0.84, "largeur": 1.14, "angle": 97},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-9.500, -7.500), "hauteur": 1.01, "largeur": 1.18, "angle": 146},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(10.500, -9.500), "hauteur": 0.65, "largeur": 1.1, "angle": 247},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/plaines_ambre/rocher_ambre_2.glb", "pos": Vector2(7.500, -11.500), "hauteur": 1.29, "largeur": 1.21, "angle": 243},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(-5.500, 11.500), "hauteur": 1.26, "largeur": 1.24, "angle": 154},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(11.500, -5.500), "hauteur": 0.55, "largeur": 0.62, "angle": 204},
+{"role": "bordure", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(12.500, -7.500), "hauteur": 1.18, "largeur": 1.25, "angle": 230},
+{"role": "bas", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-5.525, 8.449), "hauteur": 0.23, "largeur": 0.39, "angle": 314},
+{"role": "bas", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(1.565, -3.534), "hauteur": 0.3, "largeur": 0.32, "angle": 1},
+{"role": "bas", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-1.357, 5.457), "hauteur": 0.22, "largeur": 0.47, "angle": 71},
+{"role": "bas", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_1.glb", "pos": Vector2(-2.665, -8.400), "hauteur": 0.31, "largeur": 0.42, "angle": 177},
+{"role": "bas", "type": "plante", "modele": "res://decor/plaines_ambre/plante_ambre_2.glb", "pos": Vector2(-1.627, 3.555), "hauteur": 0.28, "largeur": 0.33, "angle": 4}
+])

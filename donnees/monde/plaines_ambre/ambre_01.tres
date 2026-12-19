@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CarteMonde" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://monde/carte_monde.gd" id="1_carte"]
+
+[resource]
+script = ExtResource("1_carte")
+coordonnees = Vector2i(7, 1)
+zone = "Plaines d'ambre"
+nom = "La Savane des braises"
+plan = "xxxx..............xx\nxxx................x\nxx#....#............\nx..........#........\n....................\n...A................\n..AAA.......#.......\n....................\n.....A..............\n....................\n..AA..........B.....\n...A.........BB.....\n..............BBBB..\n................B...\n........#...........\nx...................\nxx............#.....\nxxx.................\nxxxx...............x\nxxxxx.............xx"
+case_arrivee = Vector2i(10, 10)
+scene_decor = "res://cartes/plaines_ambre/ambre_01.tscn"
+sorties_configurees = true
+sorties = Array[Vector2i]([Vector2i(0, 7), Vector2i(0, 8), Vector2i(0, 9), Vector2i(9, 19), Vector2i(10, 19), Vector2i(11, 19), Vector2i(19, 9), Vector2i(19, 10), Vector2i(19, 11)])

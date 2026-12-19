@@ -27,6 +27,7 @@ var definitions_participants: Dictionary = {}
 var resultats_combat: ResultatsCombat
 var infos_survol: InfosSurvol
 var decor := Decor.new()
+var decor_naturel: DecorCarteRang
 var pilote_ia := PiloteIa.new()
 var animations := AnimationsCombat.new()
 var controleur := ControleurJoueur.new()
@@ -46,9 +47,26 @@ func _ready():
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
-	add_child(decor)
-	decor.preparer(camera)
-	plateau.construire(grille)
+	var carte_monde := carte as CarteMonde
+	if carte_monde != null and not carte_monde.scene_decor.is_empty():
+		if ResourceLoader.exists(carte_monde.scene_decor, "PackedScene"):
+			var scene := load(carte_monde.scene_decor) as PackedScene
+			if scene != null:
+				var instance := scene.instantiate()
+				if instance is DecorCarteRang:
+					decor_naturel = instance as DecorCarteRang
+					add_child(decor_naturel)
+					decor_naturel.cadrer_camera(camera, true)
+					decor_naturel.regler_lumiere($DirectionalLight3D)
+					decor_naturel.changer_mode(true)
+				else:
+					instance.free()
+	if decor_naturel == null:
+		add_child(decor)
+		decor.preparer(camera)
+	else:
+		decor.free()
+	plateau.construire(grille, decor_naturel != null)
 	add_child(plateau)
 	add_child(socles)
 	add_child(pilote_ia)

@@ -1,0 +1,32 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+OK Les Premiers Prismes | 311 cases libres | 13 obstacles
+OK La Gorge de cobalt | 298 cases libres | 26 obstacles
+OK Les Éclats de lune | 305 cases libres | 20 obstacles
+OK La Clairière des reflets | 369 cases libres | 10 obstacles
+OK Le Verger minéral | 336 cases libres | 15 obstacles
+OK Le Cœur d'améthyste | 313 cases libres | 26 obstacles
+OK Les Veines de saphir | 318 cases libres | 20 obstacles
+OK La Chambre des prismes | 316 cases libres | 24 obstacles
+OK Lisière luminescente | 292 cases libres | 10 obstacles
+OK Clairière des spores | 352 cases libres | 5 obstacles
+OK Sous-bois des lianes | 305 cases libres | 20 obstacles
+OK Îlot des racines | 262 cases libres | 22 obstacles
+OK Le Lacet des spores | 304 cases libres | 20 obstacles
+OK Ruisseau des Picolors | 260 cases libres | 9 obstacles
+OK Prairie des lucioles | 369 cases libres | 4 obstacles
+OK Les Petites Frondes | 315 cases libres | 15 obstacles
+OK La Fracture bleue | 301 cases libres | 17 obstacles
+OK Le Pont des Reflets | 254 cases libres | 10 obstacles
+OK Les Berges irisées | 287 cases libres | 9 obstacles
+OK Le Delta des roseaux | 262 cases libres | 10 obstacles
+OK Les Rives d'ambre | 289 cases libres | 14 obstacles
+OK L'Île aux iris | 276 cases libres | 19 obstacles
+OK Les Méandres nacrés | 243 cases libres | 11 obstacles
+OK La Savane des braises | 363 cases libres | 6 obstacles
+OK Les Grandes Herbes | 363 cases libres | 5 obstacles
+OK La Crête d'ocre | 274 cases libres | 13 obstacles
+OK Le Roc des Vents | 272 cases libres | 20 obstacles
+OK Les Roches rouges | 284 cases libres | 19 obstacles
+OK Le Plateau doré | 348 cases libres | 6 obstacles
+BILAN : 29 cartes, 231 cases de sortie, 3 ponts, 0 erreurs.

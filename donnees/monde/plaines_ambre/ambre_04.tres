@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CarteMonde" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://monde/carte_monde.gd" id="1_carte"]
+
+[resource]
+script = ExtResource("1_carte")
+coordonnees = Vector2i(7, 2)
+zone = "Plaines d'ambre"
+nom = "Le Roc des Vents"
+plan = "xxxxxx......xxxxxxxx\nxxxxx........xxxxxxx\nxxxx..........xxxxxx\nxxx.#..........xxxxx\nxx..............xxxx\nx............BB..xxx\n............BBBB..xx\n.............BB....x\n....................\n....................\n........####........\n.......#####........\n....AA.#####.......x\n...AAAA####.......xx\n....AA...........xxx\nx...............xxxx\nxx.............xxxxx\nxxx...#.......xxxxxx\nxxxx.........xxxxxxx\nxxxxx.......xxxxxxxx"
+case_arrivee = Vector2i(10, 9)
+scene_decor = "res://cartes/plaines_ambre/ambre_04.tscn"
+sorties_configurees = true
+sorties = Array[Vector2i]([Vector2i(9, 0), Vector2i(10, 0), Vector2i(11, 0), Vector2i(19, 9), Vector2i(19, 10), Vector2i(19, 11)])
