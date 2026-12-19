@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CarteMonde" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://monde/carte_monde.gd" id="1_carte"]
+
+[resource]
+script = ExtResource("1_carte")
+coordonnees = Vector2i(5, 0)
+zone = "Marais irisés"
+nom = "L'Île aux iris"
+plan = "xxxxxx.......xxxxxxx\nxxxxx.........xxxxxx\nxxxx.....ooo...xxxxx\nxxx.....ooooo...xxxx\nxx.....ooooooo...xxx\nx.......oooooBB...xx\n.....#...oooBBBB...x\n.............BB.....\n....................\n....................\n........####........\n.......#####........\n....AA.####..oo.....\n...AAAA####.ooo.....\n....AA.....ooooooo..\n..............ooo...\n....#.........oo...x\nx.................xx\nxx...............xxx\nxxx.............xxxx"
+case_arrivee = Vector2i(10, 9)
+scene_decor = "res://cartes/marais_irises/marais_04.tscn"
+sorties_configurees = true
+sorties = Array[Vector2i]([Vector2i(11, 19), Vector2i(12, 19), Vector2i(13, 19), Vector2i(19, 11), Vector2i(19, 12), Vector2i(19, 13)])

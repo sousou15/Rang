@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CarteMonde" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://monde/carte_monde.gd" id="1_carte"]
+
+[resource]
+script = ExtResource("1_carte")
+coordonnees = Vector2i(3, -1)
+zone = "Bois de Picolor"
+nom = "Ruisseau des Picolors"
+plan = "xxx.......ooo.xxxxxx\nxx........ooo..xxxxx\nx.......#.ooo...xxxx\n..........ooo....xxx\n..........ooo..#..xx\n.....#....ooo......x\n...A#...............\n..AA..#.............\n..AAA...#...........\n..AA......ooo...B...\n..........ooo..BB...\n..........ooo.#BBB..\n..........ooo..BB...\n..........ooo.......\nxxx...#...ooo......x\nxxxx......ooo...#.xx\nxxxxx.....ooo....xxx\nxxxxxx....ooo...xxxx\nxxxxxxx...ooo..xxxxx\nxxxxxxx...ooo.xxxxxx"
+case_arrivee = Vector2i(9, 10)
+scene_decor = "res://cartes/bois_picolor/picolor_06.tscn"
+sorties_configurees = true
+sorties = Array[Vector2i]([Vector2i(0, 11), Vector2i(0, 12), Vector2i(0, 13), Vector2i(7, 19), Vector2i(8, 19), Vector2i(9, 19)])

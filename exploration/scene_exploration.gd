@@ -5,7 +5,7 @@ extends Node3D
 # réseau, et anime ce que le serveur valide. Lancée avec l'argument
 # --serveur, la même scène démarre le serveur à la place.
 
-const DOSSIER_CARTES := "res://donnees/monde/rangi"
+const DOSSIER_CARTES := "res://donnees/monde"
 
 @export var nom_joueur := "Youssef"
 # Identifiant de la classe (voir ClassesJouables)
@@ -22,6 +22,7 @@ var carte: CarteMonde
 var grille: Grille
 var decor: Decor
 var plateau: Plateau
+var decor_naturel: DecorCarteRang
 # id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
 # id des personnages en train de marcher
@@ -80,18 +81,45 @@ func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
 func afficher_carte(p_carte: CarteMonde) -> void:
-	if plateau != null:
+	if is_instance_valid(plateau):
+		plateau.hide()
 		plateau.queue_free()
-	if decor != null:
+		plateau = null
+	if is_instance_valid(decor):
+		# L'ancien fond est attaché à la caméra.
+		if is_instance_valid(decor.fond_3d):
+			decor.fond_3d.hide()
 		decor.queue_free()
+		decor = null
+	if is_instance_valid(decor_naturel):
+		decor_naturel.hide()
+		decor_naturel.queue_free()
+		decor_naturel = null
 
 	carte = p_carte
 	grille = Grille.new(carte)
-
+	if not carte.scene_decor.is_empty() and ResourceLoader.exists(carte.scene_decor, "PackedScene"):
+		var scene := load(carte.scene_decor) as PackedScene
+		if scene != null:
+			var instance := scene.instantiate()
+			if instance is DecorCarteRang:
+				decor_naturel = instance as DecorCarteRang
+				add_child(decor_naturel)
+				decor_naturel.cadrer_camera(camera)
+				decor_naturel.regler_lumiere($DirectionalLight3D)
+				return
+			instance.free()
+	# Les deux cartes historiques de Rangi gardent leur rendu original.
+	camera.position = Vector3(8, 8, 8)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	camera.h_offset = 0.0
+	$DirectionalLight3D.rotation_degrees = Vector3(-45, 0, 0)
+	$DirectionalLight3D.light_color = Color.WHITE
+	$DirectionalLight3D.light_energy = 1.0
+	$DirectionalLight3D.shadow_enabled = false
 	decor = Decor.new()
 	add_child(decor)
 	decor.preparer(camera, carte.image)
-
 	plateau = Plateau.new()
 	plateau.construire(grille)
 	add_child(plateau)

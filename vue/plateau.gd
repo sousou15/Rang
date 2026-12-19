@@ -39,7 +39,7 @@ var processus_miasme := ParticleProcessMaterial.new()
 var forme_miasme := QuadMesh.new()
 
 
-func construire(p_grille: Grille) -> void:
+func construire(p_grille: Grille, decor_naturel := false) -> void:
 	grille = p_grille
 	preparer_materiaux()
 	preparer_eau()
@@ -53,6 +53,13 @@ func construire(p_grille: Grille) -> void:
 		dalle.position = grille.cellule_vers_position(cellule)
 		add_child(dalle)
 		dalles[cellule] = dalle
+		if decor_naturel:
+			# Les marques tactiques restent utilisables. Le sol, l'eau et
+			# les obstacles sont maintenant dessinés par DecorCarteRang.
+			materiaux_base[cellule] = mat_invisible
+			dalle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			dalle.position.y = 0.065
+			continue
 		if cellule in grille.trous:
 			materiaux_base[cellule] = mat_invisible
 			creer_eau(cellule)

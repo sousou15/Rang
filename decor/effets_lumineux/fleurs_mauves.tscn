@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://decor/bois_picolor/textures_lumineuses/fleurs_mauves.png" id="2_motif"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_motif"]
+resource_local_to_scene = true
+shader = ExtResource("1_shader")
+shader_parameter/motif = ExtResource("2_motif")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_motif"]
+size = Vector2(1.8, 1.8)
+center_offset = Vector3(0, 0.025, 0)
+
+[node name="FleursMauves" type="MeshInstance3D"]
+cast_shadow = 0
+material_override = SubResource("ShaderMaterial_motif")
+mesh = SubResource("PlaneMesh_motif")

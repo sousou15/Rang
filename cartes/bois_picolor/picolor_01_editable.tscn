@@ -1,0 +1,1309 @@
+[gd_scene format=4 uid="uid://2i85telwkrqt"]
+
+[ext_resource type="Script" uid="uid://b1rdpaxfgebys" path="res://vue/decor_carte_editable.gd" id="1_l7fgo"]
+[ext_resource type="Resource" path="res://donnees/monde/bois_picolor/picolor_01.tres" id="2_i6u37"]
+[ext_resource type="Texture2D" uid="uid://bi7qcsx7epjvi" path="res://decor/bois_picolor/sols/picolor_01.png" id="3_f0t2m"]
+[ext_resource type="PackedScene" uid="uid://b7g17be4y56p3" path="res://decor/bois_picolor/plante_picolor_4.glb" id="4_h5hfb"]
+[ext_resource type="PackedScene" uid="uid://dfq1twkp6jjld" path="res://decor/bois_picolor/plante_picolor_1.glb" id="5_ogp5r"]
+[ext_resource type="PackedScene" uid="uid://cgsvhv3pip1v7" path="res://decor/bois_picolor/plante_picolor_2.glb" id="6_t4nvf"]
+[ext_resource type="PackedScene" uid="uid://1wlb8a45tvuu" path="res://decor/bois_picolor/plante_picolor_3.glb" id="7_pys8p"]
+[ext_resource type="PackedScene" uid="uid://b2nheyuy8v4at" path="res://decor/bois_picolor/rocher_picolor_2.glb" id="8_n5tkv"]
+[ext_resource type="PackedScene" uid="uid://c46348lg20sht" path="res://decor/bois_picolor/rocher_picolor.glb" id="9_voa1r"]
+[ext_resource type="PackedScene" uid="uid://dallh35lkgu0" path="res://decor/bois_picolor/champi_picolor_rouge.glb" id="10_g66ik"]
+[ext_resource type="PackedScene" uid="uid://7c381fl7vow0" path="res://decor/bois_picolor/champi_picolor.glb" id="11_2c4qo"]
+[ext_resource type="PackedScene" uid="uid://dsvhds8x7a4ac" path="res://decor/bois_picolor/champi_picolor_mauve.glb" id="12_hf45f"]
+[ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="13_ci1au"]
+[ext_resource type="Shader" uid="uid://8b1dd7g8e2e3" path="res://vue/eau.gdshader" id="14_1i4ra"]
+[ext_resource type="Texture2D" uid="uid://e0d1tyvl6s03" path="res://decor/bois_picolor/sol_foret.png" id="14_i6u37"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="16_g66ik"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/pousses_bleues.tscn" id="17_2c4qo"]
+[ext_resource type="Shader" uid="uid://dqe3nlfcdga54" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="18_hf45f"]
+[ext_resource type="Texture2D" uid="uid://1tvfxynnyh1e" path="res://decor/bois_picolor/textures_lumineuses/pousses_bleues.png" id="19_ci1au"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/mousse_doree.tscn" id="20_1i4ra"]
+[ext_resource type="Texture2D" uid="uid://bxtru8c7i7cx2" path="res://decor/bois_picolor/textures_lumineuses/mousse_doree.png" id="21_c54du"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/mousse_cyan.tscn" id="22_tapil"]
+[ext_resource type="Texture2D" uid="uid://hy7hmohlsr8l" path="res://decor/bois_picolor/textures_lumineuses/mousse_cyan.png" id="23_ghso6"]
+
+[sub_resource type="Image" id="Image_lhsl6"]
+data = {
+"data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiHRgSDQgDAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHCAsPFBkeIycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycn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AgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8fHx8fHx8fHx8fHx8fHw7enm4t7a1tLOysfDwLy5tbGtqaWhnZqWk4+MiISAfHh0cG1pZmNgXFdTT0tHQ0A9OjcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff39/f39/f39/f39/f08e3p5eHd2dbSzsvHxMC8uLSwrKmloZ6al5SPi4eDf3t4dHFtamdjX1pWUk5LR0RBPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8/Pz8/Pz8/Pz8/Pz49fHt6eXh3dnW0s/LyMTAvLi0sKyppaKem5eTj4uHg398eHVyb2pmYl5aVlJPS0dCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8///////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaajnpqWko6Kh4OAfHl2cm1pZWFdWlZSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8/////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxraqmop6alpKOi4eEgX15dXFtaWVhXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8//////////////////v39PDs6eXi3trW0s7Kx8O/vLi1sa2ppaGdmpaSj4uIhYF8eHRwbGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8///////////////////79/Tw7enm4t7a1tLOysfDwLy5tbGtqaWhnZqWk4+MiISAfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8////////////////////+/j08e3p5eHd2dbSzsvHxMC8uLSwrKmloZ6al5SPi4eCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8PT4/P////////////////////z49fHt6eXh3dnW0s/LyMTAvLi0sKyppaKem5eSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4eXp7fH1+Pz////////////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaainJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dbZ3eHl6e3x9Pj7/////////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfKztLW2t7i5unt8PT3+/////////////////////v39PDs6eXi3trW0s7Kx8O/vLexrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8v8PHys7S1tre4uXp7PD09/v///////////////////v39PDs6eXi3trW0s7Kx8O/vLexrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbS4u7/Dx8vP09fa3uHl6Ozw9Pj8/////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqaprbC0uLu/w8fLz9PW2t3h5ejs8PT4/P/////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaainJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcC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JycnJycnJycnJycnJycnJyciHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"),
+"format": "Red8",
+"height": 120,
+"mipmaps": false,
+"width": 120
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_tapil"]
+image = SubResource("Image_lhsl6")
+
+[sub_resource type="Image" id="Image_v44wo"]
+data = {
+"data": PackedByteArray("AAAA//////////////8AAAAAAAAAAP////////////////8AAAAAAAD///////////////////8AAAAA//////////////////////8AAAD///////////////////////8AAP////////////////////////8A//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A/////////////////////////wAA/////////////////////wAAAAAA//////////////////8AAAAAAAAA////////////////AAAAAAAAAAAA/////////////wAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAA/////////wAAAAAAAA=="),
+"format": "Red8",
+"height": 20,
+"mipmaps": false,
+"width": 20
+}
+
+[sub_resource type="ImageTexture" id="ImageTexture_lhsl6"]
+image = SubResource("Image_v44wo")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v44wo"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("13_ci1au")
+shader_parameter/sol_texture = ExtResource("14_i6u37")
+shader_parameter/taille_sol = Vector2(52, 52)
+shader_parameter/dimensions_carte = Vector2(20, 20)
+shader_parameter/mode_tactique = true
+shader_parameter/dimensions_texture = Vector2(20, 20)
+shader_parameter/utiliser_masque = true
+shader_parameter/masque_carte = SubResource("ImageTexture_lhsl6")
+shader_parameter/distance_bordure = SubResource("ImageTexture_tapil")
+shader_parameter/distance_bordure_max = 8.0
+shader_parameter/couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
+shader_parameter/couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
+shader_parameter/couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
+shader_parameter/largeur_degrade = 2.1
+shader_parameter/intrusion_vegetation = 3.2
+shader_parameter/epaisseur_lignes = 0.026
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_5we2q"]
+size = Vector2(52, 52)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ih5a3"]
+frequency = 0.045
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dq365"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_ih5a3")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c48de"]
+render_priority = 0
+shader = ExtResource("14_1i4ra")
+shader_parameter/couleur_profonde = Color(0.1608, 0.149, 0.3647, 1)
+shader_parameter/couleur_claire = Color(0.2941, 0.7725, 0.7922, 1)
+shader_parameter/bruit = SubResource("NoiseTexture2D_dq365")
+shader_parameter/vitesse = 0.035
+shader_parameter/echelle = 0.35
+shader_parameter/lueur = 0.18
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_4077h"]
+_surfaces = [{
+"aabb": AABB(-3, 0.012, -8, 6, 1e-05, 5),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 102,
+"vertex_data": PackedByteArray("AACAv6abRDwAAADBAAAAAKabRDwAAADBAAAAAKabRDwAAODAAACAv6abRDwAAADBAAAAAKabRDwAAODAAACAv6abRDwAAODAAAAAAKabRDwAAADBAACAP6abRDwAAADBAACAP6abRDwAAODAAAAAAKabRDwAAADBAACAP6abRDwAAODAAAAAAKabRDwAAODAAAAAwKabRDwAAODAAACAv6abRDwAAODAAACAv6abRDwAAMDAAAAAwKabRDwAAODAAACAv6abRDwAAMDAAAAAwKabRDwAAMDAAACAv6abRDwAAODAAAAAAKabRDwAAODAAAAAAKabRDwAAMDAAACAv6abRDwAAODAAAAAAKabRDwAAMDAAACAv6abRDwAAMDAAAAAAKabRDwAAODAAACAP6abRDwAAODAAACAP6abRDwAAMDAAAAAAKabRDwAAODAAACAP6abRDwAAMDAAAAAAKabRDwAAMDAAABAwKabRDwAAMDAAAAAwKabRDwAAMDAAAAAwKabRDwAAKDAAABAwKabRDwAAMDAAAAAwKabRDwAAKDAAABAwKabRDwAAKDAAAAAwKabRDwAAMDAAACAv6abRDwAAMDAAACAv6abRDwAAKDAAAAAwKabRDwAAMDAAACAv6abRDwAAKDAAAAAwKabRDwAAKDAAACAv6abRDwAAMDAAAAAAKabRDwAAMDAAAAAAKabRDwAAKDAAACAv6abRDwAAMDAAAAAAKabRDwAAKDAAACAv6abRDwAAKDAAAAAAKabRDwAAMDAAACAP6abRDwAAMDAAACAP6abRDwAAKDAAAAAAKabRDwAAMDAAACAP6abRDwAAKDAAAAAAKabRDwAAKDAAAAAwKabRDwAAKDAAACAv6abRDwAAKDAAACAv6abRDwAAIDAAAAAwKabRDwAAKDAAACAv6abRDwAAIDAAAAAwKabRDwAAIDAAACAv6abRDwAAKDAAAAAAKabRDwAAKDAAAAAAKabRDwAAIDAAACAv6abRDwAAKDAAAAAAKabRDwAAIDAAACAv6abRDwAAIDAAAAAAKabRDwAAKDAAACAP6abRDwAAKDAAACAP6abRDwAAIDAAAAAAKabRDwAAKDAAACAP6abRDwAAIDAAAAAAKabRDwAAIDAAACAP6abRDwAAKDAAAAAQKabRDwAAKDAAAAAQKabRDwAAIDAAACAP6abRDwAAKDAAAAAQKabRDwAAIDAAACAP6abRDwAAIDAAAAAQKabRDwAAKDAAABAQKabRDwAAKDAAABAQKabRDwAAIDAAAAAQKabRDwAAKDAAABAQKabRDwAAIDAAAAAQKabRDwAAIDAAACAv6abRDwAAIDAAAAAAKabRDwAAIDAAAAAAKabRDwAAEDAAACAv6abRDwAAIDAAAAAAKabRDwAAEDAAACAv6abRDwAAEDAAAAAAKabRDwAAIDAAACAP6abRDwAAIDAAACAP6abRDwAAEDAAAAAAKabRDwAAIDAAACAP6abRDwAAEDAAAAAAKabRDwAAEDAAACAP6abRDwAAIDAAAAAQKabRDwAAIDAAAAAQKabRDwAAEDAAACAP6abRDwAAIDAAAAAQKabRDwAAEDAAACAP6abRDwAAEDA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gcnja"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.82, 0.96, 0.89, 0.85)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_lq13v"]
+_surfaces = [{
+"aabb": AABB(-9.9, 0.08, 0.120000005, 0.67999935, 1e-05, 0.76),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("ZmYewQrXoz0AAAA/H4UTwQrXoz2QwvU9j8IVwQrXoz0AAAA/ZmYewQrXoz0AAAA/j8IVwQrXoz0AAAA/H4UTwQrXoz2uR2E//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_786aw"]
+_surfaces = [{
+"aabb": AABB(9.22, 0.08, 2.12, 0.67999935, 1e-05, 0.7600002),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("ZmYeQQrXoz0AACBAH4UTQQrXoz3sUThAj8IVQQrXoz0AACBAZmYeQQrXoz0AACBAj8IVQQrXoz0AACBAH4UTQQrXoz0UrgdA/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_7g11i"]
+_surfaces = [{
+"aabb": AABB(2.12, 0.08, -9.9, 0.7600002, 1e-05, 0.67999935),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAgQArXoz1mZh7B7FE4QArXoz0fhRPBAAAgQArXoz2PwhXBAAAgQArXoz1mZh7BAAAgQArXoz2PwhXBFK4HQArXoz0fhRPB/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_iws5d"]
+_surfaces = [{
+"aabb": AABB(2.12, 0.08, 9.22, 0.7600002, 1e-05, 0.67999935),
+"format": 34359738375,
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 6,
+"vertex_data": PackedByteArray("AAAgQArXoz1mZh5BFK4HQArXoz0fhRNBAAAgQArXoz2PwhVBAAAgQArXoz1mZh5BAAAgQArXoz2PwhVB7FE4QArXoz0fhRNB/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+/")
+}]
+
+[sub_resource type="Environment" id="Environment_m1vgr"]
+background_mode = 1
+background_color = Color(0.091754995, 0.13058999, 0.14471999, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.6509804, 0.78039217, 0.8392157, 1)
+ambient_light_energy = 0.65
+
+[sub_resource type="Gradient" id="Gradient_couleurs"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.8, 1)
+colors = PackedColorArray(0.23, 0.85, 1, 1, 1, 0.8, 0.3, 1, 0.75, 0.32, 1, 1, 0.75, 0.32, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="Texture_couleurs"]
+gradient = SubResource("Gradient_couleurs")
+
+[sub_resource type="Gradient" id="Gradient_vie"]
+offsets = PackedFloat32Array(0, 0.18, 0.37, 0.53, 0.74, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0.9, 1, 1, 1, 0.65, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="Texture_vie"]
+gradient = SubResource("Gradient_vie")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5we2q"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 0.12, 0.26, 0.52, 1)
+colors = PackedColorArray(4, 4, 4, 1, 3, 3, 3, 0.95, 1.4, 1.4, 1.4, 0.65, 0.65, 0.65, 0.65, 0.22, 0.2, 0.2, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_halo"]
+gradient = SubResource("Gradient_halo")
+use_hdr = true
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ih5a3"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_dq365"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_ih5a3")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4077h"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gcnja"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("21_c54du")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lq13v"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("23_ghso6")
+shader_parameter/intensite = 2.5
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_786aw"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7g11i"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_iws5d"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_7g11i")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_m1vgr"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvkeg"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_k53an"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_lvkeg")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_g66ik"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2c4qo"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_hf45f"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_2c4qo")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ci1au"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1i4ra"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_c54du"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_1i4ra")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_tapil"]
+resource_local_to_scene = true
+lifetime_randomness = 0.25
+emission_shape_offset = Vector3(0, 1.35, 0)
+emission_shape = 3
+emission_box_extents = Vector3(2.5, 0.65, 2.5)
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.06
+initial_velocity_max = 0.18
+gravity = Vector3(0, 0, 0)
+scale_min = 0.65
+scale_max = 1.35
+color_ramp = SubResource("Texture_vie")
+color_initial_ramp = SubResource("Texture_couleurs")
+turbulence_enabled = true
+turbulence_noise_strength = 0.25
+turbulence_noise_scale = 2.0
+turbulence_noise_speed = Vector3(0.06, 0.08, 0.06)
+turbulence_noise_speed_random = 0.1
+turbulence_influence_min = 0.025
+turbulence_influence_max = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghso6"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Texture_halo")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_lhsl6"]
+resource_local_to_scene = true
+material = SubResource("StandardMaterial3D_ghso6")
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g66ik"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2c4qo"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("21_c54du")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hf45f"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("23_ghso6")
+shader_parameter/intensite = 2.5
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[node name="Picolor01Editable" type="Node3D" unique_id=25916093]
+script = ExtResource("1_l7fgo")
+carte = ExtResource("2_i6u37")
+texture_sol = ExtResource("3_f0t2m")
+couleur_terre = Color(0.2588, 0.4118, 0.4078, 1)
+couleur_mousse = Color(0.3216, 0.4941, 0.4118, 1)
+couleur_lignes = Color(0.0627, 0.1608, 0.2039, 1)
+couleur_eau = Color(0.1608, 0.149, 0.3647, 1)
+couleur_eau_claire = Color(0.2941, 0.7725, 0.7922, 1)
+couleur_lumiere = Color(0.7686, 0.8902, 1, 1)
+couleur_ambiante = Color(0.6078, 0.7373, 0.7922, 1)
+couleur_rocher = Color(0.2039, 0.2902, 0.3216, 1)
+couleur_plante = Color(0.2196, 0.6431, 0.6275, 1)
+couleur_accent = Color(0.7137, 0.4196, 0.8588, 1)
+
+[node name="VegetationBasse" type="Node3D" parent="." unique_id=1232432008]
+
+[node name="plante_picolor_4_01" type="Node3D" parent="VegetationBasse" unique_id=1774277523]
+transform = Transform3D(0.08452062, 0, 0, 0, 0.08452062, 0, 0, 0, 0.08452062, 3.655, 0, 1.638)
+metadata/role = "bas"
+
+[node name="plante_picolor_4" parent="VegetationBasse/plante_picolor_4_01" unique_id=1083732836 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(0.30901712, 0, -0.9510565, 0, 1, 0, 0.9510565, 0, 0.30901712, -0.005376339, 0.82522774, 0.00331223)
+
+[node name="plante_picolor_1_02" type="Node3D" parent="VegetationBasse" unique_id=499565424]
+transform = Transform3D(0.13907552, 0, 0, 0, 0.13907552, 0, 0, 0, 0.13907552, 0.537, 0, -2.35)
+metadata/role = "bas"
+
+[node name="plante_picolor_1" parent="VegetationBasse/plante_picolor_1_02" unique_id=1737808266 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(0.6427875, 0, -0.7660445, 0, 1, 0, 0.7660445, 0, 0.6427875, 0.0022386312, 0.764401, -0.0013241768)
+
+[node name="plante_picolor_2_03" type="Node3D" parent="VegetationBasse" unique_id=262436777]
+transform = Transform3D(0.17785633, 0, 0, 0, 0.17785633, 0, 0, 0, 0.17785633, -0.65, 0, -2.545)
+metadata/role = "bas"
+
+[node name="plante_picolor_2" parent="VegetationBasse/plante_picolor_2_03" unique_id=1998990572 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.92718387, 0, 0.37460658, 0, 1, 0, -0.37460658, 0, 0.92718387, -0.00041604042, 0.7103295, 0.0030823946)
+
+[node name="plante_picolor_3_04" type="Node3D" parent="VegetationBasse" unique_id=693210522]
+transform = Transform3D(0.09419103, 0, 0, 0, 0.09419103, 0, 0, 0, 0.09419103, -5.525, 0, -9.586)
+metadata/role = "bas"
+
+[node name="plante_picolor_3" parent="VegetationBasse/plante_picolor_3_04" unique_id=2111215693 instance=ExtResource("7_pys8p")]
+transform = Transform3D(-0.7431448, 0, 0.6691306, 0, 1, 0, -0.6691306, 0, -0.7431448, 0.003327608, 0.90304744, -0.0030113459)
+
+[node name="plante_picolor_4_05" type="Node3D" parent="VegetationBasse" unique_id=1530885943]
+transform = Transform3D(0.096595, 0, 0, 0, 0.096595, 0, 0, 0, 0.096595, -2.572, 0, -6.372)
+metadata/role = "bas"
+
+[node name="plante_picolor_4" parent="VegetationBasse/plante_picolor_4_05" unique_id=836172673 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(0.9563048, 0, 0.2923717, 0, 1, 0, -0.2923717, 0, 0.9563048, 0.0032178164, 0.82522774, 0.005433321)
+
+[node name="plante_picolor_1_06" type="Node3D" parent="VegetationBasse" unique_id=2027770730]
+transform = Transform3D(0.09823093, 0, 0, 0, 0.09823093, 0, 0, 0, 0.09823093, 2.544, 0, -3.601)
+metadata/role = "bas"
+
+[node name="plante_picolor_1" parent="VegetationBasse/plante_picolor_1_06" unique_id=279549978 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.98768836, 0, -0.15643437, 0, 1, 0, 0.15643437, 0, -0.98768836, -1.7881393e-05, 0.764401, 0.002600789)
+
+[node name="plante_picolor_2_07" type="Node3D" parent="VegetationBasse" unique_id=1220478205]
+transform = Transform3D(0.16174562, 0, 0, 0, 0.16174562, 0, 0, 0, 0.16174562, -5.406, 0, 6.47)
+metadata/role = "bas"
+
+[node name="plante_picolor_2" parent="VegetationBasse/plante_picolor_2_07" unique_id=1903428259 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.30901712, 0, -0.9510565, 0, 1, 0, 0.9510565, 0, 0.30901712, -0.0030457973, 0.7103295, -0.0006300211)
+
+[node name="plante_picolor_3_08" type="Node3D" parent="VegetationBasse" unique_id=1966506051]
+transform = Transform3D(0.14818676, 0, 0, 0, 0.14818676, 0, 0, 0, 0.14818676, -1.549, 0, -3.349)
+metadata/role = "bas"
+
+[node name="plante_picolor_3" parent="VegetationBasse/plante_picolor_3_08" unique_id=897337524 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.8910065, 0, -0.45399052, 0, 1, 0, 0.45399052, 0, 0.8910065, -0.0024348497, 0.90304744, 0.0037699342)
+
+[node name="Obstacles" type="Node3D" parent="." unique_id=1453146105]
+
+[node name="rocher_picolor_2_01" type="Node3D" parent="Obstacles" unique_id=1155170484]
+transform = Transform3D(0.48744094, 0, 0, 0, 0.48744094, 0, 0, 0, 0.48744094, -7.5, 0, -5.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_01" unique_id=88481044 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_2_07" type="Node3D" parent="Obstacles" unique_id=465582073]
+transform = Transform3D(1.2464765, 0, 2.7287905, 0, 3.0000005, 0, -2.7287905, 0, 1.2464765, -19.244009, 0, 1.3952737)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_07" unique_id=881514942 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_2_02" type="Node3D" parent="Obstacles" unique_id=993742998]
+transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, -8.417536, -0.06932163, -15.5992565)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_02" unique_id=836306918 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_2_03" type="Node3D" parent="Obstacles" unique_id=1896513478]
+transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, -9.879244, -0.06932163, 11.689016)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_03" unique_id=916857595 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_2_06" type="Node3D" parent="Obstacles" unique_id=267763374]
+transform = Transform3D(2.7, 0, 0, 0, 2.7, 0, 0, 0, 2.7, 22.98983, -0.06932163, 8.945742)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_06" unique_id=1997401631 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_2_04" type="Node3D" parent="Obstacles" unique_id=1269010193]
+transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 18.823616, -0.06932163, 20.195776)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_04" unique_id=1126188296 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(0.9335804, 0, 0.35836795, 0, 1, 0, -0.35836795, 0, 0.9335804, -0.0002193451, 0.49429154, 0.000420928)
+
+[node name="rocher_picolor_02" type="Node3D" parent="Obstacles" unique_id=2045458355]
+transform = Transform3D(0.44324332, 0, 0, 0, 0.44324332, 0, 0, 0, 0.44324332, -5.5, 0, -3.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_02" unique_id=1665671013 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, 0.0063545704, 0.5867396, -0.0063849688)
+
+[node name="rocher_picolor_03" type="Node3D" parent="Obstacles" unique_id=995176807]
+transform = Transform3D(0.43214944, 0, 0, 0, 0.43214944, 0, 0, 0, 0.43214944, -7.5, 0, -2.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_03" unique_id=247241667 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6427875, 0, -0.7660445, 0, 1, 0, 0.7660445, 0, 0.6427875, 0.0051492453, 0.5867396, -0.007391453)
+
+[node name="rocher_picolor_05" type="Node3D" parent="Obstacles" unique_id=253022921]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 1.4195881, 0, -17.635021)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_05" unique_id=24417614 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6427875, 0, -0.7660445, 0, 1, 0, 0.7660445, 0, 0.6427875, 0.0051492453, 0.5867396, -0.007391453)
+
+[node name="rocher_picolor_11" type="Node3D" parent="Obstacles" unique_id=1324046655]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -11.378323, 0, 9.427994)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_11" unique_id=1585615952 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6427875, 0, -0.7660445, 0, 1, 0, 0.7660445, 0, 0.6427875, 0.0051492453, 0.5867396, -0.007391453)
+
+[node name="rocher_picolor_04" type="Node3D" parent="Obstacles" unique_id=1128589723]
+transform = Transform3D(0.4432433, 0, 0, 0, 0.4432433, 0, 0, 0, 0.4432433, 5.5, 0, 0.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_04" unique_id=1949531053 instance=ExtResource("9_voa1r")]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, -0.0063545704, 0.5867396, 0.0063849688)
+
+[node name="rocher_picolor_2_05" type="Node3D" parent="Obstacles" unique_id=717031305]
+transform = Transform3D(0.4717229, 0, 0, 0, 0.4717229, 0, 0, 0, 0.4717229, 3.5, 0, 2.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_05" unique_id=721348280 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(-0.50000006, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.50000006, 0.00045001507, 0.49429154, 0.00015068054)
+
+[node name="rocher_picolor_06" type="Node3D" parent="Obstacles" unique_id=1606825816]
+transform = Transform3D(0.5493464, 0, 0, 0, 0.5493464, 0, 0, 0, 0.5493464, -7.5, 0, 3.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_06" unique_id=1196821010 instance=ExtResource("9_voa1r")]
+transform = Transform3D(-0.9961947, 0, -0.08715581, 0, 1, 0, 0.08715581, 0, -0.9961947, 0.0031012297, 0.5867396, 0.0084575415)
+
+[node name="rocher_picolor_07" type="Node3D" parent="Obstacles" unique_id=1533204165]
+transform = Transform3D(0.5282807, 0, 0, 0, 0.5282807, 0, 0, 0, 0.5282807, -4.5, 0, 3.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_07" unique_id=190642237 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.99026805, 0, -0.13917309, 0, 1, 0, 0.13917309, 0, 0.99026805, -0.0011191368, 0.5867396, -0.008938551)
+
+[node name="rocher_picolor_08" type="Node3D" parent="Obstacles" unique_id=1716484333]
+transform = Transform3D(0.52192456, 0, 0, 0, 0.52192456, 0, 0, 0, 0.52192456, 2.5, 0, 3.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_08" unique_id=2059980478 instance=ExtResource("9_voa1r")]
+transform = Transform3D(-0.15643452, 0, -0.9876883, 0, 1, 0, 0.9876883, 0, -0.15643452, 0.008956671, 0.5867396, -0.00096297264)
+
+[node name="rocher_picolor_09" type="Node3D" parent="Obstacles" unique_id=463361864]
+transform = Transform3D(0.52192456, 0, 0, 0, 0.52192456, 0, 0, 0, 0.52192456, -16.35672, 0, -10.736744)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_09" unique_id=1094850417 instance=ExtResource("9_voa1r")]
+transform = Transform3D(-0.15643452, 0, -0.9876883, 0, 1, 0, 0.9876883, 0, -0.15643452, 0.008956671, 0.5867396, -0.00096297264)
+
+[node name="rocher_picolor_2_09" type="Node3D" parent="Obstacles" unique_id=721526430]
+transform = Transform3D(0.48744094, 0, 0, 0, 0.48744094, 0, 0, 0, 0.48744094, 0.5, 0, 4.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor_2" parent="Obstacles/rocher_picolor_2_09" unique_id=365023560 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(-0.93358046, 0, -0.35836786, 0, 1, 0, 0.35836786, 0, -0.93358046, 0.00021922588, 0.49429154, -0.000420928)
+
+[node name="rocher_picolor_10" type="Node3D" parent="Obstacles" unique_id=2051511715]
+transform = Transform3D(0.43166092, 0, 0, 0, 0.43166092, 0, 0, 0, 0.43166092, 4.5, 0, 4.5)
+metadata/role = "obstacle"
+
+[node name="rocher_picolor" parent="Obstacles/rocher_picolor_10" unique_id=996414050 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -0.0078121424, 0.5867396, -0.004485488)
+
+[node name="Bordures" type="Node3D" parent="." unique_id=1963232466]
+
+[node name="champi_picolor_rouge_01" type="Node3D" parent="Bordures" unique_id=1906238872]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -10.5, 0, -5.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_01" unique_id=1125978449 instance=ExtResource("10_g66ik")]
+transform = Transform3D(-1.6835268, 0, -0.23608899, 0, 1.7000005, 0, 0.23608899, 0, -1.6835268, 0.3594823, 0.9514241, -0.48640323)
+
+[node name="champi_picolor_rouge_05" type="Node3D" parent="Bordures" unique_id=1851531594]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -15.970914, 0, -13.227942)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_05" unique_id=649676576 instance=ExtResource("10_g66ik")]
+transform = Transform3D(-1.6835268, 0, -0.23608899, 0, 1.7000005, 0, 0.23608899, 0, -1.6835268, 0.3594823, 0.9514241, -0.48640323)
+
+[node name="champi_picolor_rouge_02" type="Node3D" parent="Bordures" unique_id=188276]
+transform = Transform3D(1.4967754, -0.06616409, 0.07270238, 0.06937333, 1.4969443, -0.06591746, -0.0696467, 0.06913816, 1.4967864, 9.771703, 0, -13.423649)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_02" unique_id=1075621052 instance=ExtResource("10_g66ik")]
+transform = Transform3D(-1.6835268, 0, -0.23608899, 0, 1.7000005, 0, 0.23608899, 0, -1.6835268, 0.3594823, 0.9514241, -0.48640323)
+
+[node name="champi_picolor_rouge_03" type="Node3D" parent="Bordures" unique_id=1010079717]
+transform = Transform3D(1.4967754, -0.06616409, 0.07270238, 0.06937333, 1.4969443, -0.06591746, -0.0696467, 0.06913816, 1.4967864, 9.771703, 0, 12.354553)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_03" unique_id=1034062964 instance=ExtResource("10_g66ik")]
+transform = Transform3D(-1.6835268, 0, -0.23608899, 0, 1.7000005, 0, 0.23608899, 0, -1.6835268, 0.3594823, 0.9514241, -0.48640323)
+
+[node name="champi_picolor_02" type="Node3D" parent="Bordures" unique_id=1863354985]
+transform = Transform3D(0.6512074, 0, 0, 0, 0.6512074, 0, 0, 0, 0.6512074, 10.5, 0, -5.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_02" unique_id=1104092212 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(0.29237148, 0, -0.95630485, 0, 1, 0, 0.95630485, 0, 0.29237148, 0.0007429123, 0.9041376, 0.00078225136)
+
+[node name="champi_picolor_mauve_03" type="Node3D" parent="Bordures" unique_id=1041188934]
+transform = Transform3D(0.9955335, 0, 0, 0, 0.9955335, 0, 0, 0, 0.9955335, -8.5, 0, -10.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_03" unique_id=1192340098 instance=ExtResource("12_hf45f")]
+transform = Transform3D(0.70710665, 0, -0.7071069, 0, 1, 0, 0.7071069, 0, 0.70710665, -0.0020668507, 0.9508199, -0.0017197728)
+
+[node name="champi_picolor_rouge_04" type="Node3D" parent="Bordures" unique_id=1903660190]
+transform = Transform3D(0.80372477, 0, 0, 0, 0.80372477, 0, 0, 0, 0.80372477, -2.5, 0, -10.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_04" unique_id=1583704673 instance=ExtResource("10_g66ik")]
+transform = Transform3D(0.57357645, 0, 0.81915206, 0, 1, 0, -0.81915206, 0, 0.57357645, 0.0039064884, 0.9514241, -0.00036120415)
+
+[node name="champi_picolor_05" type="Node3D" parent="Bordures" unique_id=1622200185]
+transform = Transform3D(1.2610637, 0, 0, 0, 1.2610637, 0, 0, 0, 1.2610637, -5.5, 0, 8.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_05" unique_id=1739983481 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(0.06281909, 0, 1.7989033, 0, 1.8, 0, -1.7989033, 0, 0.06281909, 0.44714785, 1.5432137, -0.0009813309)
+
+[node name="champi_picolor_06" type="Node3D" parent="Bordures" unique_id=156045043]
+transform = Transform3D(1.2610637, 0, 0, 0, 1.2610637, 0, 0, 0, 1.2610637, 1.1277714, 0, -13.5756035)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_06" unique_id=1274144627 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(0.06281909, 0, 1.7989033, 0, 1.8, 0, -1.7989033, 0, 0.06281909, 0.44714785, 1.5432137, -0.0009813309)
+
+[node name="champi_picolor_mauve_06" type="Node3D" parent="Bordures" unique_id=441194532]
+transform = Transform3D(1.3583542, 0, 0, 0, 1.3583542, 0, 0, 0, 1.3583542, 7.5, 0, 6.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_06" unique_id=539847532 instance=ExtResource("12_hf45f")]
+transform = Transform3D(0.24192195, 0, -0.9702957, 0, 1, 0, 0.9702957, 0, 0.24192195, -0.00088590384, 0.9508199, -0.0025386214)
+
+[node name="champi_picolor_mauve_07" type="Node3D" parent="Bordures" unique_id=1934065800]
+transform = Transform3D(1.3583542, 0, 0, 0, 1.3583542, 0, 0, 0, 1.3583542, 8.275511, 0, 9.320189)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_07" unique_id=720843810 instance=ExtResource("12_hf45f")]
+transform = Transform3D(0.24192195, 0, -0.9702957, 0, 1, 0, 0.9702957, 0, 0.24192195, -0.00088590384, 0.9508199, -0.0025386214)
+
+[node name="champi_picolor_rouge_07" type="Node3D" parent="Bordures" unique_id=1366506203]
+transform = Transform3D(0.70666426, 0, 0, 0, 0.70666426, 0, 0, 0, 0.70666426, -1.5, 0, 10.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_07" unique_id=869705675 instance=ExtResource("10_g66ik")]
+transform = Transform3D(-0.5150379, 0, -0.8571674, 0, 1, 0, 0.8571674, 0, -0.5150379, -0.0038719177, 0.9514241, 0.0006327629)
+
+[node name="champi_picolor_08" type="Node3D" parent="Bordures" unique_id=1016044007]
+transform = Transform3D(0.7987649, 0, 0, 0, 0.7987649, 0, 0, 0, 0.7987649, -6.5, 0, -11.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_08" unique_id=700989570 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(-0.069756545, 0, -0.997564, 0, 1, 0, 0.997564, 0, -0.069756545, 0.0004131794, 0.9041376, 0.0009964705)
+
+[node name="champi_picolor_mauve_09" type="Node3D" parent="Bordures" unique_id=1287755410]
+transform = Transform3D(1.1109893, 0, 0, 0, 1.1109893, 0, 0, 0, 1.1109893, 8.5, 0, -7.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_09" unique_id=85604912 instance=ExtResource("12_hf45f")]
+transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, -0.0015512705, 0.9508199, -0.0021961331)
+
+[node name="champi_picolor_rouge_10" type="Node3D" parent="Bordures" unique_id=96967216]
+transform = Transform3D(0.80278134, 0, 0, 0, 0.80278134, 0, 0, 0, 0.80278134, -4.5, 0, 10.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_rouge" parent="Bordures/champi_picolor_rouge_10" unique_id=649560928 instance=ExtResource("10_g66ik")]
+transform = Transform3D(0.97814757, 0, -0.20791176, 0, 1, 0, 0.20791176, 0, 0.97814757, 0.0018589497, 0.9514241, 0.0034548044)
+
+[node name="champi_picolor_11" type="Node3D" parent="Bordures" unique_id=803989693]
+transform = Transform3D(0.91590744, 0, 0, 0, 0.91590744, 0, 0, 0, 0.91590744, -0.5, 0, 12.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_11" unique_id=901976380 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(0.5591929, 0, -0.8290376, 0, 1, 0, 0.8290376, 0, 0.5591929, 0.0009391308, 0.9041376, 0.00053083897)
+
+[node name="champi_picolor_12" type="Node3D" parent="Bordures" unique_id=2090728499]
+transform = Transform3D(0.91590744, 0, 0, 0, 0.91590744, 0, 0, 0, 0.91590744, -18.577082, 0, -10.551883)
+metadata/role = "bordure"
+
+[node name="champi_picolor" parent="Bordures/champi_picolor_12" unique_id=812944570 instance=ExtResource("11_2c4qo")]
+transform = Transform3D(0.5591929, 0, -0.8290376, 0, 1, 0, 0.8290376, 0, 0.5591929, 0.0009391308, 0.9041376, 0.00053083897)
+
+[node name="plante_picolor_2_12" type="Node3D" parent="Bordures" unique_id=684846731]
+transform = Transform3D(0.48527208, 0, 0, 0, 0.48527208, 0, 0, 0, 0.48527208, -10.5, 0, -3.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_12" unique_id=270650494 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_13" type="Node3D" parent="Bordures" unique_id=1318522225]
+transform = Transform3D(0.48474318, 0, -0.02265063, 0, 0.48527208, 0, 0.02265063, 0, 0.48474318, -4.056501, 0, -11.394823)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_13" unique_id=526732847 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_14" type="Node3D" parent="Bordures" unique_id=1146354212]
+transform = Transform3D(2.2974932, 0, -0.10735513, 0, 2.3, 0, 0.10735513, 0, 2.2974932, 14.23823, 0, -3.071619)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_14" unique_id=1338369846 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_15" type="Node3D" parent="Bordures" unique_id=1936052173]
+transform = Transform3D(1.4983652, 0, -0.070014216, 0, 1.5, 0, 0.070014216, 0, 1.4983652, 16.391962, 0, -6.5837765)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_15" unique_id=648842128 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_16" type="Node3D" parent="Bordures" unique_id=714588056]
+transform = Transform3D(1.4983652, 0, -0.070014216, 0, 1.5, 0, 0.070014216, 0, 1.4983652, 13.49029, 0, -7.12455)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_16" unique_id=1427907156 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_18" type="Node3D" parent="Bordures" unique_id=1892558678]
+transform = Transform3D(1.9978201, 0, -0.09335228, 0, 2, 0, 0.09335228, 0, 1.9978201, 11.866426, 0, -9.866312)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_18" unique_id=1026658061 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_19" type="Node3D" parent="Bordures" unique_id=1801039203]
+transform = Transform3D(2.2974932, 0, -0.10735512, 0, 2.3, 0, 0.10735512, 0, 2.2974932, 9.693556, 0, -8.03731)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_19" unique_id=1794868882 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_17" type="Node3D" parent="Bordures" unique_id=1450165541]
+transform = Transform3D(2.497275, 0, -0.11669035, 0, 2.5, 0, 0.11669035, 0, 2.497275, 20.265577, 0, 4.6371174)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_17" unique_id=1972188356 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_3_13" type="Node3D" parent="Bordures" unique_id=1852988723]
+transform = Transform3D(0.36568284, 0, 0, 0, 0.36568284, 0, 0, 0, 0.36568284, -8.5, 0, 5.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_13" unique_id=754839898 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.46947166, 0, -0.88294756, 0, 1, 0, 0.88294756, 0, 0.46947166, -0.004156947, 0.90304744, 0.0016914606)
+
+[node name="plante_picolor_2_21" type="Node3D" parent="Bordures" unique_id=667775549]
+transform = Transform3D(1.3984741, 0, -0.0653466, 0, 1.4, 0, 0.0653466, 0, 1.3984741, 20.852545, 0, 12.603968)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_21" unique_id=2087513042 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_22" type="Node3D" parent="Bordures" unique_id=1708733620]
+transform = Transform3D(1.4983652, 0, -0.07001421, 0, 1.5, 0, 0.07001421, 0, 1.4983652, 18.711927, 0, 13.582325)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_22" unique_id=1931052263 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_23" type="Node3D" parent="Bordures" unique_id=1984540838]
+transform = Transform3D(1.4983652, 0, -0.07001421, 0, 1.5, 0, 0.07001421, 0, 1.4983652, 15.810255, 0, 15.5545635)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_23" unique_id=1086415153 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_25" type="Node3D" parent="Bordures" unique_id=114801633]
+transform = Transform3D(1.9978201, 0, -0.09335228, 0, 2, 0, 0.09335228, 0, 1.9978201, 14.186392, 0, 12.812801)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_25" unique_id=472336139 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_26" type="Node3D" parent="Bordures" unique_id=121701576]
+transform = Transform3D(2.2974935, 0, -0.107355125, 0, 2.3, 0, 0.107355125, 0, 2.2974935, 12.013521, 0, 14.641804)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_26" unique_id=398131603 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_2_27" type="Node3D" parent="Bordures" unique_id=373885702]
+transform = Transform3D(1.4983652, 0, -0.07001421, 0, 1.5, 0, 0.07001421, 0, 1.4983652, 19.450766, 0, 14.836763)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_27" unique_id=971778413 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -0.00094497204, 0.7103295, 0.0029633045)
+
+[node name="plante_picolor_3_14" type="Node3D" parent="Bordures" unique_id=1064503577]
+transform = Transform3D(0.36568284, 0, 0, 0, 0.36568284, 0, 0, 0, 0.36568284, -8.5, 0, 37.241074)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4_14" type="Node3D" parent="Bordures" unique_id=80775568]
+transform = Transform3D(0.3146418, 0, 0, 0, 0.3146418, 0, 0, 0, 0.3146418, -12.5, 0, -2.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4" parent="Bordures/plante_picolor_4_14" unique_id=706960342 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(0.98768836, 0, -0.15643436, 0, 1, 0, 0.15643436, 0, 0.98768836, 0.00051033497, 0.82522774, 0.0062941313)
+
+[node name="champi_picolor_mauve_15" type="Node3D" parent="Bordures" unique_id=1677994768]
+transform = Transform3D(0.3580316, 0, 0, 0, 0.3580316, 0, 0, 0, 0.3580316, -0.5, 0, -11.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_15" unique_id=1767879922 instance=ExtResource("12_hf45f")]
+transform = Transform3D(-0.7193397, 0, 0.69465846, 0, 1, 0, -0.69465846, 0, -0.7193397, 0.0020965338, 0.9508199, 0.001683414)
+
+[node name="rocher_picolor_16" type="Node3D" parent="Bordures" unique_id=1240111904]
+transform = Transform3D(0.37705585, 0, 0, 0, 0.37705585, 0, 0, 0, 0.37705585, 12.5, 0, -2.5)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_16" unique_id=1363000431 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.52991945, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.52991945, 0.0061278343, 0.5867396, -0.0066028833)
+
+[node name="plante_picolor_3_17" type="Node3D" parent="Bordures" unique_id=686494246]
+transform = Transform3D(0.5959126, 0, 0, 0, 0.5959126, 0, 0, 0, 0.5959126, 11.5, 0, -0.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_17" unique_id=1274972838 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_18" type="Node3D" parent="Bordures" unique_id=1625085315]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 11.5, 0, 0.426548)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_18" unique_id=286538404 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_19" type="Node3D" parent="Bordures" unique_id=1297138133]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 12.102554, 0.04518795, 1.3329697)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_19" unique_id=1366526457 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="rocher_picolor_17" type="Node3D" parent="Bordures" unique_id=1200725979]
+transform = Transform3D(0.37705585, 0, 0, 0, 0.37705585, 0, 0, 0, 0.37705585, -22.415562, 0, 14.19235)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_17" unique_id=283090143 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.52991945, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.52991945, 0.0061278343, 0.5867396, -0.0066028833)
+
+[node name="plante_picolor_3_21" type="Node3D" parent="Bordures" unique_id=1203157452]
+transform = Transform3D(0.5959126, 0, 0, 0, 0.5959126, 0, 0, 0, 0.5959126, -23.415562, 0, 16.19235)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_21" unique_id=321699111 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_22" type="Node3D" parent="Bordures" unique_id=801753537]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -23.415562, 0, 17.118898)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_22" unique_id=810373450 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_23" type="Node3D" parent="Bordures" unique_id=367165278]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -22.813007, 0.04518795, 18.02532)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_23" unique_id=2087833857 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_24" type="Node3D" parent="Bordures" unique_id=1139685090]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.0205135, 0.04518795, 23.775328)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_24" unique_id=1100504475 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_3_20" type="Node3D" parent="Bordures" unique_id=102432726]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.102554, 0.04518795, -1.3234177)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_20" unique_id=8601309 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
+
+[node name="plante_picolor_4_18" type="Node3D" parent="Bordures" unique_id=653607090]
+transform = Transform3D(0.4802759, 0, 0, 0, 0.4802759, 0, 0, 0, 0.4802759, -12.5, 0, 2.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4" parent="Bordures/plante_picolor_4_18" unique_id=296997302 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(0.82903767, 0, -0.5591927, 0, 1, 0, 0.5591927, 0, 0.82903767, -0.002197504, 0.82522774, 0.0059199333)
+
+[node name="plante_picolor_1_19" type="Node3D" parent="Bordures" unique_id=22422337]
+transform = Transform3D(0.3929237, 0, 0, 0, 0.3929237, 0, 0, 0, 0.3929237, 5.5, 0, 7.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_19" unique_id=777083265 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.25881898, 0, -0.9659259, 0, 1, 0, 0.9659259, 0, -0.25881898, 0.0023686886, 0.764401, 0.0010741949)
+
+[node name="plante_picolor_2_20" type="Node3D" parent="Bordures" unique_id=2038795174]
+transform = Transform3D(0.5152223, 0, 0, 0, 0.5152223, 0, 0, 0, 0.5152223, -11.5, 0, -7.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_20" unique_id=1998187400 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(-0.15643445, 0, 0.98768836, 0, 1, 0, -0.98768836, 0, -0.15643445, 0.0029097795, 0.7103295, 0.001098752)
+
+[node name="champi_picolor_mauve_21" type="Node3D" parent="Bordures" unique_id=578611514]
+transform = Transform3D(0.56863844, 0, 0, 0, 0.56863844, 0, 0, 0, 0.56863844, -9.5, 0, -9.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_21" unique_id=779834460 instance=ExtResource("12_hf45f")]
+transform = Transform3D(0.05233615, 0, -0.9986295, 0, 1, 0, 0.9986295, 0, 0.05233615, -0.0003851652, 0.9508199, -0.0026610494)
+
+[node name="plante_picolor_4_22" type="Node3D" parent="Bordures" unique_id=1204637064]
+transform = Transform3D(0.4607525, 0, 0, 0, 0.4607525, 0, 0, 0, 0.4607525, 6.5, 0, -8.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4" parent="Bordures/plante_picolor_4_22" unique_id=171647187 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(-0.82903755, 0, -0.55919296, 0, 1, 0, 0.55919296, 0, -0.82903755, -0.0046657324, 0.82522774, -0.0042550564)
+
+[node name="plante_picolor_1_23" type="Node3D" parent="Bordures" unique_id=1779128491]
+transform = Transform3D(0.49161166, 0, 0, 0, 0.49161166, 0, 0, 0, 0.49161166, -5.5, 0, -12.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_23" unique_id=975530242 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.7431448, 0, -0.6691306, 0, 1, 0, 0.6691306, 0, -0.7431448, 0.0014015436, 0.764401, 0.0021909475)
+
+[node name="plante_picolor_2_24" type="Node3D" parent="Bordures" unique_id=1136546866]
+transform = Transform3D(0.41629332, 0, 0, 0, 0.41629332, 0, 0, 0, 0.41629332, 7.5, 0, -6.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_24" unique_id=1148368865 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(-0.8987941, 0, -0.43837106, 0, 1, 0, 0.43837106, 0, -0.8987941, 0.00020003319, 0.7103295, -0.0031039715)
+
+[node name="plante_picolor_3_25" type="Node3D" parent="Bordures" unique_id=1148544708]
+transform = Transform3D(0.41554868, 0, 0, 0, 0.41554868, 0, 0, 0, 0.41554868, -11.5, 0, -4.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_25" unique_id=2119871969 instance=ExtResource("7_pys8p")]
+transform = Transform3D(0.9335804, 0, -0.35836807, 0, 1, 0, 0.35836807, 0, 0.9335804, -0.0020275116, 0.90304744, 0.004003763)
+
+[node name="rocher_picolor_26" type="Node3D" parent="Bordures" unique_id=1663241927]
+transform = Transform3D(0.25952893, 0, 0, 0, 0.25952893, 0, 0, 0, 0.25952893, 11.5, 0, -4.5)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_26" unique_id=106345337 instance=ExtResource("9_voa1r")]
+transform = Transform3D(-0.46947157, 0, 0.88294756, 0, 1, 0, -0.88294756, 0, -0.46947157, -0.006573558, 0.5867396, 0.006159425)
+
+[node name="champi_picolor_mauve_27" type="Node3D" parent="Bordures" unique_id=1662478504]
+transform = Transform3D(0.44227433, 0, 0, 0, 0.44227433, 0, 0, 0, 0.44227433, 0.5, 0, -12.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_27" unique_id=2096228498 instance=ExtResource("12_hf45f")]
+transform = Transform3D(-0.98768836, 0, 0.15643445, 0, 1, 0, -0.15643445, 0, -0.98768836, 0.0026829839, 0.9508199, 0.00017648935)
+
+[node name="plante_picolor_2_28" type="Node3D" parent="Bordures" unique_id=1055000985]
+transform = Transform3D(0.34148777, 0, 0, 0, 0.34148777, 0, 0, 0, 0.34148777, 10.5, 0, -3.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_28" unique_id=84367711 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(-0.97814757, 0, -0.20791179, 0, 1, 0, 0.20791179, 0, -0.97814757, 0.00094497204, 0.7103295, -0.0029634237)
+
+[node name="plante_picolor_3_29" type="Node3D" parent="Bordures" unique_id=489967844]
+transform = Transform3D(0.5263324, 0, 0, 0, 0.5263324, 0, 0, 0, 0.5263324, -3.5, 0, -12.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_29" unique_id=379486199 instance=ExtResource("7_pys8p")]
+transform = Transform3D(-0.6018151, 0, 0.7986355, 0, 1, 0, -0.7986355, 0, -0.6018151, 0.0038411617, 0.90304744, -0.0023210049)
+
+[node name="plante_picolor_3_31" type="Node3D" parent="Bordures" unique_id=2036954628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.188669, 0, -2.625916)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_31" unique_id=883119564 instance=ExtResource("7_pys8p")]
+transform = Transform3D(-0.6018151, 0, 0.7986355, 0, 1, 0, -0.7986355, 0, -0.6018151, 0.0038411617, 0.90304744, -0.0023210049)
+
+[node name="plante_picolor_3_30" type="Node3D" parent="Bordures" unique_id=45877723]
+transform = Transform3D(0.5263324, 0, 0, 0, 0.5263324, 0, 0, 0, 0.5263324, -13.570889, 0, 2.27148)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_30" unique_id=831332510 instance=ExtResource("7_pys8p")]
+transform = Transform3D(-0.6018151, 0, 0.7986355, 0, 1, 0, -0.7986355, 0, -0.6018151, 0.0038411617, 0.90304744, -0.0023210049)
+
+[node name="plante_picolor_4_30" type="Node3D" parent="Bordures" unique_id=701691036]
+transform = Transform3D(0.37430564, 0, 0, 0, 0.37430564, 0, 0, 0, 0.37430564, -8.5, 0, -8.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4" parent="Bordures/plante_picolor_4_30" unique_id=1471756529 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(0.2756374, 0, 0.9612617, 0, 1, 0, -0.9612617, 0, 0.2756374, 0.00630939, 0.82522774, 0.0002604723)
+
+[node name="rocher_picolor_2_31" type="Node3D" parent="Bordures" unique_id=1549232447]
+transform = Transform3D(0.37635338, 0, 0, 0, 0.37635338, 0, 0, 0, 0.37635338, -11.5, 0, 3.5)
+metadata/role = "bordure"
+
+[node name="rocher_picolor_2" parent="Bordures/rocher_picolor_2_31" unique_id=1443973782 instance=ExtResource("8_n5tkv")]
+transform = Transform3D(-0.10452851, 0, 0.9945219, 0, 1, 0, -0.9945219, 0, -0.10452851, 0.00034987926, 0.49429154, 0.000320673)
+
+[node name="plante_picolor_2_32" type="Node3D" parent="Bordures" unique_id=2029834613]
+transform = Transform3D(0.24825941, 0, 0, 0, 0.24825941, 0, 0, 0, 0.24825941, -10.5, 0, -8.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_2" parent="Bordures/plante_picolor_2_32" unique_id=1871983436 instance=ExtResource("6_t4nvf")]
+transform = Transform3D(-0.7431448, 0, -0.6691306, 0, 1, 0, 0.6691306, 0, -0.7431448, -0.0006632805, 0.7103295, -0.003038764)
+
+[node name="champi_picolor_mauve_33" type="Node3D" parent="Bordures" unique_id=577650606]
+transform = Transform3D(0.36856195, 0, 0, 0, 0.36856195, 0, 0, 0, 0.36856195, -3.5, 0, 11.5)
+metadata/role = "bordure"
+
+[node name="champi_picolor_mauve" parent="Bordures/champi_picolor_mauve_33" unique_id=1802563722 instance=ExtResource("12_hf45f")]
+transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, 0.002432108, 0.9508199, -0.0011463165)
+
+[node name="plante_picolor_4_34" type="Node3D" parent="Bordures" unique_id=391680421]
+transform = Transform3D(0.44675186, 0, 0, 0, 0.44675186, 0, 0, 0, 0.44675186, 10.5, 0, -1.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_4" parent="Bordures/plante_picolor_4_34" unique_id=657093264 instance=ExtResource("4_h5hfb")]
+transform = Transform3D(-0.7071068, 0, -0.7071067, 0, 1, 0, 0.7071067, 0, -0.7071068, -0.0053919554, 0.82522774, -0.0032867193)
+
+[node name="plante_picolor_1_35" type="Node3D" parent="Bordures" unique_id=549332145]
+transform = Transform3D(0.52389824, 0, 0, 0, 0.52389824, 0, 0, 0, 0.52389824, -2.5, 0, 12.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_35" unique_id=1306217737 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.95105654, 0, -0.30901697, 0, 1, 0, 0.30901697, 0, -0.95105654, 0.00038909912, 0.764401, 0.0025715828)
+
+[node name="plante_picolor_1_39" type="Node3D" parent="Bordures" unique_id=1732016935]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -2.1994991, 0, 15.903442)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_39" unique_id=727980450 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.95105654, 0, -0.30901697, 0, 1, 0, 0.30901697, 0, -0.95105654, 0.00038909912, 0.764401, 0.0025715828)
+
+[node name="plante_picolor_1_36" type="Node3D" parent="Bordures" unique_id=1818155192]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -2.5, 0, 1.0196948)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_36" unique_id=2974433 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.9510565, 0, -0.30901694, 0, 0.99999994, 0, 0.30901694, 0, -0.9510565, -7.6613216, 0.76440096, 0.0025715828)
+
+[node name="plante_picolor_1_37" type="Node3D" parent="Bordures" unique_id=361264499]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.060409, 0, 2.6474805)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_37" unique_id=1414924947 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.9510563, 0, -0.3090169, 0, 0.99999976, 0, 0.3090169, 0, -0.9510563, -0.38702145, 0.76440096, 0.0025715828)
+
+[node name="plante_picolor_1_38" type="Node3D" parent="Bordures" unique_id=1633464941]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -12.57931, 0, -16.319767)
+metadata/role = "bordure"
+
+[node name="plante_picolor_1" parent="Bordures/plante_picolor_1_38" unique_id=194688577 instance=ExtResource("5_ogp5r")]
+transform = Transform3D(-0.9510563, 0, -0.3090169, 0, 0.99999976, 0, 0.3090169, 0, -0.9510563, -0.38702145, 0.76440096, 0.0025715828)
+
+[node name="rocher_picolor_36" type="Node3D" parent="Bordures" unique_id=1483327048]
+transform = Transform3D(0.38908598, 0, 0, 0, 0.38908598, 0, 0, 0, 0.38908598, 8.5, 0, -5.5)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_36" unique_id=1651287310 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6819984, 0, -0.73135364, 0, 1, 0, 0.73135364, 0, 0.6819984, 0.004755378, 0.5867396, -0.007650852)
+
+[node name="rocher_picolor_40" type="Node3D" parent="Bordures" unique_id=1088982228]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -17.830036, 0, -5.5)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_40" unique_id=367640347 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6819984, 0, -0.73135364, 0, 1, 0, 0.73135364, 0, 0.6819984, 0.004755378, 0.5867396, -0.007650852)
+
+[node name="rocher_picolor_37" type="Node3D" parent="Bordures" unique_id=1809010032]
+transform = Transform3D(2.8, 0, 0, 0, 2.8, 0, 0, 0, 2.8, 12.408184, 0, 5.7655487)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_37" unique_id=16098707 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6819984, 0, -0.73135364, 0, 1, 0, 0.73135364, 0, 0.6819984, 0.004755378, 0.5867396, -0.007650852)
+
+[node name="rocher_picolor_38" type="Node3D" parent="Bordures" unique_id=1788787935]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 3.35493, 0, 13.797424)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_38" unique_id=1951770299 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6819984, 0, -0.73135364, 0, 1, 0, 0.73135364, 0, 0.6819984, 0.004755378, 0.5867396, -0.007650852)
+
+[node name="rocher_picolor_39" type="Node3D" parent="Bordures" unique_id=1841658303]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, 0.031835556, 0, -19.56321)
+metadata/role = "bordure"
+
+[node name="rocher_picolor" parent="Bordures/rocher_picolor_39" unique_id=304908192 instance=ExtResource("9_voa1r")]
+transform = Transform3D(0.6819984, 0, -0.73135364, 0, 1, 0, 0.73135364, 0, 0.6819984, 0.004755378, 0.5867396, -0.007650852)
+
+[node name="plante_picolor_3_37" type="Node3D" parent="Bordures" unique_id=236307723]
+transform = Transform3D(0.33488402, 0, 0, 0, 0.33488402, 0, 0, 0, 0.33488402, -3.5, 0, 9.5)
+metadata/role = "bordure"
+
+[node name="plante_picolor_3" parent="Bordures/plante_picolor_3_37" unique_id=1680921915 instance=ExtResource("7_pys8p")]
+transform = Transform3D(-0.7193397, 0, 0.69465846, 0, 1, 0, -0.69465846, 0, -0.7193397, 0.0034307241, 0.90304744, -0.0028933287)
+
+[node name="Sol" type="MeshInstance3D" parent="." unique_id=1160179503]
+material_override = SubResource("ShaderMaterial_v44wo")
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_5we2q")
+
+[node name="Eau" type="MeshInstance3D" parent="." unique_id=1901806484]
+material_override = SubResource("ShaderMaterial_c48de")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_4077h")
+
+[node name="Eau2" type="MeshInstance3D" parent="." unique_id=706016114]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 19.63471, 0, 8.1495)
+material_override = SubResource("ShaderMaterial_c48de")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_4077h")
+
+[node name="Sorties" type="Node3D" parent="." unique_id=310215757]
+
+[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="Sorties" unique_id=743041611]
+material_override = SubResource("StandardMaterial3D_gcnja")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_lq13v")
+
+[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="Sorties" unique_id=316132221]
+material_override = SubResource("StandardMaterial3D_gcnja")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_786aw")
+
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="Sorties" unique_id=60924263]
+material_override = SubResource("StandardMaterial3D_gcnja")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_7g11i")
+
+[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="Sorties" unique_id=520699139]
+material_override = SubResource("StandardMaterial3D_gcnja")
+cast_shadow = 0
+mesh = SubResource("ArrayMesh_iws5d")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1391875885]
+transform = Transform3D(0.70710677, -0.4082483, 0.57735026, 0, 0.81649655, 0.5773503, -0.70710677, -0.4082483, 0.57735026, 28, 28, 28)
+environment = SubResource("Environment_m1vgr")
+projection = 1
+size = 18.329931
+
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=962928179]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+light_color = Color(1, 0.9098039, 0.7411765, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Lucioles" parent="." unique_id=1687642704 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.6344185)
+process_material = SubResource("ParticleProcessMaterial_5we2q")
+draw_pass_1 = SubResource("QuadMesh_dq365")
+
+[node name="PoussesBleues" parent="." unique_id=2008937618 instance=ExtResource("17_2c4qo")]
+transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, 8.610275, 0, -2.875299)
+material_override = SubResource("ShaderMaterial_4077h")
+
+[node name="MousseDoree" parent="." unique_id=1740158493 instance=ExtResource("20_1i4ra")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -1.5429821, 0, 5.054309)
+material_override = SubResource("ShaderMaterial_gcnja")
+
+[node name="MousseCyan" parent="." unique_id=896779068 instance=ExtResource("22_tapil")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -1.2242908, 0, -0.42253208)
+material_override = SubResource("ShaderMaterial_lq13v")
+
+[node name="Lucioles2" parent="." unique_id=2086304370 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.918222, 0, -1.2562828)
+process_material = SubResource("ParticleProcessMaterial_786aw")
+draw_pass_1 = SubResource("QuadMesh_iws5d")
+
+[node name="Lucioles3" parent="." unique_id=742334651 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5665789, 0, -11.373163)
+process_material = SubResource("ParticleProcessMaterial_m1vgr")
+draw_pass_1 = SubResource("QuadMesh_k53an")
+
+[node name="Lucioles4" parent="." unique_id=1401781163 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.561122, 0, 2.0944266)
+process_material = SubResource("ParticleProcessMaterial_g66ik")
+draw_pass_1 = SubResource("QuadMesh_hf45f")
+
+[node name="Lucioles5" parent="." unique_id=1783487640 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12922478, 0, -7.676477)
+process_material = SubResource("ParticleProcessMaterial_ci1au")
+draw_pass_1 = SubResource("QuadMesh_c54du")
+
+[node name="Lucioles6" parent="." unique_id=1812440112 instance=ExtResource("16_g66ik")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.821779, 0, 9.568949)
+process_material = SubResource("ParticleProcessMaterial_tapil")
+draw_pass_1 = SubResource("QuadMesh_lhsl6")
+
+[node name="PoussesBleues2" parent="." unique_id=1532673842 instance=ExtResource("17_2c4qo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.43656, 30.66098, 16.394743)
+material_override = SubResource("ShaderMaterial_g66ik")
+
+[node name="MousseDoree2" parent="." unique_id=663826836 instance=ExtResource("20_1i4ra")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48927, 30.83767, 18.623127)
+material_override = SubResource("ShaderMaterial_2c4qo")
+
+[node name="MousseCyan2" parent="." unique_id=416089188 instance=ExtResource("22_tapil")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, -18.582088, 0, 0.24404335)
+material_override = SubResource("ShaderMaterial_hf45f")

@@ -1,0 +1,95 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://vue/decor_carte_rang.gd" id="1_decor"]
+[ext_resource type="Resource" path="res://donnees/monde/marais_irises/marais_04.tres" id="2_carte"]
+[ext_resource type="Texture2D" path="res://decor/marais_irises/sols/marais_04.png" id="3_sol"]
+
+[node name="marais_04" type="Node3D"]
+script = ExtResource("1_decor")
+carte = ExtResource("2_carte")
+texture_sol = ExtResource("3_sol")
+dimensions_texture = Vector2(24, 24)
+couleur_terre = Color(0.3176, 0.3961, 0.4118, 1)
+couleur_mousse = Color(0.3725, 0.5216, 0.5059, 1)
+couleur_lignes = Color(0.0902, 0.1608, 0.2275, 1)
+couleur_eau = Color(0.2588, 0.1412, 0.3686, 1)
+couleur_eau_claire = Color(0.3176, 0.7255, 0.7725, 1)
+couleur_lumiere = Color(0.7882, 0.9020, 1.0000, 1)
+couleur_ambiante = Color(0.6431, 0.7176, 0.8745, 1)
+couleur_rocher = Color(0.2235, 0.2863, 0.3529, 1)
+couleur_plante = Color(0.2588, 0.6824, 0.6745, 1)
+couleur_accent = Color(0.7490, 0.5098, 0.8706, 1)
+placements = Array[Dictionary]([
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-4.500, -3.500), "hauteur": 1.15, "largeur": 1.12, "angle": 98},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-1.500, 0.500), "hauteur": 1.12, "largeur": 1.16, "angle": 107},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-0.500, 0.500), "hauteur": 1.29, "largeur": 1.16, "angle": 276},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(0.500, 0.500), "hauteur": 1.02, "largeur": 1.16, "angle": 90},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(1.500, 0.500), "hauteur": 1.18, "largeur": 1.16, "angle": 118},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-2.500, 1.500), "hauteur": 1.21, "largeur": 1.16, "angle": 328},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-1.500, 1.500), "hauteur": 1.27, "largeur": 1.16, "angle": 338},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-0.500, 1.500), "hauteur": 0.94, "largeur": 1.16, "angle": 195},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(0.500, 1.500), "hauteur": 1.11, "largeur": 1.16, "angle": 14},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(1.500, 1.500), "hauteur": 1.16, "largeur": 1.16, "angle": 183},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-2.500, 2.500), "hauteur": 0.93, "largeur": 1.16, "angle": 327},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-1.500, 2.500), "hauteur": 1.21, "largeur": 1.16, "angle": 200},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-0.500, 2.500), "hauteur": 1.3, "largeur": 1.16, "angle": 39},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(0.500, 2.500), "hauteur": 1.26, "largeur": 1.16, "angle": 130},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-2.500, 3.500), "hauteur": 1.21, "largeur": 1.16, "angle": 131},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-1.500, 3.500), "hauteur": 1.05, "largeur": 1.16, "angle": 302},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-0.500, 3.500), "hauteur": 1.23, "largeur": 1.16, "angle": 7},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(0.500, 3.500), "hauteur": 1.04, "largeur": 1.16, "angle": 100},
+{"role": "obstacle", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-5.500, 6.500), "hauteur": 0.98, "largeur": 1.12, "angle": 54},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(12.500, -0.500), "hauteur": 1.6, "largeur": 1.8, "angle": 225},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(10.500, -1.500), "hauteur": 1.81, "largeur": 2.31, "angle": 333},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-1.500, -11.500), "hauteur": 1.16, "largeur": 2.26, "angle": 268},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(11.500, 5.500), "hauteur": 1.78, "largeur": 1.97, "angle": 315},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(9.500, 8.500), "hauteur": 1.94, "largeur": 1.59, "angle": 222},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(-12.500, 2.500), "hauteur": 1.17, "largeur": 2.14, "angle": 117},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-10.500, 8.500), "hauteur": 2.1, "largeur": 2.14, "angle": 356},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(-6.500, 10.500), "hauteur": 1.86, "largeur": 1.9, "angle": 99},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-5.500, -8.500), "hauteur": 1.37, "largeur": 1.74, "angle": 205},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(-8.500, -7.500), "hauteur": 1.35, "largeur": 1.57, "angle": 147},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(4.500, -8.500), "hauteur": 1.17, "largeur": 1.83, "angle": 77},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_1.glb", "pos": Vector2(6.500, 11.500), "hauteur": 1.09, "largeur": 1.91, "angle": 158},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-3.500, -12.500), "hauteur": 1.02, "largeur": 2.34, "angle": 327},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(0.500, -11.500), "hauteur": 0.59, "largeur": 1.08, "angle": 242},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(6.500, -8.500), "hauteur": 1.1, "largeur": 1.27, "angle": 27},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(5.500, 12.500), "hauteur": 0.5, "largeur": 1.22, "angle": 353},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-12.500, 5.500), "hauteur": 0.69, "largeur": 1.26, "angle": 15},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(3.500, -11.500), "hauteur": 0.49, "largeur": 0.64, "angle": 17},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(8.500, -4.500), "hauteur": 1.28, "largeur": 1.09, "angle": 5},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(7.500, -7.500), "hauteur": 1.12, "largeur": 1.12, "angle": 156},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-11.500, 6.500), "hauteur": 0.83, "largeur": 1.12, "angle": 317},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(-7.500, -6.500), "hauteur": 0.97, "largeur": 1.0, "angle": 322},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(12.500, -2.500), "hauteur": 0.69, "largeur": 0.63, "angle": 42},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(7.500, 8.500), "hauteur": 0.48, "largeur": 1.17, "angle": 66},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-2.500, 11.500), "hauteur": 1.27, "largeur": 1.17, "angle": 150},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-10.500, -3.500), "hauteur": 0.96, "largeur": 0.97, "angle": 101},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(-3.500, 12.500), "hauteur": 0.75, "largeur": 0.99, "angle": 189},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(12.500, 4.500), "hauteur": 0.53, "largeur": 1.01, "angle": 97},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(5.500, -9.500), "hauteur": 0.73, "largeur": 1.19, "angle": 211},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(4.500, -10.500), "hauteur": 1.25, "largeur": 0.77, "angle": 159},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-5.500, 11.500), "hauteur": 0.7, "largeur": 0.71, "angle": 110},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(0.500, 12.500), "hauteur": 0.79, "largeur": 0.94, "angle": 321},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-11.500, -2.500), "hauteur": 0.84, "largeur": 0.94, "angle": 271},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-5.500, -10.500), "hauteur": 0.59, "largeur": 0.98, "angle": 40},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-1.500, 12.500), "hauteur": 1.3, "largeur": 0.97, "angle": 337},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(2.500, -12.500), "hauteur": 1.25, "largeur": 1.08, "angle": 212},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_2.glb", "pos": Vector2(8.500, -6.500), "hauteur": 0.53, "largeur": 0.61, "angle": 318},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-11.500, 0.500), "hauteur": 0.51, "largeur": 1.09, "angle": 342},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-10.500, 2.500), "hauteur": 0.91, "largeur": 0.87, "angle": 105},
+{"role": "bordure", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-7.500, -8.500), "hauteur": 1.03, "largeur": 0.78, "angle": 4},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-10.500, -5.500), "hauteur": 1.04, "largeur": 0.63, "angle": 305},
+{"role": "bordure", "type": "rocher", "modele": "res://decor/marais_irises/rocher_marais_1.glb", "pos": Vector2(9.500, -5.500), "hauteur": 1.01, "largeur": 1.08, "angle": 28},
+{"role": "bordure", "type": "roseau", "modele": "res://decor/marais_irises/roseau_marais_2.glb", "pos": Vector2(-8.500, 8.500), "hauteur": 0.82, "largeur": 0.79, "angle": 81},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(0.532, -2.330), "hauteur": 0.24, "largeur": 0.33, "angle": 335},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_2.glb", "pos": Vector2(-5.564, -3.375), "hauteur": 0.32, "largeur": 0.32, "angle": 277},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(7.624, 5.361), "hauteur": 0.2, "largeur": 0.49, "angle": 133},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_2.glb", "pos": Vector2(-9.567, 5.450), "hauteur": 0.19, "largeur": 0.49, "angle": 108},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(0.423, -9.559), "hauteur": 0.14, "largeur": 0.38, "angle": 64},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_2.glb", "pos": Vector2(-5.525, 7.640), "hauteur": 0.15, "largeur": 0.39, "angle": 190},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-3.487, -5.631), "hauteur": 0.24, "largeur": 0.46, "angle": 31},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_2.glb", "pos": Vector2(8.470, 6.434), "hauteur": 0.35, "largeur": 0.46, "angle": 214},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_1.glb", "pos": Vector2(-9.600, 3.434), "hauteur": 0.35, "largeur": 0.48, "angle": 253},
+{"role": "bas", "type": "plante", "modele": "res://decor/marais_irises/plante_marais_2.glb", "pos": Vector2(-2.639, -9.355), "hauteur": 0.15, "largeur": 0.5, "angle": 234}
+])
