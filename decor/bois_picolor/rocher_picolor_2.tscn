@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/rocher_picolor_2.glb" id="1_07um8"]
+
+[node name="rocher_picolor_2" type="Node3D" unique_id=135527750]
+
+[node name="Support" type="Node3D" parent="." unique_id=1231731679]
+transform = Transform3D(0.514461, 0, 0, 0, 0.514461, 0, 0, 0, 0.514461, -0.00018291234, 0.2542937, 0.000161754)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=88481044 instance=ExtResource("1_07um8")]

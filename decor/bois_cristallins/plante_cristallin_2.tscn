@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_cristallins/plante_cristallin_2.glb" id="1_k0n0j"]
+
+[node name="plante_cristallin_2" type="Node3D" unique_id=455524451]
+
+[node name="Support" type="Node3D" parent="." unique_id=580323931]
+transform = Transform3D(0.7892966, 0, 0, 0, 0.7892966, 0, 0, 0, 0.7892966, 6.3746986e-05, 0.56507224, 0.0011986785)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=1571133351 instance=ExtResource("1_k0n0j")]

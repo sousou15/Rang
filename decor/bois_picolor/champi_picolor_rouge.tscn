@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/champi_picolor_rouge.glb" id="1_57774"]
+
+[node name="champi_picolor_rouge" type="Node3D" unique_id=188432770]
+
+[node name="Support" type="Node3D" parent="." unique_id=79265549]
+transform = Transform3D(0.47330508, 0, 0, 0, 0.47330508, 0, 0, 0, 0.47330508, 0.0012005832, 0.45031387, 0.0014165398)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=1125978449 instance=ExtResource("1_57774")]
