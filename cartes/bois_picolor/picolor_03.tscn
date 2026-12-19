@@ -49,58 +49,31 @@ shader_parameter/epaisseur_lignes = 0.026
 resource_local_to_scene = true
 size = Vector2(49.399998, 49.399998)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kp0sq"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("7_q4e1h")
-shader_parameter/intensite = 1.8
-shader_parameter/seuil_lumiere = 0.34
-shader_parameter/opacite = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghtd1"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("7_q4e1h")
-shader_parameter/intensite = 1.8
-shader_parameter/seuil_lumiere = 0.34
-shader_parameter/opacite = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0fj6x"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("9_nivvv")
-shader_parameter/intensite = 2.0
-shader_parameter/seuil_lumiere = 0.34
-shader_parameter/opacite = 1.0
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_drp02"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("11_u70qp")
-shader_parameter/intensite = 2.0
-shader_parameter/seuil_lumiere = 0.3
+shader_parameter/motif = ExtResource("7_q4e1h")
+shader_parameter/intensite = 1.8
+shader_parameter/seuil_lumiere = 0.34
 shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rh8of"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("11_u70qp")
-shader_parameter/intensite = 2.0
-shader_parameter/seuil_lumiere = 0.3
+shader_parameter/motif = ExtResource("7_q4e1h")
+shader_parameter/intensite = 1.8
+shader_parameter/seuil_lumiere = 0.34
 shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_c2o50"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("6_0aqiv")
-shader_parameter/motif = ExtResource("11_u70qp")
+shader_parameter/motif = ExtResource("9_nivvv")
 shader_parameter/intensite = 2.0
-shader_parameter/seuil_lumiere = 0.3
+shader_parameter/seuil_lumiere = 0.34
 shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_u0a68"]
@@ -121,7 +94,7 @@ shader_parameter/intensite = 2.0
 shader_parameter/seuil_lumiere = 0.3
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_waley"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nawx1"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("6_0aqiv")
@@ -130,7 +103,34 @@ shader_parameter/intensite = 2.0
 shader_parameter/seuil_lumiere = 0.3
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0aqiv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f4dnd"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("11_u70qp")
+shader_parameter/intensite = 2.0
+shader_parameter/seuil_lumiere = 0.3
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vfmoc"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("11_u70qp")
+shader_parameter/intensite = 2.0
+shader_parameter/seuil_lumiere = 0.3
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nqdjj"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("11_u70qp")
+shader_parameter/intensite = 2.0
+shader_parameter/seuil_lumiere = 0.3
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_meuxy"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("6_0aqiv")
@@ -154,7 +154,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0.9, 1
 [sub_resource type="GradientTexture1D" id="Texture_vie"]
 gradient = SubResource("Gradient_vie")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_umiuu"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_hfmo4"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -188,7 +188,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r0spx"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_samdg"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -201,12 +201,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_2cynd"]
+[sub_resource type="QuadMesh" id="QuadMesh_c414u"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_r0spx")
+material = SubResource("StandardMaterial3D_samdg")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mhlhh"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_a7vuj"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -229,7 +229,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f8yoh"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s5h3k"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -242,12 +242,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_qbwqk"]
+[sub_resource type="QuadMesh" id="QuadMesh_s8q5k"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_f8yoh")
+material = SubResource("StandardMaterial3D_s5h3k")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_1war5"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_yy8sc"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -270,7 +270,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lg4a3"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bqy7s"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -283,9 +283,9 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_ds5gr"]
+[sub_resource type="QuadMesh" id="QuadMesh_c7fxm"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_lg4a3")
+material = SubResource("StandardMaterial3D_bqy7s")
 size = Vector2(0.22, 0.22)
 
 [sub_resource type="Environment" id="Environment_carte"]
@@ -301,6 +301,9 @@ script = ExtResource("1")
 
 [node name="Edition" type="Node3D" parent="." unique_id=202162589]
 script = ExtResource("2")
+nom_carte = "Bois de Picolor"
+zone_carte = "Bois de Picolor"
+coordonnees_monde = Vector2i(4, 0)
 texture_sol = ExtResource("3_sol")
 
 [node name="Sol" type="MeshInstance3D" parent="." unique_id=1469430309]
@@ -314,43 +317,43 @@ mesh = SubResource("Plane_sol")
 
 [node name="FleursLunaires" parent="VegetationBasse" unique_id=785708410 instance=ExtResource("5_waley")]
 transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 2.3445606, 0, -4.9432473)
-material_override = SubResource("ShaderMaterial_kp0sq")
+material_override = SubResource("ShaderMaterial_drp02")
 
 [node name="FleursLunaires2" parent="VegetationBasse" unique_id=311362956 instance=ExtResource("5_waley")]
 transform = Transform3D(3.7, 0, 0, 0, 3.7, 0, 0, 0, 3.7, 0.70133543, 0, -4.287324)
-material_override = SubResource("ShaderMaterial_ghtd1")
+material_override = SubResource("ShaderMaterial_rh8of")
 
 [node name="EclatsOpalins" parent="VegetationBasse" unique_id=291283598 instance=ExtResource("8_n7r46")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 3.2170987, 0.061415225, -4.0502987)
-material_override = SubResource("ShaderMaterial_0fj6x")
+material_override = SubResource("ShaderMaterial_c2o50")
 
 [node name="FougeresAmbre" parent="VegetationBasse" unique_id=18977306 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 9.012941, 0, 0)
-material_override = SubResource("ShaderMaterial_drp02")
+material_override = SubResource("ShaderMaterial_u0a68")
 
 [node name="FougeresAmbre2" parent="VegetationBasse" unique_id=985068089 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 9.012941, 0, 2.3353777)
-material_override = SubResource("ShaderMaterial_rh8of")
+material_override = SubResource("ShaderMaterial_7srdn")
 
 [node name="FougeresAmbre3" parent="VegetationBasse" unique_id=1208643715 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 9.012941, 0, 4.412196)
-material_override = SubResource("ShaderMaterial_c2o50")
+material_override = SubResource("ShaderMaterial_nawx1")
 
 [node name="FougeresAmbre4" parent="VegetationBasse" unique_id=776767930 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 9.694501, 0, 6.992198)
-material_override = SubResource("ShaderMaterial_u0a68")
+material_override = SubResource("ShaderMaterial_f4dnd")
 
 [node name="FougeresAmbre5" parent="VegetationBasse" unique_id=594707860 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 10.20833, 0, -5.8139)
-material_override = SubResource("ShaderMaterial_7srdn")
+material_override = SubResource("ShaderMaterial_vfmoc")
 
 [node name="FougeresAmbre6" parent="VegetationBasse" unique_id=1230460620 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 10.20833, 0, -2.115077)
-material_override = SubResource("ShaderMaterial_waley")
+material_override = SubResource("ShaderMaterial_nqdjj")
 
 [node name="FougeresAmbre7" parent="VegetationBasse" unique_id=1627834643 instance=ExtResource("10_2irpb")]
 transform = Transform3D(2.1, 0, 0, 0, 2.1, 0, 0, 0, 2.1, 12.273445, 0, -8.818978)
-material_override = SubResource("ShaderMaterial_0aqiv")
+material_override = SubResource("ShaderMaterial_meuxy")
 
 [node name="Obstacles" type="Node3D" parent="." unique_id=104679416]
 
@@ -420,18 +423,18 @@ intensite = 0.9
 
 [node name="Lucioles1" parent="Ambiance" unique_id=217453594 instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
-process_material = SubResource("ParticleProcessMaterial_umiuu")
-draw_pass_1 = SubResource("QuadMesh_2cynd")
+process_material = SubResource("ParticleProcessMaterial_hfmo4")
+draw_pass_1 = SubResource("QuadMesh_c414u")
 
 [node name="Lucioles2" parent="Ambiance" unique_id=1382969526 instance=ExtResource("5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
-process_material = SubResource("ParticleProcessMaterial_mhlhh")
-draw_pass_1 = SubResource("QuadMesh_qbwqk")
+process_material = SubResource("ParticleProcessMaterial_a7vuj")
+draw_pass_1 = SubResource("QuadMesh_s8q5k")
 
 [node name="Lucioles3" parent="Ambiance" unique_id=830342576 instance=ExtResource("5")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, -2, 0, 7)
-process_material = SubResource("ParticleProcessMaterial_1war5")
-draw_pass_1 = SubResource("QuadMesh_ds5gr")
+process_material = SubResource("ParticleProcessMaterial_yy8sc")
+draw_pass_1 = SubResource("QuadMesh_c7fxm")
 
 [node name="BrumeForet" parent="Ambiance" unique_id=323559390 instance=ExtResource("8_qbwqk")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, -8.410034, 0, -5.6856823)
@@ -452,7 +455,7 @@ echelle = 1.35
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 5.4357095, 0, -3.787489)
 couches = 4
 vitesse = 0.38
-echelle = 1.1500000000000001
+echelle = 1.15
 
 [node name="Camera" type="Camera3D" parent="." unique_id=837310000]
 transform = Transform3D(0.70710677, -0.4082483, 0.57735026, 0, 0.81649655, 0.5773503, -0.70710677, -0.4082483, 0.57735026, 28, 28, 28)

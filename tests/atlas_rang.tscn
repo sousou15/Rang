@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://btqxb74wkw2d6"]
 
-[ext_resource type="Script" path="res://tests/atlas_rang.gd" id="1"]
+[ext_resource type="Script" uid="uid://ca35at6itxxir" path="res://tests/atlas_rang.gd" id="1"]
 
-[node name="AtlasRang" type="Node3D"]
+[node name="AtlasRang" type="Node3D" unique_id=1532059324]
 script = ExtResource("1")

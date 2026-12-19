@@ -58,7 +58,7 @@ func construire(p_grille: Grille, decor_naturel := false) -> void:
 			# les obstacles sont maintenant dessinés par DecorCarteRang.
 			materiaux_base[cellule] = mat_invisible
 			dalle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			dalle.position.y = 0.065
+			dalle.position.y = 0.012
 			continue
 		if cellule in grille.trous:
 			materiaux_base[cellule] = mat_invisible

@@ -10,7 +10,7 @@ var info: Label
 var indice := 0
 
 func _ready() -> void:
-	for carte: CarteMonde in CarteMonde.charger_dossier("res://donnees/monde").values():
+	for carte: CarteMonde in CarteMonde.charger_dossier("res://donnees/cartes_generees").values():
 		if not carte.scene_decor.is_empty():
 			cartes.append(carte)
 	cartes.sort_custom(func(a: CarteMonde, b: CarteMonde): return a.scene_decor < b.scene_decor)
