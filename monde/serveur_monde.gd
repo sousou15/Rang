@@ -2,8 +2,7 @@ class_name ServeurMonde
 extends RefCounted
 # Le serveur du monde : il connaît toutes les cartes et tous les
 # personnages connectés, et c'est lui qui décide.
-# Pour l'instant il tourne dans le même programme que le client ;
-# à l'étape réseau, ses signaux deviendront des messages réseau.
+# Ses décisions sont relayées par Reseau via ENet.
 
 # Un déplacement a été accepté : tous les clients de cette carte l'animent.
 signal deplacement_valide(carte: Vector2i, id: int, chemin: Array[Vector2i])
@@ -22,24 +21,63 @@ var instances := {}
 # id -> Personnage
 var personnages := {}
 var prochain_id := 1
+var carte_depart := Vector2i.ZERO
 # id -> moment (en ms) où sa marche en cours se termine
 var fin_marche := {}
 
-# Charge toutes les cartes d'un dossier, ex. "res://donnees/monde/rangi".
-func charger_cartes(dossier: String) -> void:
+# Charge le registre de cartes et vérifie le point de départ.
+func charger_cartes(dossier: String, depart := Vector2i.ZERO) -> bool:
 	cartes = CarteMonde.charger_dossier(dossier)
+	carte_depart = depart
+	var depart_monde := cartes.get(carte_depart) as CarteMonde
+	if depart_monde == null:
+		push_error("Carte de départ absente : %s (%s)." % [carte_depart, dossier])
+		return false
+	if not depart_monde.est_case_libre(depart_monde.case_arrivee) \
+			or depart_monde.direction_sortie(depart_monde.case_arrivee) != Vector2i.ZERO:
+		push_error("Case d'arrivée invalide sur la carte de départ : %s." % carte_depart)
+		return false
+	return true
+
+
+# Évite que deux nouveaux joueurs apparaissent exactement au même endroit.
+# Les déplacements restent libres : on ne crée pas de collision entre joueurs.
+func case_apparition(instance_depart: InstanceCarte) -> Vector2i:
+	var depart := instance_depart.carte.case_arrivee
+	var occupees := {}
+	for autre: Personnage in instance_depart.personnages.values():
+		occupees[autre.cellule] = true
+	if not occupees.has(depart):
+		return depart
+
+	var meilleure := depart
+	var distance := 2147483647
+	for cellule in instance_depart.grille.toutes_les_cellules():
+		if occupees.has(cellule) or instance_depart.grille.est_infranchissable(cellule):
+			continue
+		if instance_depart.carte.direction_sortie(cellule) != Vector2i.ZERO:
+			continue
+		var ecart := instance_depart.grille.distance(depart, cellule)
+		if ecart >= distance or instance_depart.grille.chemin(depart, cellule).is_empty():
+			continue
+		distance = ecart
+		meilleure = cellule
+	return meilleure
 
 
 # Un joueur se connecte : on lui crée un personnage sur la carte de départ.
 # Plus tard, la fiche viendra de la base de données.
 func connecter(nom: String, classe: String) -> Personnage:
+	if not cartes.has(carte_depart):
+		push_error("Connexion impossible : carte de départ indisponible.")
+		return null
 	var personnage := Personnage.new()
 	personnage.id = prochain_id
 	prochain_id += 1
 	personnage.nom = nom
 	personnage.classe = classe
-	personnage.carte = Vector2i.ZERO
-	personnage.cellule = cartes[personnage.carte].case_arrivee
+	personnage.carte = carte_depart
+	personnage.cellule = case_apparition(instance(carte_depart))
 
 	personnages[personnage.id] = personnage
 	instance(personnage.carte).ajouter(personnage)
@@ -81,7 +119,7 @@ func demander_deplacement(id: int, destination: Vector2i) -> void:
 	var carte: CarteMonde = cartes[personnage.carte]
 	var direction := carte.direction_sortie(destination)
 
-	if direction != Vector2i.ZERO and cartes.has(personnage.carte + direction):
+	if direction != Vector2i.ZERO and direction in carte.directions_accessibles(cartes):
 		changer_carte(personnage, direction)
 
 
@@ -89,7 +127,9 @@ func demander_deplacement(id: int, destination: Vector2i) -> void:
 func changer_carte(personnage: Personnage, direction: Vector2i) -> void:
 	var ancienne := personnage.carte
 	var nouvelle := ancienne + direction
-	var carte_nouvelle: CarteMonde = cartes[nouvelle]
+	var carte_nouvelle := cartes.get(nouvelle) as CarteMonde
+	if carte_nouvelle == null or not carte_nouvelle.a_sortie(-direction):
+		return
 	var arrivee := carte_nouvelle.case_en_face(personnage.cellule, direction)
 
 	instance(ancienne).retirer(personnage.id)

@@ -6,6 +6,14 @@ const EAU_EDITABLE := preload("res://vue/eau_editable.gd")
 
 @onready var edition = $Edition
 var aide_apercu := false
+var filtrer_sorties_monde := false
+var directions_sorties_monde: Array[Vector2i] = []
+
+
+# Appelé avant _ready par l'exploration. F6/Atlas conservent tous les marqueurs.
+func configurer_sorties_monde(directions: Array[Vector2i]) -> void:
+	filtrer_sorties_monde = true
+	directions_sorties_monde.assign(directions)
 
 
 func _ready() -> void:
@@ -78,6 +86,8 @@ func _creer_fleches_sorties() -> void:
 			continue
 		var dir := carte.direction_sortie(cellule)
 		if dir == Vector2i.ZERO:
+			continue
+		if filtrer_sorties_monde and dir not in directions_sorties_monde:
 			continue
 		var cote := Vector2i(-dir.y, dir.x)
 		var debut := cellule

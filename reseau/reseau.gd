@@ -25,7 +25,12 @@ var serveur_monde: ServeurMonde
 var joueurs := {}
 
 
-func lancer_serveur(dossier_cartes: String) -> void:
+func lancer_serveur(dossier_cartes: String, depart := Vector2i.ZERO) -> void:
+	serveur_monde = ServeurMonde.new()
+	if not serveur_monde.charger_cartes(dossier_cartes, depart):
+		serveur_monde = null
+		return
+
 	var pair := ENetMultiplayerPeer.new()
 	var erreur := pair.create_server(PORT, MAX_JOUEURS)
 
@@ -36,12 +41,11 @@ func lancer_serveur(dossier_cartes: String) -> void:
 	multiplayer.multiplayer_peer = pair
 	multiplayer.peer_disconnected.connect(_on_deconnexion)
 
-	serveur_monde = ServeurMonde.new()
-	serveur_monde.charger_cartes(dossier_cartes)
 	serveur_monde.deplacement_valide.connect(_diffuser_deplacement)
 	serveur_monde.changement_carte.connect(_diffuser_changement_carte)
 
-	print("Serveur lancé sur le port %d" % PORT)
+	print("Serveur lancé sur le port %d — %d cartes, départ %s" % [
+		PORT, serveur_monde.cartes.size(), depart])
 
 
 # --- Côté client ---
@@ -86,6 +90,9 @@ func connexion(nom: String, classe: String) -> void:
 		multiplayer.multiplayer_peer.disconnect_peer(pair)
 		return
 	var personnage := serveur_monde.connecter(nom, classe)
+	if personnage == null:
+		multiplayer.multiplayer_peer.disconnect_peer(pair)
+		return
 	joueurs[pair] = personnage.id
 	print("%s connecté (personnage %d)" % [nom, personnage.id])
 

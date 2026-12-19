@@ -53,6 +53,32 @@ func direction_sortie(cellule: Vector2i) -> Vector2i:
 	return Vector2i(0, 1)
 
 
+# Une transition n'existe que si les deux cartes possèdent une ouverture
+# réciproque. Les marqueurs des futures cartes restent éditables.
+func a_sortie(direction: Vector2i) -> bool:
+	if direction == Vector2i.ZERO:
+		return false
+	if sorties_configurees:
+		for cellule in sorties:
+			if direction_sortie(cellule) == direction:
+				return true
+		return false
+	for y in hauteur():
+		for x in largeur():
+			if direction_sortie(Vector2i(x, y)) == direction:
+				return true
+	return false
+
+
+func directions_accessibles(cartes: Dictionary) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	for direction: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
+		var voisine := cartes.get(coordonnees + direction) as CarteMonde
+		if voisine != null and a_sortie(direction) and voisine.a_sortie(-direction):
+			resultat.append(direction)
+	return resultat
+
+
 # Case où l'on arrive sur CETTE carte en venant d'une voisine,
 # en face de la case de sortie. Ex. sortie à l'est en (14, 5)
 # -> arrivée à l'ouest en (0, 5).

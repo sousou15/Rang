@@ -5,7 +5,10 @@ extends Node3D
 # réseau, et anime ce que le serveur valide. Lancée avec l'argument
 # --serveur, la même scène démarre le serveur à la place.
 
-const DOSSIER_CARTES := "res://donnees/monde"
+# Même registre généré que l'Atlas. Pas de doublon avec les anciens plans.
+const DOSSIER_CARTES := "res://donnees/cartes_generees"
+# Provisoire ; remplacé plus tard par la position sauvegardée du personnage.
+const CARTE_DEPART := Vector2i(2, 0)
 
 @export var nom_joueur := "Youssef"
 # Identifiant de la classe (voir ClassesJouables)
@@ -36,15 +39,21 @@ var en_attente: Array[Callable] = []
 func _ready():
 	if est_serveur():
 		get_window().title = "Rang - serveur"
-		Reseau.lancer_serveur(DOSSIER_CARTES)
+		Reseau.lancer_serveur(DOSSIER_CARTES, CARTE_DEPART)
 		return
 
 	var nom := argument("--nom=")
 	if not nom.is_empty():
 		nom_joueur = nom
+	var adresse := argument("--adresse=")
+	if not adresse.is_empty():
+		adresse_serveur = adresse
 
 	get_window().title = "Rang - %s" % nom_joueur
 	cartes = CarteMonde.charger_dossier(DOSSIER_CARTES)
+	if not cartes.has(CARTE_DEPART):
+		push_error("Carte Picolor 01 manquante : générer les ressources du monde.")
+		return
 
 	Reseau.bienvenue_recue.connect(_on_bienvenue)
 	Reseau.deplacement_recu.connect(_on_deplacement_valide)
@@ -74,6 +83,10 @@ func argument(prefixe: String) -> String:
 # Le serveur a accepté notre connexion : notre fiche et les présents.
 func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 	personnage = Personnage.depuis_dictionnaire(fiche)
+	if not cartes.has(personnage.carte):
+		push_error("Carte reçue du serveur inconnue : %s. Synchroniser les ressources." % personnage.carte)
+		personnage = null
+		return
 	afficher_carte(cartes[personnage.carte])
 	ajouter_vue(personnage)
 	ajouter_presents(presents)
@@ -97,6 +110,7 @@ func afficher_carte(p_carte: CarteMonde) -> void:
 		decor_naturel = null
 
 	carte = p_carte
+	get_window().title = "Rang - %s | %s %s" % [nom_joueur, carte.nom, carte.coordonnees]
 	grille = Grille.new(carte)
 	if not carte.scene_decor.is_empty() and ResourceLoader.exists(carte.scene_decor, "PackedScene"):
 		var scene := load(carte.scene_decor) as PackedScene
@@ -104,9 +118,14 @@ func afficher_carte(p_carte: CarteMonde) -> void:
 			var instance := scene.instantiate()
 			if instance is DecorCarteRang:
 				decor_naturel = instance as DecorCarteRang
+				# Le décor utilise le même plan que le serveur et le déplacement.
+				decor_naturel.carte = carte
+				if decor_naturel.has_method("configurer_sorties_monde"):
+					decor_naturel.call("configurer_sorties_monde", carte.directions_accessibles(cartes))
 				add_child(decor_naturel)
 				decor_naturel.cadrer_camera(camera)
 				decor_naturel.regler_lumiere($DirectionalLight3D)
+				decor_naturel.changer_mode(false)
 				return
 			instance.free()
 	# Les deux cartes historiques de Rangi gardent leur rendu original.
@@ -142,13 +161,14 @@ func ajouter_presents(fiches: Array) -> void:
 
 func retirer_vue(id: int) -> void:
 	if vues.has(id):
+		vues[id].hide()
 		vues[id].queue_free()
 		vues.erase(id)
 	en_marche.erase(id)
 
 
 func _unhandled_input(event):
-	if personnage == null or en_marche.get(personnage.id, false):
+	if personnage == null or en_transition or en_marche.get(personnage.id, false):
 		return
 
 	if (
@@ -168,7 +188,7 @@ func _on_deplacement_valide(
 	if en_transition and p_carte == carte_suivante:
 		en_attente.append(_on_deplacement_valide.bind(p_carte, id, chemin))
 		return
-	if p_carte != carte.coordonnees or not vues.has(id):
+	if carte == null or p_carte != carte.coordonnees or not vues.has(id) or chemin.size() < 2:
 		return
 
 	var vue: EntiteVue = vues[id]
@@ -228,6 +248,9 @@ func _on_changement_carte(
 	cellule: Vector2i,
 	presents: Array
 ) -> void:
+	if personnage == null or not cartes.has(nouvelle):
+		push_error("Transition impossible : carte inconnue %s." % nouvelle)
+		return
 	en_transition = true
 	carte_suivante = nouvelle
 	# On laisse d'abord finir notre marche jusqu'à la case de sortie.
