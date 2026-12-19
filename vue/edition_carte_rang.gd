@@ -4,6 +4,7 @@ extends Node3D
 ## Ne sauvegarde aucune ressource CarteMonde et ne modifie aucun autre fichier.
 
 const EMPREINTE := preload("res://vue/empreinte_obstacle_rang.gd")
+const EAU := preload("res://vue/eau_editable.gd")
 const SHADER := preload("res://vue/sol_tactique.gdshader")
 
 @export_group("Carte")
@@ -94,15 +95,43 @@ func cases_bloquees() -> Array[Vector2i]:
 	return resultat
 
 
+func empreintes_eau() -> Dictionary:
+	var resultat := {}
+	var conteneur := get_parent().get_node_or_null("Eau") as Node3D
+	if conteneur == null:
+		return resultat
+	var carte := get_parent() as Node3D
+	for enfant in conteneur.get_children():
+		if enfant is EAU:
+			for c in enfant.cases_brutes(carte, dimensions()):
+				resultat[c] = true
+	return resultat
+
+
+func cases_eau() -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	var eaux := empreintes_eau()
+	var obstacles := empreintes()
+	var taille := dimensions()
+	for z in taille.y:
+		for x in taille.x:
+			var c := Vector2i(x, z)
+			if eaux.has(c) and not obstacles.has(c):
+				resultat.append(c)
+	return resultat
+
+
 func construire_plan() -> String:
 	# Plan transitoire pour F6 ; les données définitives viendront en phase 3.4.
 	var bloquees := empreintes()
+	var eaux := empreintes_eau()
 	var ls := PackedStringArray()
 	var taille := dimensions()
 	for z in taille.y:
 		var ligne := ""
 		for x in taille.x:
-			ligne += "#" if bloquees.has(Vector2i(x, z)) else "."
+			var c := Vector2i(x, z)
+			ligne += "#" if bloquees.has(c) else ("o" if eaux.has(c) else ".")
 		ls.append(ligne)
 	return "\n".join(ls)
 
@@ -191,13 +220,17 @@ func _materiau(couleur: Color) -> StandardMaterial3D:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_color = couleur
+	mat.render_priority = 5
 	return mat
 
 
 func afficher_aide(grille_visible: bool, obstacles_visibles: bool) -> void:
 	var cellules := empreintes() if obstacles_visibles else {}
 	var taille := dimensions()
-	var etat := [taille, grille_visible, obstacles_visibles, cellules]
+	var eaux := empreintes_eau() if obstacles_visibles else {}
+	for c in cellules:
+		eaux.erase(c)
+	var etat := [taille, grille_visible, obstacles_visibles, cellules, eaux]
 	if etat == _etat_aide and is_instance_valid(_aide):
 		return
 	_etat_aide = etat
@@ -222,24 +255,29 @@ func afficher_aide(grille_visible: bool, obstacles_visibles: bool) -> void:
 			mesh.surface_add_vertex(Vector3(demi.x, 0.025, pz))
 		mesh.surface_end()
 
-	# Rouge/orange : cases bloquées ; jaune : empreinte en dehors de la carte.
+	# Rouge : obstacle ; bleu : eau ; jaune : hors de la carte.
 	var region := Rect2i(Vector2i.ZERO, taille)
-	for dedans in [true, false]:
-		var selection: Array[Vector2i] = []
-		for c in cellules:
-			if region.has_point(c) == dedans:
-				selection.append(c)
-		if selection.is_empty():
-			continue
-		var couleur := Color(1.0, 0.29, 0.13, 0.48) if dedans else Color(1.0, 0.8, 0.05, 0.65)
-		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _materiau(couleur))
-		for c in selection:
-			var p := Vector3(c.x - taille.x / 2.0 + 0.5, 0.039, c.y - taille.y / 2.0 + 0.5)
-			var a := p + Vector3(-0.49, 0, -0.49)
-			var b := p + Vector3(0.49, 0, -0.49)
-			var d := p + Vector3(-0.49, 0, 0.49)
-			var e := p + Vector3(0.49, 0, 0.49)
-			for sommet in [a, b, e, a, e, d]:
-				mesh.surface_add_vertex(sommet)
-		mesh.surface_end()
+	for groupe in [cellules, eaux]:
+		for dedans in [true, false]:
+			var selection: Array[Vector2i] = []
+			for c in groupe:
+				if region.has_point(c) == dedans:
+					selection.append(c)
+			if selection.is_empty():
+				continue
+			var couleur := Color(1.0, 0.29, 0.13, 0.48)
+			if groupe == eaux:
+				couleur = Color(0.15, 0.68, 1.0, 0.48)
+			if not dedans:
+				couleur = Color(1.0, 0.8, 0.05, 0.65)
+			mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, _materiau(couleur))
+			for c in selection:
+				var p := Vector3(c.x - taille.x / 2.0 + 0.5, 0.039, c.y - taille.y / 2.0 + 0.5)
+				var a := p + Vector3(-0.49, 0, -0.49)
+				var b := p + Vector3(0.49, 0, -0.49)
+				var d := p + Vector3(-0.49, 0, 0.49)
+				var e := p + Vector3(0.49, 0, 0.49)
+				for sommet in [a, b, e, a, e, d]:
+					mesh.surface_add_vertex(sommet)
+			mesh.surface_end()
 	_aide.mesh = mesh

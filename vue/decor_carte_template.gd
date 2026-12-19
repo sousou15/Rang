@@ -1,6 +1,8 @@
 extends DecorCarteRang
 ## Prototype de carte construite dans l'éditeur.
-## Phase 3.1/3.2 : aucun fichier de données du monde n'est modifié.
+## Phase 3.3 : aucun fichier de données du monde n'est modifié.
+
+const EAU_EDITABLE := preload("res://vue/eau_editable.gd")
 
 @onready var edition = $Edition
 var aide_apercu := false
@@ -18,7 +20,7 @@ func _ready() -> void:
 	else:
 		# La phase d'intégration vérifiera également l'eau, les sorties et les placements.
 		var dimensions_carte := Vector2i(carte.largeur(), carte.hauteur())
-		if dimensions_carte != edition.dimensions() or carte.cases_de("#") != edition.cases_bloquees():
+		if dimensions_carte != edition.dimensions() or carte.cases_de("#") != edition.cases_bloquees() or carte.cases_de("o") != edition.cases_eau():
 			push_error("CarteTemplate : plan et empreintes incohérents. Régénérer les données avant intégration.")
 
 	grille = Grille.new(carte)
@@ -36,13 +38,20 @@ func _ready() -> void:
 		cadrer_camera(camera)
 		camera.make_current()
 		get_window().title = "%s — T : tactique | H : empreintes" % name
-		print("Aperçu de carte : %d × %d, %d cases bloquées. T : tactique, H : empreintes." % [
-			grille.largeur, grille.hauteur, grille.obstacles.size()
+		print("Aperçu de carte : %d × %d, %d obstacles, %d cases d'eau. T : tactique, H : empreintes." % [
+			grille.largeur, grille.hauteur, grille.obstacles.size(), grille.trous.size()
 		])
 	else:
 		if camera.is_current():
 			camera.clear_current(false)
 		lumiere.hide()
+
+
+func changer_mode(actif: bool) -> void:
+	super.changer_mode(actif)
+	for enfant in $Eau.get_children():
+		if enfant is EAU_EDITABLE:
+			enfant.changer_mode_eau(actif)
 
 
 func cadrer_camera(camera: Camera3D, _combat := false) -> void:
