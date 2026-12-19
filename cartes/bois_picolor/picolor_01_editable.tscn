@@ -27,8 +27,10 @@
 [ext_resource type="Texture2D" uid="uid://hy7hmohlsr8l" path="res://decor/bois_picolor/textures_lumineuses/mousse_cyan.png" id="23_ghso6"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/fleurs_mauves.tscn" id="25_ci1au"]
 [ext_resource type="Texture2D" uid="uid://kig0vfx6tegh" path="res://decor/bois_picolor/textures_lumineuses/fleurs_mauves.png" id="26_1i4ra"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/rocher_picolor_2.tscn" id="28_tapil"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/plante_picolor_4.tscn" id="29_ghso6"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_c54du"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lhsl6"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -37,7 +39,7 @@ shader_parameter/intensite = 2.6
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tapil"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5we2q"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -61,7 +63,7 @@ colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.35, 1, 1, 1, 0.9, 1
 [sub_resource type="GradientTexture1D" id="Texture_vie"]
 gradient = SubResource("Gradient_vie")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ghso6"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ih5a3"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -95,7 +97,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lhsl6"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dq365"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -108,12 +110,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_v44wo"]
+[sub_resource type="QuadMesh" id="QuadMesh_c48de"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_lhsl6")
+material = SubResource("StandardMaterial3D_dq365")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="Image" id="Image_5we2q"]
+[sub_resource type="Image" id="Image_4077h"]
 data = {
 "data": PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiHRgSDQgDAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHCAsPFBkeIycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycjHhkUDwsIBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ8SFhsgJCktLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSkkIBsWEg8NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhQWGh4iJyswMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMCsnIh4aFhQSEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXGBkbHiElKS4zNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3My4pJSEeGxkYFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR4gIiUpLTE1Oj09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT06NTEtKSUiIB4dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiMkJyktMDQ4PUFCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkE9ODQwLSknJCMiHRgSDQgDAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHCAsPFBkeIygpKy4xNDg8QERHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0RAPDg0MS4rKSgjHhkUDwsIBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ8SFhsgJCkvMDM1ODw/Q0dLTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NS0dDPzw4NTMwLykkIBsWEg8NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhQWGh4iJyswNTc6PUBDR0tPUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJST0tHQ0A9Ojc1MCsnIh4aFhQSEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXGBkbHiElKS4zNzw+QURHS05SVldXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dWUk5LR0RBPjw3My4pJSEeGxkYFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR4gIiUpLTE1Oj5DRkhLT1JWWlxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxaVlJPS0hGQz46NTEtKSUiIB4dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiMkJyktMDQ4PUFGSk1QU1ZaXWFiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmJiYmFdWlZTUE1KRkE9ODQwLSknJCMiHRgSDQgDAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHCAsPFBkeIygpKy4xNDg8QERITVJUV1peYWVnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2dnZ2VhXlpXVFJNSERAPDg0MS4rKSgjHhkUDwsIBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ8SFhsgJCkvMDM1ODw/Q0dLUFRZXF9iZWlsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGllYl9cWVRQS0dDPzw4NTMwLykkIBsWEg8NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhQWGh4iJyswNTc6PUBDR0tPU1dcYGNmaW1wcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycG1pZmNgXFdTT0tHQ0A9Ojc1MCsnIh4aFhQSEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXGBkbHiElKS4zNzw+QURHS05SVlpfY2dqbXF0d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3dHFtamdjX1pWUk5LR0RBPjw3My4pJSEeGxkYFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR4gIiUpLTE1Oj5DRkhLT1JWWl5iZmpvcnV4fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8eHVyb2pmYl5aVlJPS0hGQz46NTEtKSUiIB4dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdIiMkJyktMDQ4PUFGSk1QU1ZaXWFlaW1ydnl8gIKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKAfHl2cm1pZWFdWlZTUE1KRkE9ODQwLSknJCMiHRgSDQgDAgICAgICAAAAAAAAAAAAAAAAAgcNEhcdIicpKy4xNDg8QERITVJUV1peYWVpbXF1eX2BhIeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eEgX15dXFtaWVhXlpXVFJNSERAPDg0MS4rKSgjHhkUDwsIBwcHBwcCAAAAAAAAAAAAAAAAAgcNEhcdIictMDM1ODw/Q0dLUFRZXF9iZWlscHR4fIGFiIuMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIuIhYF8eHRwbGllYl9cWVRQS0dDPzw4NTMwLykkIBsWEg8NDQ0NDQcCAAAAAAAAAAAAAAAAAgcNEhcdIictMjc6PUBDR0tPU1dcYGNmaW1wdHh8gISIjI+SkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSko+MiISAfHh0cG1pZmNgXFdTT0tHQ0A9Ojc1MCsnIh4aFhQSEhISDQcCAAAAAAAAAAAAAAAAAgcNEhcdIictMjc9QURHS05SVlpfY2dqbXF0eHt/g4eLj5SXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5SPi4eDf3t4dHFtamdjX1pWUk5LR0RBPjw3My4pJSEeGxkYFxcSDQcCAAAAAAAAAAAAAAAAAgcNEhcdIictMjc9QkdLT1JWWl5iZmpvcnV4fH+Dh4uPk5ebnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycm5eTj4uHg398eHVyb2pmYl5aVlJPS0hGQz46NTEtKSUiIB4dHRcSDQcCAAAAAAAAAAAAAAAAAgcNEhcdIictMjc9QkdNUlZaXWFlaW1ydnl8gIOHio6SlpqeoqKioqKioqKioqKioqKioqKioqKioqKioqKioqKinpqWko6Kh4OAfHl2cm1pZWFdWlZTUE1KRkE9ODQwLSknJCMiHRgSDQgDAgICAgICAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYWVpbXF1eX2BhIeLjpKWmp6ipqenp6enp6enp6enp6enp6enp6enp6enp6enp6emop6alpKOi4eEgX15dXFtaWVhXlpXVFJNSERAPDg0MS4rKSgjHhkUDwsIBwcHBwcCAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYmdscHR4fIGFiIuPkpaanaGlqaysrKysrKysrKysrKysrKysrKysrKysrKysrKyppaGdmpaSj4uIhYF8eHRwbGllYl9cWVRQS0dDPzw4NTMwLykkIBsWEg8NDQ0NDQcCAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYmdscnd8gISIjI+TlpqdoaWprbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGxsbGtqaWhnZqWk4+MiISAfHh0cG1pZmNgXFdTT0tHQ0A9Ojc1MCsnIh4aFhQSEhISDQcCAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeLj5SXmp6hpamssLS3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7e3t7SwrKmloZ6al5SPi4eDf3t4dHFtamdjX1pWUk5LR0RBPjw3My4pJSEeGxkYFxcSDQcCAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpebnqKlqaywtLi8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLi0sKyppaKem5eTj4uHg398eHVyb2pmYl5aVlJPS0hGQz46NTEtKSUiIB4dHRcSDQcCAAAAAAAAAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqaprbC0uLu/wcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBv7u4tLCtqaajnpqWko6Kh4OAfHl2cm1pZWFdWlZTUE1KRkE9ODQwLSknJCMiHRgSDQgDAgICAgICAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbS4u7/Dx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHw7+7uLSxraqmop6alpKOi4eEgX15dXFtaWVhXlpXVFJNSERAPDg0MS4rKSgjHhkUDwsIBwcHBwcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8v8PHyszMzMzMzMzMzMzMzMzMzMzMzMzMzMzKx8O/vLi1sa2ppaGdmpaSj4uIhYF8eHRwbGllYl9cWVRQS0dDPzw4NTMwLykkIBsWEg8NDQ0NDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfKztHR0dHR0dHR0dHR0dHR0dHR0dHR0dHOysfDwLy5tbGtqaWhnZqWk4+MiISAfHh0cG1pZmNgXFdTT0tHQ0A9Ojc1MCsnIh4aFhQSEhISDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dbX19fX19fX19fX19fX19fX19fX19bSzsvHxMC8uLSwrKmloZ6al5SPi4eDf3t4dHFtamdjX1pWUk5LR0RBPjw3My4pJSEeGxkYFxcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NnW0s/LyMTAvLi0sKyppaKem5eTj4uHg398eHVyb2pmYl5aVlJPS0hGQz46NTEtKSUiIB4dHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4eHh4eHh4eHh4eHh4eHh4eHh4d3a1tPPy8fDv7u4tLCtqaajnpqWko6Kh4OAfHl2cm1pZWFdWlZTUE1KRkE9ODQwLSknJCMiHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efn5+fn5+fn5+fn5+fn5+fn5eHe2tfTz8vHw7+7uLSxraqmop6alpKOi4eEgX15dXFtaWVhXlpXVFJNSERAPDg0MS4rKSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs7Ozs7Ozs7Ozs7Ozs7Ozs6eXi3trW0s7Kx8O/vLi1sa2ppaGdmpaSj4uIhYF8eHRwbGllYl9cWVRQS0dDPzw4NTMwLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8fHx8fHx8fHx8fHx8fHw7enm4t7a1tLOysfDwLy5tbGtqaWhnZqWk4+MiISAfHh0cG1pZmNgXFdTT0tHQ0A9OjcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff39/f39/f39/f39/f08e3p5eHd2dbSzsvHxMC8uLSwrKmloZ6al5SPi4eDf3t4dHFtamdjX1pWUk5LR0RBPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8/Pz8/Pz8/Pz8/Pz49fHt6eXh3dnW0s/LyMTAvLi0sKyppaKem5eTj4uHg398eHVyb2pmYl5aVlJPS0dCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8///////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaajnpqWko6Kh4OAfHl2cm1pZWFdWlZSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8/////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxraqmop6alpKOi4eEgX15dXFtaWVhXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8//////////////////v39PDs6eXi3trW0s7Kx8O/vLi1sa2ppaGdmpaSj4uIhYF8eHRwbGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8///////////////////79/Tw7enm4t7a1tLOysfDwLy5tbGtqaWhnZqWk4+MiISAfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8ff8////////////////////+/j08e3p5eHd2dbSzsvHxMC8uLSwrKmloZ6al5SPi4eCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4efs8PT4/P////////////////////z49fHt6eXh3dnW0s/LyMTAvLi0sKyppaKem5eSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dfc4eXp7fH1+Pz////////////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaainJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfM0dbZ3eHl6e3x9Pj7/////////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8wcfKztLW2t7i5unt8PT3+/////////////////////v39PDs6eXi3trW0s7Kx8O/vLexrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbe8v8PHys7S1tre4uXp7PD09/v///////////////////v39PDs6eXi3trW0s7Kx8O/vLexrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqessbS4u7/Dx8vP09fa3uHl6Ozw9Pj8/////////////////Pj08Ozo5eHe2tfTz8vHw7+7uLSxrKeinJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcCAgcNEhcdIictMjc9QkdNUldcYmdscnd8goeMkpecoqaprbC0uLu/w8fLz9PW2t3h5ejs8PT4/P/////////////8+PTw7Ojl4d3a1tPPy8fDv7u4tLCtqaainJeSjIeCfHdybGdiXFdSTUdCPTcyLSciHRcSDQcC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JycnJycnJycnJycnJycnJyciHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAwgNEhgdIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcdHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHRcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcSDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"),
 "format": "Red8",
@@ -123,9 +125,9 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_tapil"]
-image = SubResource("Image_5we2q")
+image = SubResource("Image_4077h")
 
-[sub_resource type="Image" id="Image_ih5a3"]
+[sub_resource type="Image" id="Image_gcnja"]
 data = {
 "data": PackedByteArray("AAAA//////////////8AAAAAAAAAAP////////////////8AAAAAAAD///////////////////8AAAAA//////////////////////8AAAD///////////////////////8AAP////////////////////////8A//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A/////////////////////////wAA/////////////////////wAAAAAA//////////////////8AAAAAAAAA////////////////AAAAAAAAAAAA/////////////wAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAAAA/////////wAAAAAAAA=="),
 "format": "Red8",
@@ -135,7 +137,7 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_lhsl6"]
-image = SubResource("Image_ih5a3")
+image = SubResource("Image_gcnja")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v44wo"]
 resource_local_to_scene = true
@@ -223,7 +225,7 @@ ambient_light_source = 2
 ambient_light_color = Color(0.6509804, 0.78039217, 0.8392157, 1)
 ambient_light_energy = 0.65
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dq365"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lq13v"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -246,7 +248,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c48de"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_786aw"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -259,12 +261,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_4077h"]
+[sub_resource type="QuadMesh" id="QuadMesh_7g11i"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_c48de")
+material = SubResource("StandardMaterial3D_786aw")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gcnja"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iws5d"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -273,7 +275,7 @@ shader_parameter/intensite = 2.6
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lq13v"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_m1vgr"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -282,7 +284,7 @@ shader_parameter/intensite = 2.2
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_786aw"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lvkeg"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -291,7 +293,7 @@ shader_parameter/intensite = 2.5
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7g11i"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_k53an"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -314,7 +316,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iws5d"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dn0tb"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -327,12 +329,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_m1vgr"]
+[sub_resource type="QuadMesh" id="QuadMesh_gm1y3"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_iws5d")
+material = SubResource("StandardMaterial3D_dn0tb")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lvkeg"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_55r1d"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -355,7 +357,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k53an"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hpqki"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -368,12 +370,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_dn0tb"]
+[sub_resource type="QuadMesh" id="QuadMesh_c5856"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_k53an")
+material = SubResource("StandardMaterial3D_hpqki")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_gm1y3"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fifvs"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -396,7 +398,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_55r1d"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t0okt"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -409,12 +411,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_hpqki"]
+[sub_resource type="QuadMesh" id="QuadMesh_ew2l5"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_55r1d")
+material = SubResource("StandardMaterial3D_t0okt")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_c5856"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0ttti"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -437,7 +439,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fifvs"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sy6ss"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -450,12 +452,12 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_t0okt"]
+[sub_resource type="QuadMesh" id="QuadMesh_p6y77"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_fifvs")
+material = SubResource("StandardMaterial3D_sy6ss")
 size = Vector2(0.22, 0.22)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ew2l5"]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cegu8"]
 resource_local_to_scene = true
 lifetime_randomness = 0.25
 emission_shape_offset = Vector3(0, 1.35, 0)
@@ -478,7 +480,7 @@ turbulence_noise_speed_random = 0.1
 turbulence_influence_min = 0.025
 turbulence_influence_max = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0ttti"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4sfn"]
 resource_local_to_scene = true
 transparency = 1
 blend_mode = 1
@@ -491,53 +493,17 @@ particles_anim_h_frames = 1
 particles_anim_v_frames = 1
 particles_anim_loop = false
 
-[sub_resource type="QuadMesh" id="QuadMesh_sy6ss"]
+[sub_resource type="QuadMesh" id="QuadMesh_txk3a"]
 resource_local_to_scene = true
-material = SubResource("StandardMaterial3D_0ttti")
+material = SubResource("StandardMaterial3D_u4sfn")
 size = Vector2(0.22, 0.22)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_p6y77"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("19_ci1au")
-shader_parameter/intensite = 2.6
-shader_parameter/seuil_lumiere = 0.28
-shader_parameter/opacite = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cegu8"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("21_c54du")
-shader_parameter/intensite = 2.2
-shader_parameter/seuil_lumiere = 0.28
-shader_parameter/opacite = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_u4sfn"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("23_ghso6")
-shader_parameter/intensite = 2.5
-shader_parameter/seuil_lumiere = 0.28
-shader_parameter/opacite = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_txk3a"]
-resource_local_to_scene = true
-render_priority = 0
-shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("26_1i4ra")
-shader_parameter/intensite = 2.2
-shader_parameter/seuil_lumiere = 0.28
-shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bpyc1"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("23_ghso6")
-shader_parameter/intensite = 2.5
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
@@ -554,8 +520,8 @@ shader_parameter/opacite = 1.0
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("19_ci1au")
-shader_parameter/intensite = 2.6
+shader_parameter/motif = ExtResource("23_ghso6")
+shader_parameter/intensite = 2.5
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
@@ -563,8 +529,8 @@ shader_parameter/opacite = 1.0
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("19_ci1au")
-shader_parameter/intensite = 2.6
+shader_parameter/motif = ExtResource("26_1i4ra")
+shader_parameter/intensite = 2.2
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
@@ -572,8 +538,8 @@ shader_parameter/opacite = 1.0
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
-shader_parameter/motif = ExtResource("19_ci1au")
-shader_parameter/intensite = 2.6
+shader_parameter/motif = ExtResource("23_ghso6")
+shader_parameter/intensite = 2.5
 shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
@@ -587,6 +553,42 @@ shader_parameter/seuil_lumiere = 0.28
 shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1jl7n"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uwyw4"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vf48o"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("19_ci1au")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_015sn"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("18_hf45f")
+shader_parameter/motif = ExtResource("21_c54du")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fq6vp"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("18_hf45f")
@@ -940,16 +942,16 @@ transform = Transform3D(0.97814757, 0, 0.20791167, 0, 1, 0, -0.20791167, 0, 0.97
 
 [node name="PoussesBleues" parent="Bordures/plante_picolor_2_14" unique_id=1631434947 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1.4484197, 0, 0.067680396, 0, 1.45, 0, -0.067680396, 0, 1.4484197, -11.337101, 0, 4.544306)
-material_override = SubResource("ShaderMaterial_c54du")
+material_override = SubResource("ShaderMaterial_lhsl6")
 
 [node name="PoussesBleues2" parent="Bordures/plante_picolor_2_14" unique_id=11150651 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1.4484197, 0, 0.067680396, 0, 1.45, 0, -0.067680396, 0, 1.4484197, -12.191433, 0, 1.0183821)
-material_override = SubResource("ShaderMaterial_tapil")
+material_override = SubResource("ShaderMaterial_5we2q")
 
 [node name="Lucioles" parent="Bordures/plante_picolor_2_14" unique_id=1161742117 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1.9978201, 0, 0.09335228, 0, 2, 0, -0.09335228, 0, 1.9978201, -10.4603615, 0, -1.3207848)
-process_material = SubResource("ParticleProcessMaterial_ghso6")
-draw_pass_1 = SubResource("QuadMesh_v44wo")
+process_material = SubResource("ParticleProcessMaterial_ih5a3")
+draw_pass_1 = SubResource("QuadMesh_c48de")
 
 [node name="plante_picolor_2_15" type="Node3D" parent="Bordures" unique_id=1936052173]
 transform = Transform3D(1.4983652, 0, -0.070014216, 0, 1.5, 0, 0.070014216, 0, 1.4983652, 16.391962, 0, -6.5837765)
@@ -1061,21 +1063,21 @@ metadata/role = "bordure"
 transform = Transform3D(0.52991945, 0, -0.848048, 0, 1, 0, 0.848048, 0, 0.52991945, 0.0061278343, 0.5867396, -0.0066028833)
 
 [node name="plante_picolor_3_17" type="Node3D" parent="Bordures" unique_id=686494246]
-transform = Transform3D(0.5959126, 0, 0, 0, 0.5959126, 0, 0, 0, 0.5959126, 11.5, 0, -0.5)
+transform = Transform3D(0.5959126, 0, 0, 0, 0.5959126, 0, 0, 0, 0.5959126, -10.146481, 0, -0.5)
 metadata/role = "bordure"
 
 [node name="plante_picolor_3" parent="Bordures/plante_picolor_3_17" unique_id=1274972838 instance=ExtResource("7_pys8p")]
 transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
 
 [node name="plante_picolor_3_18" type="Node3D" parent="Bordures" unique_id=1625085315]
-transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 11.5, 0, 0.426548)
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -10.146481, 0, 0.426548)
 metadata/role = "bordure"
 
 [node name="plante_picolor_3" parent="Bordures/plante_picolor_3_18" unique_id=286538404 instance=ExtResource("7_pys8p")]
 transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
 
 [node name="plante_picolor_3_19" type="Node3D" parent="Bordures" unique_id=1297138133]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 12.102554, 0.04518795, 1.3329697)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -9.543926, 0.04518795, 1.3329697)
 metadata/role = "bordure"
 
 [node name="plante_picolor_3" parent="Bordures/plante_picolor_3_19" unique_id=1366526457 instance=ExtResource("7_pys8p")]
@@ -1117,7 +1119,7 @@ metadata/role = "bordure"
 transform = Transform3D(0.2419219, 0, 0.9702957, 0, 1, 0, -0.9702957, 0, 0.2419219, 0.004221022, 0.90304744, 0.0015245676)
 
 [node name="plante_picolor_3_20" type="Node3D" parent="Bordures" unique_id=102432726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.102554, 0.04518795, -1.3234177)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.751872, 0.04518795, -1.0069132)
 metadata/role = "bordure"
 
 [node name="plante_picolor_3" parent="Bordures/plante_picolor_3_20" unique_id=8601309 instance=ExtResource("7_pys8p")]
@@ -1278,7 +1280,7 @@ metadata/role = "bordure"
 transform = Transform3D(-0.9510565, 0, -0.30901694, 0, 0.99999994, 0, 0.30901694, 0, -0.9510565, -7.6613216, 0.76440096, 0.0025715828)
 
 [node name="plante_picolor_1_37" type="Node3D" parent="Bordures" unique_id=361264499]
-transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.060409, 0, 2.6474805)
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -9.060409, 0, 3.4106212)
 metadata/role = "bordure"
 
 [node name="plante_picolor_1" parent="Bordures/plante_picolor_1_37" unique_id=1414924947 instance=ExtResource("5_ogp5r")]
@@ -1392,86 +1394,98 @@ shadow_enabled = true
 
 [node name="Lucioles" parent="." unique_id=1687642704 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6.6344185)
-process_material = SubResource("ParticleProcessMaterial_dq365")
-draw_pass_1 = SubResource("QuadMesh_4077h")
+process_material = SubResource("ParticleProcessMaterial_lq13v")
+draw_pass_1 = SubResource("QuadMesh_7g11i")
 
 [node name="PoussesBleues" parent="." unique_id=2008937618 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(3.4, 0, 0, 0, 3.4, 0, 0, 0, 3.4, 8.610275, 0, -2.875299)
-material_override = SubResource("ShaderMaterial_gcnja")
+material_override = SubResource("ShaderMaterial_iws5d")
 
 [node name="MousseDoree" parent="." unique_id=1740158493 instance=ExtResource("20_1i4ra")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -1.5429821, 0, 5.054309)
-material_override = SubResource("ShaderMaterial_lq13v")
+material_override = SubResource("ShaderMaterial_m1vgr")
 
 [node name="MousseCyan" parent="." unique_id=896779068 instance=ExtResource("22_tapil")]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -1.2242908, 0, -0.42253208)
-material_override = SubResource("ShaderMaterial_786aw")
+material_override = SubResource("ShaderMaterial_lvkeg")
 
 [node name="Lucioles2" parent="." unique_id=2086304370 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.918222, 0, -1.2562828)
-process_material = SubResource("ParticleProcessMaterial_7g11i")
-draw_pass_1 = SubResource("QuadMesh_m1vgr")
+process_material = SubResource("ParticleProcessMaterial_k53an")
+draw_pass_1 = SubResource("QuadMesh_gm1y3")
 
 [node name="Lucioles3" parent="." unique_id=742334651 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5665789, 0, -11.373163)
-process_material = SubResource("ParticleProcessMaterial_lvkeg")
-draw_pass_1 = SubResource("QuadMesh_dn0tb")
+process_material = SubResource("ParticleProcessMaterial_55r1d")
+draw_pass_1 = SubResource("QuadMesh_c5856")
 
 [node name="Lucioles4" parent="." unique_id=1401781163 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.561122, 0, 2.0944266)
-process_material = SubResource("ParticleProcessMaterial_gm1y3")
-draw_pass_1 = SubResource("QuadMesh_hpqki")
+process_material = SubResource("ParticleProcessMaterial_fifvs")
+draw_pass_1 = SubResource("QuadMesh_ew2l5")
 
 [node name="Lucioles5" parent="." unique_id=1783487640 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12922478, 0, -7.676477)
-process_material = SubResource("ParticleProcessMaterial_c5856")
-draw_pass_1 = SubResource("QuadMesh_t0okt")
+process_material = SubResource("ParticleProcessMaterial_0ttti")
+draw_pass_1 = SubResource("QuadMesh_p6y77")
 
 [node name="Lucioles6" parent="." unique_id=1812440112 instance=ExtResource("16_g66ik")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.821779, 0, 9.568949)
-process_material = SubResource("ParticleProcessMaterial_ew2l5")
-draw_pass_1 = SubResource("QuadMesh_sy6ss")
+process_material = SubResource("ParticleProcessMaterial_cegu8")
+draw_pass_1 = SubResource("QuadMesh_txk3a")
 
 [node name="PoussesBleues2" parent="." unique_id=1532673842 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.43656, 30.66098, 16.394743)
-material_override = SubResource("ShaderMaterial_p6y77")
+material_override = SubResource("ShaderMaterial_bpyc1")
 
 [node name="MousseDoree2" parent="." unique_id=663826836 instance=ExtResource("20_1i4ra")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.48927, 30.83767, 18.623127)
-material_override = SubResource("ShaderMaterial_cegu8")
+material_override = SubResource("ShaderMaterial_r1hdd")
 
 [node name="MousseCyan2" parent="." unique_id=416089188 instance=ExtResource("22_tapil")]
 transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, -18.582088, 0, 0.24404335)
-material_override = SubResource("ShaderMaterial_u4sfn")
+material_override = SubResource("ShaderMaterial_qxs7j")
 
 [node name="FleursMauves" parent="." unique_id=35259919 instance=ExtResource("25_ci1au")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.517273, 0, -7.5217023)
-material_override = SubResource("ShaderMaterial_txk3a")
+material_override = SubResource("ShaderMaterial_812ix")
 
 [node name="MousseCyan3" parent="." unique_id=1410872297 instance=ExtResource("22_tapil")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2416673, 0, -8.101683)
-material_override = SubResource("ShaderMaterial_bpyc1")
+material_override = SubResource("ShaderMaterial_wddje")
 
 [node name="MousseDoree3" parent="." unique_id=387478174 instance=ExtResource("20_1i4ra")]
 transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, -3.2116454, 0, -7.445254)
-material_override = SubResource("ShaderMaterial_r1hdd")
+material_override = SubResource("ShaderMaterial_1hvkr")
 
 [node name="PoussesBleues3" parent="." unique_id=1923353104 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0322614, 0, -2.629692)
-material_override = SubResource("ShaderMaterial_qxs7j")
+material_override = SubResource("ShaderMaterial_1jl7n")
 
 [node name="PoussesBleues4" parent="." unique_id=552221582 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.659872, 0, -3.4987426)
-material_override = SubResource("ShaderMaterial_812ix")
+material_override = SubResource("ShaderMaterial_uwyw4")
 
 [node name="PoussesBleues5" parent="." unique_id=1403091077 instance=ExtResource("17_2c4qo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1681561, 0, -4.3328767)
-material_override = SubResource("ShaderMaterial_wddje")
+material_override = SubResource("ShaderMaterial_vf48o")
 
 [node name="MousseDoree4" parent="." unique_id=38400907 instance=ExtResource("20_1i4ra")]
 transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0.3461876, 0, -10.357327)
-material_override = SubResource("ShaderMaterial_1hvkr")
+material_override = SubResource("ShaderMaterial_015sn")
 
 [node name="MousseDoree5" parent="." unique_id=83020985 instance=ExtResource("20_1i4ra")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -2.320036, 0, -15.544228)
-material_override = SubResource("ShaderMaterial_1jl7n")
+material_override = SubResource("ShaderMaterial_fq6vp")
+
+[node name="rocher_picolor_2" parent="." unique_id=135527750 instance=ExtResource("28_tapil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.764771, 0, 2.7460287)
+
+[node name="plante_picolor_4" parent="." unique_id=695907039 instance=ExtResource("29_ghso6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.596367, 0, -5.4017324)
+
+[node name="plante_picolor_5" parent="." unique_id=241715123 instance=ExtResource("29_ghso6")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 15.228108, 0, -5.79183)
+
+[node name="plante_picolor_6" parent="." unique_id=1902255536 instance=ExtResource("29_ghso6")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 11.401782, 4.7683716e-07, -6.5382786)

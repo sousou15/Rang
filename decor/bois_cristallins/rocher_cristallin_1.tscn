@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_cristallins/rocher_cristallin_1.glb" id="1_xvbmv"]
+
+[node name="rocher_cristallin_1" type="Node3D" unique_id=571740471]
+
+[node name="Support" type="Node3D" parent="." unique_id=832235761]
+transform = Transform3D(0.51296544, 0, 0, 0, 0.51296544, 0, 0, 0, 0.51296544, -0.001200043, 0.3652189, -0.0011378533)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=375016323 instance=ExtResource("1_xvbmv")]
