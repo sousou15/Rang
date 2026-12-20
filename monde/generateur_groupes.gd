@@ -2,6 +2,7 @@ extends RefCounted
 ## Génération ponctuelle. Pas de timer, pas de calcul de trajectoire par
 ## monstre et aucun changement de la grille de combat.
 
+const ERRANCE := preload("res://monde/errance.gd")
 const TAILLES := [6, 4, 2] # On réserve d'abord l'espace du plus grand groupe.
 const RAYON := 3
 const DIRECTIONS: Array[Vector2i] = [
@@ -102,7 +103,8 @@ static func choisir_cellules(candidates: Array[Vector2i], occupees: Array[Vector
 				melanger(voisines, hasard)
 				var groupe: Array[Vector2i] = [ancre]
 				for cellule in voisines:
-					if assez_eloignee(cellule, groupe, distance_membres, grille):
+					if assez_eloignee(cellule, groupe, distance_membres, grille) \
+							and ERRANCE.compact(groupe + [cellule]):
 						groupe.append(cellule)
 					if groupe.size() == taille:
 						return groupe

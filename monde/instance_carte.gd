@@ -10,6 +10,7 @@ var personnages := {}
 # id unique serveur -> GroupeMonstres. Les groupes ne sont générés qu'à
 # l'arrivée du premier joueur, puis gardés en mémoire pendant la session.
 var groupes: Dictionary = {}
+var prochaine_decision := 0
 var groupes_initialises := false
 # Taille du groupe -> échéance de réapparition.
 var reapparitions: Dictionary = {}
@@ -25,7 +26,10 @@ func instantane_groupes() -> Array:
 func cellules_monstres() -> Dictionary:
 	var cellules := {}
 	for groupe: GroupeMonstres in groupes.values():
+		cellules[groupe.ancre] = true
 		for membre in groupe.membres:
+			for c in membre.get("trajet", []):
+				cellules[c] = true
 			cellules[membre["cellule"]] = true
 	return cellules
 
@@ -41,6 +45,10 @@ func ajouter(personnage: Personnage) -> void:
 
 func retirer(id: int) -> void:
 	personnages.erase(id)
+	if personnages.is_empty():
+		prochaine_decision = 0
+		for g: GroupeMonstres in groupes.values():
+			g.en_pause()
 
 
 # Vérifie la demande et déplace le personnage.

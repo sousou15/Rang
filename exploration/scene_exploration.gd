@@ -79,6 +79,7 @@ func _ready():
 	Reseau.joueur_arrive_recu.connect(_on_joueur_arrive)
 	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
 	Reseau.renommee_recue.connect(_on_renommee)
+	Reseau.mouvements_recus.connect(_on_mouvements)
 	Reseau.groupes_recus.connect(_on_groupes_carte)
 	Reseau.combats_recus.connect(_on_combats_carte)
 	Reseau.combat_recu.connect(_on_combat)
@@ -407,14 +408,23 @@ func joueur_survole(souris: Vector2) -> int:
 
 # Autorité serveur. Le changement de carte peut être temporisé par la
 # marche jusqu'au bord : mettre l'instantané en attente, comme les joueurs.
-func _on_groupes_carte(coordonnees: Vector2i, groupes: Array) -> void:
+func _on_mouvements(coordonnees: Vector2i, changements: Array, recu := -1) -> void:
 	if en_transition:
 		if coordonnees == carte_suivante:
-			en_attente.append(_on_groupes_carte.bind(coordonnees, groupes))
+			en_attente.append(_on_mouvements.bind(coordonnees, changements, Time.get_ticks_msec()))
+		return
+	if carte != null and coordonnees == carte.coordonnees and vues_groupes != null:
+		vues_groupes.appliquer(grille, changements, recu)
+
+
+func _on_groupes_carte(coordonnees: Vector2i, groupes: Array, recu := -1) -> void:
+	if en_transition:
+		if coordonnees == carte_suivante:
+			en_attente.append(_on_groupes_carte.bind(coordonnees, groupes, Time.get_ticks_msec()))
 		return
 	if carte == null or coordonnees != carte.coordonnees or vues_groupes == null:
 		return
-	vues_groupes.afficher(carte, grille, groupes)
+	vues_groupes.afficher(carte, grille, groupes, recu)
 
 
 

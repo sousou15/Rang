@@ -12,10 +12,12 @@ signal changement_carte(
 )
 # La fiche cosmétique reste une décision du serveur.
 signal combat_modifie(id: int)
+signal mouvements_groupes(carte: Vector2i, changements: Array)
 signal rencontres_modifiees(carte: Vector2i)
 signal personnage_engage(carte: Vector2i, id: int)
 signal personnage_revenu(carte: Vector2i, id: int)
 signal renommee_modifiee(carte: Vector2i, id: int, donnees: Dictionary)
+const ERRANCE := preload("res://monde/errance.gd")
 const GENERATEUR_GROUPES := preload("res://monde/generateur_groupes.gd")
 const RENOMMEE := preload("res://monde/catalogue_renommee.gd")
 
@@ -34,6 +36,7 @@ var carte_depart := Vector2i.ZERO
 # id -> moment (en ms) où sa marche en cours se termine
 var fin_marche := {}
 var prochain_id_groupe := 1
+var hasard_errance := RandomNumberGenerator.new()
 var hasard_groupes := RandomNumberGenerator.new()
 # Zone -> définitions valides, chargé seulement si une carte est visitée.
 var bestiaires := {}
@@ -316,6 +319,7 @@ func engager(id: int, id_groupe: int) -> String:
 		return "Cette carte ne possède pas assez de cases de placement."
 	prochain_id_combat += 1
 	combats[combat.id] = combat
+	groupe.en_pause()
 	i.groupes.erase(id_groupe)
 	entrer_combat(p, combat)
 	return ""
@@ -432,3 +436,7 @@ func actualiser_combats() -> void:
 			publier_combat(c, avant)
 	for i: InstanceCarte in instances.values():
 		actualiser_reapparitions(i, maintenant)
+		if not i.personnages.is_empty() and not i.groupes.is_empty():
+			var changements := ERRANCE.actualiser(self, i, maintenant)
+			if not changements.is_empty():
+				mouvements_groupes.emit(i.carte.coordonnees, changements)

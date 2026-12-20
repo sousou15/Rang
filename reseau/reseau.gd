@@ -16,6 +16,7 @@ signal changement_carte_recu(
 signal joueur_arrive_recu(fiche: Dictionary)
 signal joueur_parti_recu(id: int)
 signal renommee_recue(carte: Vector2i, id: int, donnees: Dictionary)
+signal mouvements_recus(carte: Vector2i, changements: Array)
 signal groupes_recus(carte: Vector2i, groupes: Array)
 
 signal combats_recus(carte: Vector2i, combats: Array)
@@ -54,6 +55,7 @@ func lancer_serveur(dossier_cartes: String, depart := Vector2i.ZERO) -> void:
 	serveur_monde.changement_carte.connect(_diffuser_changement_carte)
 	serveur_monde.renommee_modifiee.connect(_diffuser_renommee)
 	serveur_monde.combat_modifie.connect(_diffuser_combat)
+	serveur_monde.mouvements_groupes.connect(_diffuser_mouvements)
 	serveur_monde.rencontres_modifiees.connect(_diffuser_rencontres)
 	serveur_monde.personnage_engage.connect(_diffuser_engagement)
 	serveur_monde.personnage_revenu.connect(_diffuser_retour)
@@ -368,6 +370,16 @@ func _diffuser_combat(id: int) -> void:
 		var pair := pair_de(id_joueur)
 		if pair > 0:
 			instantane_combat.rpc_id(pair, donnees)
+
+
+func _diffuser_mouvements(carte: Vector2i, changements: Array) -> void:
+	for pair in joueurs_sur_carte(carte):
+		mouvements_groupes.rpc_id(pair, carte, changements)
+
+
+@rpc("authority", "reliable")
+func mouvements_groupes(carte: Vector2i, changements: Array) -> void:
+	mouvements_recus.emit(carte, changements)
 
 
 func _diffuser_rencontres(carte: Vector2i) -> void:

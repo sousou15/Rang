@@ -30,10 +30,36 @@ func vers_dictionnaire() -> Dictionary:
 			"cellule": membre["cellule"],
 			"direction": membre["direction"],
 		})
+	var marches := []
+	var maintenant := Time.get_ticks_msec()
+	for index in membres.size():
+		if membres[index].get("fin", 0) > maintenant:
+			marches.append(mouvement(index, maintenant))
 	return {
+		"marches": marches,
 		"id": id,
 		"taille": taille,
 		"ancre": ancre,
 		"niveau_total": niveau_total(),
 		"membres": donnees,
+	}
+
+
+func arreter(index: int) -> void:
+	for cle in ["depart", "trajet", "fin", "duree"]:
+		membres[index].erase(cle)
+
+
+func en_pause() -> void:
+	for index in membres.size():
+		arreter(index)
+		membres[index].erase("decision")
+
+
+func mouvement(index: int, maintenant: int) -> Dictionary:
+	var m: Dictionary = membres[index]
+	return {
+		"id": id, "index": index, "cellule": m.cellule, "direction": m.direction,
+		"depart": m.get("depart", m.cellule), "duree": m.get("duree", 0),
+		"reste": maxi(0, m.get("fin", maintenant) - maintenant),
 	}
