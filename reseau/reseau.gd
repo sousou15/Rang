@@ -18,6 +18,13 @@ signal joueur_parti_recu(id: int)
 signal renommee_recue(carte: Vector2i, id: int, donnees: Dictionary)
 signal groupes_recus(carte: Vector2i, groupes: Array)
 
+signal combats_recus(carte: Vector2i, combats: Array)
+signal combat_recu(donnees: Dictionary)
+signal retour_combat_recu(fiche: Dictionary, presents: Array)
+signal combat_refuse(message: String)
+
+var prochaine_actualisation := 0
+
 const PORT := 7777
 const MAX_JOUEURS := 32
 
@@ -46,6 +53,10 @@ func lancer_serveur(dossier_cartes: String, depart := Vector2i.ZERO) -> void:
 	serveur_monde.deplacement_valide.connect(_diffuser_deplacement)
 	serveur_monde.changement_carte.connect(_diffuser_changement_carte)
 	serveur_monde.renommee_modifiee.connect(_diffuser_renommee)
+	serveur_monde.combat_modifie.connect(_diffuser_combat)
+	serveur_monde.rencontres_modifiees.connect(_diffuser_rencontres)
+	serveur_monde.personnage_engage.connect(_diffuser_engagement)
+	serveur_monde.personnage_revenu.connect(_diffuser_retour)
 
 	print("Serveur lancé sur le port %d — %d cartes, départ %s" % [
 		PORT, serveur_monde.cartes.size(), depart])
@@ -129,6 +140,7 @@ func connexion(nom: String, classe: String) -> void:
 	# Même canal fiable : le client reçoit d'abord sa carte, puis son instantané.
 	groupes_carte.rpc_id(pair, personnage.carte,
 		serveur_monde.instance(personnage.carte).instantane_groupes())
+	combats_carte.rpc_id(pair, personnage.carte, serveur_monde.marqueurs_carte(personnage.carte))
 
 	# Aux autres joueurs de la carte : quelqu'un arrive.
 	for autre in joueurs_sur_carte(personnage.carte):
@@ -226,14 +238,14 @@ func _diffuser_changement_carte(
 	)
 	groupes_carte.rpc_id(pair_voyageur, nouvelle,
 		serveur_monde.instance(nouvelle).instantane_groupes())
+	combats_carte.rpc_id(pair_voyageur, nouvelle, serveur_monde.marqueurs_carte(nouvelle))
 
 
 # Les id réseau des joueurs dont le personnage est sur cette carte.
 func joueurs_sur_carte(carte: Vector2i) -> Array[int]:
 	var resultat: Array[int] = []
 	for pair in joueurs:
-		var personnage: Personnage = serveur_monde.personnages[joueurs[pair]]
-		if personnage.carte == carte:
+		if serveur_monde.instance(carte).personnages.has(joueurs[pair]):
 			resultat.append(pair)
 	return resultat
 
@@ -263,8 +275,121 @@ func _on_deconnexion(pair: int) -> void:
 	var carte: Vector2i = serveur_monde.personnages[id].carte
 	print("Personnage %d déconnecté" % id)
 
-	serveur_monde.deconnecter(id)
+	var en_combat := serveur_monde.combat_par_joueur.has(id)
 	joueurs.erase(pair)
+	serveur_monde.deconnecter(id)
+	if en_combat:
+		return
 
 	for autre in joueurs_sur_carte(carte):
 		joueur_parti.rpc_id(autre, id)
+
+
+func _process(_delta: float) -> void:
+	if serveur_monde == null or not multiplayer.is_server():
+		return
+	var maintenant := Time.get_ticks_msec()
+	if maintenant >= prochaine_actualisation:
+		prochaine_actualisation = maintenant + 100
+		serveur_monde.actualiser_combats()
+
+
+func envoyer_engager(id: int) -> void:
+	demander_engagement.rpc_id(1, id, false)
+
+
+func envoyer_rejoindre_combat(id: int) -> void:
+	demander_engagement.rpc_id(1, id, true)
+
+
+func envoyer_action_combat(id: int, action: String, cellule := Vector2i.ZERO, index_sort := -1) -> void:
+	demander_action_combat.rpc_id(1, id, action, cellule, index_sort)
+
+
+func envoyer_quitter_combat(id: int) -> void:
+	demander_sortie_combat.rpc_id(1, id)
+
+
+@rpc("any_peer", "reliable")
+func demander_engagement(id: int, rejoindre_fanal: bool) -> void:
+	if not multiplayer.is_server() or serveur_monde == null:
+		return
+	var pair := multiplayer.get_remote_sender_id()
+	if not joueurs.has(pair):
+		return
+	var message := serveur_monde.rejoindre_combat(joueurs[pair], id) if rejoindre_fanal \
+		else serveur_monde.engager(joueurs[pair], id)
+	if not message.is_empty():
+		refus_combat.rpc_id(pair, message)
+
+
+@rpc("any_peer", "reliable")
+func demander_action_combat(id: int, action: String, cellule: Vector2i, index_sort: int) -> void:
+	if not multiplayer.is_server() or serveur_monde == null:
+		return
+	var pair := multiplayer.get_remote_sender_id()
+	if joueurs.has(pair):
+		if not serveur_monde.action_combat(joueurs[pair], id, action, cellule, index_sort):
+			refus_combat.rpc_id(pair, "Action indisponible.")
+
+
+@rpc("any_peer", "reliable")
+func demander_sortie_combat(id: int) -> void:
+	if multiplayer.is_server() and serveur_monde != null:
+		var pair := multiplayer.get_remote_sender_id()
+		if joueurs.has(pair):
+			serveur_monde.quitter_combat(joueurs[pair], id)
+
+
+@rpc("authority", "reliable")
+func combats_carte(carte: Vector2i, donnees: Array) -> void:
+	combats_recus.emit(carte, donnees)
+
+
+@rpc("authority", "reliable")
+func instantane_combat(donnees: Dictionary) -> void:
+	combat_recu.emit(donnees)
+
+
+@rpc("authority", "reliable")
+func retour_combat(fiche: Dictionary, presents: Array) -> void:
+	retour_combat_recu.emit(fiche, presents)
+
+
+@rpc("authority", "reliable")
+func refus_combat(message: String) -> void:
+	combat_refuse.emit(message)
+
+
+func _diffuser_combat(id: int) -> void:
+	var c: InstanceCombatMMO = serveur_monde.combats[id]
+	var donnees := c.instantane(Time.get_ticks_msec())
+	for id_joueur in c.joueurs:
+		var pair := pair_de(id_joueur)
+		if pair > 0:
+			instantane_combat.rpc_id(pair, donnees)
+
+
+func _diffuser_rencontres(carte: Vector2i) -> void:
+	var groupes := serveur_monde.instance(carte).instantane_groupes()
+	var marqueurs := serveur_monde.marqueurs_carte(carte)
+	for pair in joueurs_sur_carte(carte):
+		groupes_carte.rpc_id(pair, carte, groupes)
+		combats_carte.rpc_id(pair, carte, marqueurs)
+
+
+func _diffuser_engagement(carte: Vector2i, id: int) -> void:
+	for pair in joueurs_sur_carte(carte):
+		joueur_parti.rpc_id(pair, id)
+
+
+func _diffuser_retour(carte: Vector2i, id: int) -> void:
+	var fiche: Dictionary = serveur_monde.personnages[id].vers_dictionnaire()
+	var pair := pair_de(id)
+	if pair > 0:
+		retour_combat.rpc_id(pair, fiche, fiches_sur_carte(carte, id))
+		groupes_carte.rpc_id(pair, carte, serveur_monde.instance(carte).instantane_groupes())
+		combats_carte.rpc_id(pair, carte, serveur_monde.marqueurs_carte(carte))
+	for autre in joueurs_sur_carte(carte):
+		if autre != pair:
+			joueur_arrive.rpc_id(autre, fiche)

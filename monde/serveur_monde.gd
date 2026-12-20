@@ -11,6 +11,10 @@ signal changement_carte(
 	id: int, ancienne: Vector2i, nouvelle: Vector2i, cellule: Vector2i
 )
 # La fiche cosmétique reste une décision du serveur.
+signal combat_modifie(id: int)
+signal rencontres_modifiees(carte: Vector2i)
+signal personnage_engage(carte: Vector2i, id: int)
+signal personnage_revenu(carte: Vector2i, id: int)
 signal renommee_modifiee(carte: Vector2i, id: int, donnees: Dictionary)
 const GENERATEUR_GROUPES := preload("res://monde/generateur_groupes.gd")
 const RENOMMEE := preload("res://monde/catalogue_renommee.gd")
@@ -33,6 +37,9 @@ var prochain_id_groupe := 1
 var hasard_groupes := RandomNumberGenerator.new()
 # Zone -> définitions valides, chargé seulement si une carte est visitée.
 var bestiaires := {}
+var combats: Dictionary = {}
+var combat_par_joueur: Dictionary = {}
+var prochain_id_combat := 1
 
 
 func _init() -> void:
@@ -76,9 +83,11 @@ func charger_cartes(dossier: String, depart := Vector2i.ZERO) -> bool:
 
 # Évite que deux nouveaux joueurs apparaissent exactement au même endroit.
 # Les déplacements restent libres : on ne crée pas de collision entre joueurs.
-func case_apparition(instance_depart: InstanceCarte) -> Vector2i:
-	var depart := instance_depart.carte.case_arrivee
-	var occupees := instance_depart.cellules_monstres()
+func case_apparition(instance_depart: InstanceCarte, origine := Vector2i(-1, -1)) -> Vector2i:
+	var depart := instance_depart.carte.case_arrivee if origine.x < 0 else origine
+	var occupees := {}
+	for cellule in cellules_reservees(instance_depart):
+		occupees[cellule] = true
 	for autre: Personnage in instance_depart.personnages.values():
 		occupees[autre.cellule] = true
 	if not occupees.has(depart):
@@ -118,6 +127,7 @@ func connecter(nom: String, classe: String) -> Personnage:
 	var arrivee := instance(personnage.carte)
 	arrivee.ajouter(personnage)
 	initialiser_groupes(arrivee)
+	actualiser_reapparitions(arrivee, Time.get_ticks_msec())
 	return personnage
 
 
@@ -127,13 +137,15 @@ func deconnecter(id: int) -> void:
 	if not personnages.has(id):
 		return
 	var personnage: Personnage = personnages[id]
+	if combat_par_joueur.has(id):
+		quitter_combat(id, combat_par_joueur[id], false)
 	instance(personnage.carte).retirer(id)
 	personnages.erase(id)
 	fin_marche.erase(id)
 	
 # Le client demande à aller sur une case ; le serveur vérifie.
 func demander_deplacement(id: int, destination: Vector2i) -> void:
-	if not personnages.has(id):
+	if not personnages.has(id) or combat_par_joueur.has(id):
 		return
 
 	# Encore en train de marcher : on refuse (anti-téléportation).
@@ -186,6 +198,7 @@ func changer_carte(personnage: Personnage, direction: Vector2i) -> void:
 	var destination := instance(nouvelle)
 	destination.ajouter(personnage)
 	initialiser_groupes(destination)
+	actualiser_reapparitions(destination, Time.get_ticks_msec())
 
 	changement_carte.emit(personnage.id, ancienne, nouvelle, arrivee)
 	
@@ -241,3 +254,181 @@ func debloquer_renommee(id: int, categorie: String, choix: String) -> bool:
 			return false
 	renommee_modifiee.emit(p.carte, id, p.renommee_vers_dictionnaire())
 	return true
+
+
+# Les engagements sont traités sans await sur le fil serveur : un seul
+# joueur peut réserver un groupe, même si deux RPC arrivent au même tick.
+func disponible(id: int, maintenant: int) -> bool:
+	return personnages.has(id) and not combat_par_joueur.has(id) \
+		and maintenant >= int(fin_marche.get(id, 0))
+
+
+func cellules_reservees(i: InstanceCarte) -> Array[Vector2i]:
+	var resultat: Array[Vector2i] = []
+	resultat.assign(i.cellules_monstres().keys())
+	for c: InstanceCombatMMO in combats.values():
+		if c.carte == i.carte and c.etat.phase != EtatCombat.Phase.TERMINE:
+			resultat.append(c.fanal)
+			resultat.append(c.griffe)
+			# Tant que la préparation peut être annulée, réserver aussi
+			# les positions du groupe qui pourrait revenir.
+			if c.etat.phase == EtatCombat.Phase.PLACEMENT:
+				for membre in c.groupe.membres:
+					resultat.append(membre["cellule"])
+	return resultat
+
+
+func choisir_fanal(i: InstanceCarte, groupe: GroupeMonstres) -> Vector2i:
+	var reserves := cellules_reservees(i)
+	for p: Personnage in i.personnages.values():
+		reserves.append(p.cellule)
+	var accessibles := GENERATEUR_GROUPES.composante_accessible(i.carte, i.grille)
+	for rayon in [3, 2, 4, 5, 1]:
+		for cellule: Vector2i in accessibles:
+			if i.grille.distance(cellule, groupe.ancre) != rayon:
+				continue
+			if cellule in reserves or i.carte.direction_sortie(cellule) != Vector2i.ZERO \
+					or i.grille.distance(cellule, i.carte.case_arrivee) < 2:
+				continue
+			return cellule
+	return Vector2i(-1, -1)
+
+
+func engager(id: int, id_groupe: int) -> String:
+	var maintenant := Time.get_ticks_msec()
+	if not disponible(id, maintenant):
+		return "Personnage indisponible."
+	var p: Personnage = personnages[id]
+	var i := instance(p.carte)
+	var groupe := i.groupes.get(id_groupe) as GroupeMonstres
+	if groupe == null:
+		return "Ce groupe n'est plus disponible."
+	var fanal := choisir_fanal(i, groupe)
+	if fanal.x < 0:
+		return "Pas de place pour les marqueurs du combat."
+	var combat := InstanceCombatMMO.new()
+	combat.id = prochain_id_combat
+	combat.carte = i.carte
+	combat.groupe = groupe
+	combat.fanal = fanal
+	combat.griffe = groupe.ancre
+	if not combat.initialiser(p, maintenant):
+		return "Cette carte ne possède pas assez de cases de placement."
+	prochain_id_combat += 1
+	combats[combat.id] = combat
+	i.groupes.erase(id_groupe)
+	entrer_combat(p, combat)
+	return ""
+
+
+func rejoindre_combat(id: int, id_combat: int) -> String:
+	var maintenant := Time.get_ticks_msec()
+	if not disponible(id, maintenant):
+		return "Personnage indisponible."
+	var p: Personnage = personnages[id]
+	var c := combats.get(id_combat) as InstanceCombatMMO
+	if c == null or c.carte.coordonnees != p.carte or not c.ouvert(maintenant):
+		return "Ce combat est déjà lancé, complet ou indisponible."
+	if not c.ajouter(p):
+		return "Impossible de rejoindre ce combat."
+	entrer_combat(p, c)
+	return ""
+
+
+func entrer_combat(p: Personnage, c: InstanceCombatMMO) -> void:
+	combat_par_joueur[p.id] = c.id
+	instance(p.carte).retirer(p.id)
+	fin_marche.erase(p.id)
+	personnage_engage.emit(p.carte, p.id)
+	rencontres_modifiees.emit(p.carte)
+	combat_modifie.emit(c.id)
+
+
+func action_combat(id: int, id_combat: int, type: String,
+		cellule: Vector2i, index_sort: int) -> bool:
+	if combat_par_joueur.get(id, 0) != id_combat or not combats.has(id_combat):
+		return false
+	var c: InstanceCombatMMO = combats[id_combat]
+	var avant := c.etat.phase
+	if not c.action(id, type, cellule, index_sort, Time.get_ticks_msec()):
+		return false
+	publier_combat(c, avant, type == "pret")
+	return true
+
+
+func publier_combat(c: InstanceCombatMMO, avant: int, marqueurs: bool = false) -> void:
+	if avant == EtatCombat.Phase.PLACEMENT and c.debut >= 0:
+		var min_s := 15 * c.groupe.taille
+		instance(c.carte.coordonnees).reapparitions[c.groupe.taille] = \
+			c.debut + hasard_groupes.randi_range(min_s, min_s + 30) * 1000
+	if marqueurs or avant != c.etat.phase:
+		rencontres_modifiees.emit(c.carte.coordonnees)
+	combat_modifie.emit(c.id)
+
+
+func quitter_combat(id: int, id_combat: int, revenir: bool = true) -> bool:
+	if combat_par_joueur.get(id, 0) != id_combat or not combats.has(id_combat):
+		return false
+	var c: InstanceCombatMMO = combats[id_combat]
+	var p: Personnage = personnages[id]
+	var i := instance(p.carte)
+	var avant := c.etat.phase
+	c.retirer(id, Time.get_ticks_msec())
+	combat_par_joueur.erase(id)
+	# Prototype : retour avec la fiche de départ, pas encore de gestion
+	# des blessures, de la régénération, de l'XP ni du butin persistant.
+	if c.joueurs.is_empty():
+		if avant == EtatCombat.Phase.PLACEMENT:
+			i.groupes[c.groupe.id] = c.groupe
+		combats.erase(c.id)
+	else:
+		if avant == EtatCombat.Phase.PLACEMENT:
+			c.demarrer(Time.get_ticks_msec())
+		publier_combat(c, avant, true)
+	if revenir:
+		p.cellule = case_apparition(i, p.cellule)
+		i.ajouter(p)
+		personnage_revenu.emit(p.carte, id)
+		actualiser_reapparitions(i, Time.get_ticks_msec())
+	rencontres_modifiees.emit(p.carte)
+	return true
+
+
+func marqueurs_carte(coordonnees: Vector2i) -> Array:
+	var resultat := []
+	for c: InstanceCombatMMO in combats.values():
+		if c.carte.coordonnees == coordonnees and c.etat.phase != EtatCombat.Phase.TERMINE:
+			resultat.append(c.marqueurs(Time.get_ticks_msec()))
+	return resultat
+
+
+func actualiser_reapparitions(i: InstanceCarte, maintenant: int) -> void:
+	if i.personnages.is_empty() or i.reapparitions.is_empty():
+		return
+	var modifie := false
+	for taille in i.reapparitions.keys():
+		if maintenant < i.reapparitions[taille]:
+			continue
+		var nouveaux := GENERATEUR_GROUPES.generer(i.carte, i.grille, i.personnages,
+			bestiaires.get(i.carte.zone, []), hasard_groupes, [taille], cellules_reservees(i))
+		if nouveaux.is_empty():
+			i.reapparitions[taille] = maintenant + 5000
+			continue
+		var groupe: GroupeMonstres = nouveaux[0]
+		groupe.id = prochain_id_groupe
+		prochain_id_groupe += 1
+		i.groupes[groupe.id] = groupe
+		i.reapparitions.erase(taille)
+		modifie = true
+	if modifie:
+		rencontres_modifiees.emit(i.carte.coordonnees)
+
+
+func actualiser_combats() -> void:
+	var maintenant := Time.get_ticks_msec()
+	for c: InstanceCombatMMO in combats.values():
+		var avant := c.etat.phase
+		if c.actualiser(maintenant):
+			publier_combat(c, avant)
+	for i: InstanceCarte in instances.values():
+		actualiser_reapparitions(i, maintenant)

@@ -10,6 +10,8 @@ const DOSSIER_CARTES := "res://donnees/cartes_generees"
 # Provisoire ; remplacé plus tard par la position sauvegardée du personnage.
 const CARTE_DEPART := Vector2i(2, 0)
 const VUES_GROUPES := preload("res://exploration/vues_groupes.gd")
+const VUES_COMBATS := preload("res://exploration/vues_combats.gd")
+const CHEMIN_COMBAT := "res://combat_mmo/combat_mmo.tscn"
 const HUD_EXPLORATION := preload("res://ui/exploration/hud_exploration.gd")
 
 @export var nom_joueur := "Youssef"
@@ -30,6 +32,15 @@ var plateau: Plateau
 var decor_naturel: DecorCarteRang
 var hud_exploration: Control
 var vues_groupes: Node3D
+var vues_combats: Node3D
+var combat_actuel: SceneCombatMMO
+var panneau_fanal: PanelContainer
+var texte_fanal: Label
+var message_combat: Label
+var fin_message := 0
+var curseur_combat: ImageTexture
+var curseur_actif := false
+var connexion_perdue := false
 # id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
 # Données et dimensions de survol des personnages présents.
@@ -69,6 +80,11 @@ func _ready():
 	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
 	Reseau.renommee_recue.connect(_on_renommee)
 	Reseau.groupes_recus.connect(_on_groupes_carte)
+	Reseau.combats_recus.connect(_on_combats_carte)
+	Reseau.combat_recu.connect(_on_combat)
+	Reseau.retour_combat_recu.connect(_on_retour_combat)
+	Reseau.combat_refuse.connect(_on_combat_refuse)
+	multiplayer.server_disconnected.connect(_on_serveur_perdu)
 
 	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
 
@@ -106,6 +122,7 @@ func _on_bienvenue(fiche: Dictionary, presents: Array) -> void:
 	canvas.add_child(hud_exploration)
 	hud_exploration.initialiser(personnage, cartes)
 	hud_exploration.choix_renommee_demande.connect(Reseau.envoyer_renommee)
+	preparer_interface_combat(canvas)
 
 
 func _process(_delta: float) -> void:
@@ -116,10 +133,18 @@ func _process(_delta: float) -> void:
 		# Position interpolée réelle, pas la case d'arrivée déjà validée.
 		hud_exploration.situer(carte, vue.position)
 	actualiser_survol()
+	if message_combat != null and not connexion_perdue and Time.get_ticks_msec() >= fin_message:
+		message_combat.hide()
 
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
 func afficher_carte(p_carte: CarteMonde) -> void:
+	if vues_combats == null:
+		vues_combats = VUES_COMBATS.new()
+		vues_combats.name = "MarqueursCombats"
+		add_child(vues_combats)
+	else:
+		vues_combats.vider()
 	if vues_groupes == null:
 		vues_groupes = VUES_GROUPES.new()
 		vues_groupes.name = "GroupesMonstres"
@@ -128,20 +153,7 @@ func afficher_carte(p_carte: CarteMonde) -> void:
 		vues_groupes.vider()
 	if hud_exploration != null:
 		hud_exploration.masquer_survol()
-	if is_instance_valid(plateau):
-		plateau.hide()
-		plateau.queue_free()
-		plateau = null
-	if is_instance_valid(decor):
-		# L'ancien fond est attaché à la caméra.
-		if is_instance_valid(decor.fond_3d):
-			decor.fond_3d.hide()
-		decor.queue_free()
-		decor = null
-	if is_instance_valid(decor_naturel):
-		decor_naturel.hide()
-		decor_naturel.queue_free()
-		decor_naturel = null
+	retirer_decor()
 
 	carte = p_carte
 	get_window().title = "Rang - %s | %s %s" % [nom_joueur, carte.nom, carte.coordonnees]
@@ -178,6 +190,23 @@ func afficher_carte(p_carte: CarteMonde) -> void:
 	add_child(plateau)
 
 
+func retirer_decor() -> void:
+	if is_instance_valid(plateau):
+		plateau.hide()
+		plateau.queue_free()
+		plateau = null
+	if is_instance_valid(decor):
+		# L'ancien fond est attaché à la caméra.
+		if is_instance_valid(decor.fond_3d):
+			decor.fond_3d.hide()
+		decor.queue_free()
+		decor = null
+	if is_instance_valid(decor_naturel):
+		decor_naturel.hide()
+		decor_naturel.queue_free()
+		decor_naturel = null
+
+
 func ajouter_vue(p_personnage: Personnage) -> void:
 	var classe := ClassesJouables.charger(p_personnage.classe)
 	var vue := classe.creer_vue()
@@ -209,7 +238,8 @@ func retirer_vue(id: int) -> void:
 
 
 func _unhandled_input(event):
-	if personnage == null or en_transition or en_marche.get(personnage.id, false):
+	if personnage == null or connexion_perdue or is_instance_valid(combat_actuel) \
+			or en_transition or en_marche.get(personnage.id, false):
 		return
 	if hud_exploration != null and hud_exploration.fenetre_ouverte():
 		return
@@ -219,6 +249,17 @@ func _unhandled_input(event):
 		and event.pressed
 		and event.button_index == MOUSE_BUTTON_LEFT
 	):
+		var marqueur: Dictionary = vues_combats.survoler(event.position, camera)
+		if not marqueur.is_empty():
+			if marqueur["allie"]:
+				Reseau.envoyer_rejoindre_combat(marqueur["id"])
+			get_viewport().set_input_as_handled()
+			return
+		var monstre := groupe_survole(event.position)
+		if not monstre.is_empty():
+			Reseau.envoyer_engager(monstre["id"])
+			get_viewport().set_input_as_handled()
+			return
 		Reseau.envoyer_deplacement(clic_vers_cellule(event.position))
 
 
@@ -376,26 +417,209 @@ func _on_groupes_carte(coordonnees: Vector2i, groupes: Array) -> void:
 	vues_groupes.afficher(carte, grille, groupes)
 
 
+
+func groupe_survole(souris: Vector2) -> Dictionary:
+	if vues_groupes == null:
+		return {}
+	var monstre: Dictionary = vues_groupes.monstre_survole(souris, camera)
+	if monstre.is_empty():
+		return {}
+	var id := joueur_survole(souris)
+	if vues.has(id) and camera.global_position.distance_squared_to(vues[id].global_position) < monstre["distance"]:
+		return {}
+	return monstre
+
+
 func actualiser_survol() -> void:
-	if en_transition or hud_exploration.fenetre_ouverte() \
+	panneau_fanal.hide()
+	if connexion_perdue or en_transition or hud_exploration.fenetre_ouverte() \
 			or get_viewport().gui_get_hovered_control() != null:
 		hud_exploration.masquer_survol()
+		changer_curseur(false)
 		return
 	var souris := get_viewport().get_mouse_position()
+	var marqueur: Dictionary = vues_combats.survoler(souris, camera)
+	if not marqueur.is_empty():
+		var d: Dictionary = vues_combats.combats[marqueur["id"]]
+		if marqueur["allie"]:
+			hud_exploration.masquer_survol()
+			afficher_fanal(d, marqueur["tete"])
+			changer_curseur(d["ouvert"])
+		else:
+			hud_exploration.afficher_survol_groupe(d["groupe"], marqueur["tete"])
+			changer_curseur(false)
+		return
+	var monstre := groupe_survole(souris)
+	changer_curseur(not monstre.is_empty())
+	if not monstre.is_empty():
+		hud_exploration.afficher_survol_groupe(vues_groupes.groupes[monstre["id"]], monstre["tete"])
+		return
 	var id := joueur_survole(souris)
-	if vues_groupes != null:
-		var monstre: Dictionary = vues_groupes.monstre_survole(souris, camera)
-		if not monstre.is_empty():
-			var distance_joueur := INF
-			if vues.has(id):
-				distance_joueur = camera.global_position.distance_squared_to(vues[id].global_position)
-			if monstre["distance"] <= distance_joueur:
-				hud_exploration.afficher_survol_groupe(
-					vues_groupes.groupes[monstre["id"]], monstre["tete"])
-				return
 	if id < 0 or not fiches_presentes.has(id):
 		hud_exploration.masquer_survol()
 		return
 	var vue: EntiteVue = vues[id]
 	var tete := camera.unproject_position(vue.global_position + Vector3.UP * float(dimensions_survol[id]))
 	hud_exploration.afficher_survol(fiches_presentes[id], tete)
+
+
+func preparer_interface_combat(canvas: CanvasLayer) -> void:
+	panneau_fanal = PanelContainer.new()
+	panneau_fanal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#251d2eea")
+	style.border_color = Color("#b68c55")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(7)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	panneau_fanal.add_theme_stylebox_override("panel", style)
+	texte_fanal = Label.new()
+	texte_fanal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texte_fanal.add_theme_color_override("font_color", Color("#d5f9e8"))
+	panneau_fanal.add_child(texte_fanal)
+	canvas.add_child(panneau_fanal)
+	panneau_fanal.hide()
+	message_combat = Label.new()
+	message_combat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	message_combat.add_theme_color_override("font_color", Color("#ffe4bb"))
+	message_combat.add_theme_color_override("font_shadow_color", Color.BLACK)
+	message_combat.add_theme_constant_override("shadow_offset_x", 2)
+	message_combat.add_theme_constant_override("shadow_offset_y", 2)
+	message_combat.position = Vector2(18, 30)
+	canvas.add_child(message_combat)
+	message_combat.hide()
+	# Épées croisées en cuivre, dessin original pour le curseur seulement.
+	var svg := "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g stroke='#291c28' stroke-width='2' stroke-linejoin='round'><path fill='#e8ca85' d='M4 3l8 3 19 22-4 4L5 12z'/><path fill='#e8ca85' d='M36 3l-8 3L9 28l4 4 22-20z'/><path fill='#a36b36' d='M23 27l4-4 10 10-4 4zM17 27l-4-4L3 33l4 4z'/><path fill='#efb85b' d='M19 30l11-11 3 3-11 11zM21 30L10 19l-3 3 11 11z'/></g></svg>"
+	var image := Image.new()
+	if image.load_svg_from_string(svg) == OK:
+		curseur_combat = ImageTexture.create_from_image(image)
+
+
+func changer_curseur(combat: bool) -> void:
+	if curseur_actif == combat:
+		return
+	curseur_actif = combat
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(curseur_combat if combat else null,
+			Input.CURSOR_ARROW, Vector2(20, 20) if combat else Vector2.ZERO)
+
+
+func afficher_fanal(d: Dictionary, tete: Vector2) -> void:
+	var lignes := PackedStringArray()
+	lignes.append("Fanal • %d/%d joueurs" % [d["joueurs"].size(), d["capacite"]])
+	for p in d["joueurs"]:
+		lignes.append("%s — Niv. %d%s" % [p["nom"], p["niveau"],
+			" ✓" if p["pret"] and d["phase"] == EtatCombat.Phase.PLACEMENT else ""])
+	lignes.append("Cliquer pour rejoindre" if d["ouvert"] else (
+		"Préparation complète" if d["phase"] == EtatCombat.Phase.PLACEMENT else "Combat en cours"))
+	texte_fanal.text = "\n".join(lignes)
+	panneau_fanal.reset_size()
+	panneau_fanal.size = panneau_fanal.get_combined_minimum_size()
+	var taille := panneau_fanal.size
+	var limites := get_viewport().get_visible_rect().size
+	panneau_fanal.position = Vector2(clampf(tete.x - taille.x / 2.0, 4, maxf(4, limites.x - taille.x - 4)),
+		maxf(4, tete.y - taille.y - 8))
+	panneau_fanal.show()
+
+
+func _on_combats_carte(coordonnees: Vector2i, donnees: Array) -> void:
+	if en_transition:
+		if coordonnees == carte_suivante:
+			en_attente.append(_on_combats_carte.bind(coordonnees, donnees))
+		return
+	if carte != null and coordonnees == carte.coordonnees and vues_combats != null:
+		vues_combats.afficher(grille, donnees)
+
+
+func _on_combat(d: Dictionary) -> void:
+	if personnage == null or d["carte"] != personnage.carte:
+		return
+	if is_instance_valid(combat_actuel):
+		combat_actuel.appliquer_instantane(d)
+		return
+	var contient := false
+	for fiche in d["participants"]:
+		if fiche["id"] == personnage.id:
+			contient = true
+			break
+	if not contient:
+		return
+	changer_curseur(false)
+	hud_exploration.masquer_survol()
+	panneau_fanal.hide()
+	var canvas: CanvasLayer = hud_exploration.get_parent()
+	canvas.hide()
+	canvas.process_mode = Node.PROCESS_MODE_DISABLED
+	hide()
+	set_process(false)
+	set_process_unhandled_input(false)
+	process_mode = Node.PROCESS_MODE_DISABLED
+	# Le client n'a pas besoin de conserver une deuxième carte 3D cachée.
+	vues_groupes.vider()
+	vues_combats.vider()
+	for id in vues.keys():
+		retirer_vue(id)
+	retirer_decor()
+	var scene := load(CHEMIN_COMBAT) as PackedScene
+	combat_actuel = scene.instantiate()
+	combat_actuel.configurer(carte, d, personnage.id)
+	get_parent().add_child(combat_actuel)
+	get_window().title = "Rang - %s | Combat %d" % [nom_joueur, d["id"]]
+
+
+func _on_retour_combat(fiche: Dictionary, presents: Array) -> void:
+	if is_instance_valid(combat_actuel):
+		combat_actuel.hide()
+		combat_actuel.get_node("CanvasLayer").hide()
+		if is_instance_valid(combat_actuel.resultats_combat):
+			combat_actuel.resultats_combat.hide()
+		combat_actuel.process_mode = Node.PROCESS_MODE_DISABLED
+		combat_actuel.queue_free()
+		combat_actuel = null
+	# Conserver l'objet Personnage utilisé par le HUD et ses menus.
+	var retour := Personnage.depuis_dictionnaire(fiche)
+	for cle in ["carte", "cellule", "pv", "pv_max", "pa", "pa_max", "pm", "pm_max", "caracteristiques"]:
+		personnage.set(cle, retour.get(cle))
+	personnage.actualiser_renommee(fiche.get("renommee", {}))
+	for id in vues.keys():
+		retirer_vue(id)
+	en_marche.clear()
+	en_transition = false
+	en_attente.clear()
+	afficher_carte(cartes[personnage.carte])
+	ajouter_vue(personnage)
+	ajouter_presents(presents)
+	process_mode = Node.PROCESS_MODE_INHERIT
+	show()
+	camera.make_current()
+	var canvas: CanvasLayer = hud_exploration.get_parent()
+	canvas.process_mode = Node.PROCESS_MODE_INHERIT
+	canvas.show()
+	hud_exploration.actualiser_renommee()
+	set_process(true)
+	set_process_unhandled_input(true)
+
+
+func _on_combat_refuse(message: String) -> void:
+	if is_instance_valid(combat_actuel):
+		combat_actuel.afficher_refus(message)
+	elif message_combat != null:
+		message_combat.text = message
+		message_combat.show()
+		fin_message = Time.get_ticks_msec() + 2500
+
+
+func _on_serveur_perdu() -> void:
+	connexion_perdue = true
+	changer_curseur(false)
+	if is_instance_valid(combat_actuel):
+		combat_actuel.signaler_deconnexion()
+	else:
+		_on_combat_refuse("Serveur déconnecté. Relance le client.")
+
+
+func _exit_tree() -> void:
+	changer_curseur(false)

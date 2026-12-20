@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/sanctuaire_picolor_1.glb" id="1_yiuml"]
+
+[node name="sanctuaire_picolor_1" type="Node3D" unique_id=758480185]
+
+[node name="Support" type="Node3D" parent="." unique_id=249836608]
+transform = Transform3D(0.795105, 0, 0, 0, 0.795105, 0, 0, 0, 0.795105, 0.00273807, 0.6298944, -0.0080857305)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=614182078 instance=ExtResource("1_yiuml")]

@@ -11,6 +11,8 @@ var personnages := {}
 # l'arrivée du premier joueur, puis gardés en mémoire pendant la session.
 var groupes: Dictionary = {}
 var groupes_initialises := false
+# Taille du groupe -> échéance de réapparition.
+var reapparitions: Dictionary = {}
 
 
 func instantane_groupes() -> Array:

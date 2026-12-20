@@ -10,7 +10,8 @@ const DIRECTIONS: Array[Vector2i] = [
 
 
 static func generer(carte: CarteMonde, grille: Grille, personnages: Dictionary,
-		definitions: Array[DefinitionMonstre], hasard: RandomNumberGenerator) -> Array[GroupeMonstres]:
+		definitions: Array[DefinitionMonstre], hasard: RandomNumberGenerator,
+		tailles: Array = TAILLES, reservees: Array[Vector2i] = []) -> Array[GroupeMonstres]:
 	var resultat: Array[GroupeMonstres] = []
 	if not carte.groupes_monstres_actifs or definitions.is_empty():
 		return resultat
@@ -34,8 +35,8 @@ static func generer(carte: CarteMonde, grille: Grille, personnages: Dictionary,
 			continue
 		candidates.append(cellule)
 
-	var occupees: Array[Vector2i] = []
-	for taille: int in TAILLES:
+	var occupees: Array[Vector2i] = reservees.duplicate()
+	for taille: int in tailles:
 		var cellules := choisir_cellules(candidates, occupees, taille, grille, hasard)
 		if cellules.size() != taille:
 			# Carte trop petite ou trop encombrée : ne jamais créer un groupe

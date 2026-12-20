@@ -27,8 +27,16 @@ func vider() -> void:
 func afficher(carte: CarteMonde, grille: Grille, donnees: Array) -> void:
 	if donnees == instantane:
 		return
-	vider()
+	# Un engagement ou une réapparition ne reconstruit pas les 10 autres
+	# modèles. Les groupes inchangés conservent leurs vues et animations.
+	var nouveaux := {}
+	for fiche: Dictionary in donnees:
+		nouveaux[fiche["id"]] = fiche
+	for id in groupes.keys():
+		if not nouveaux.has(id) or nouveaux[id] != groupes[id]:
+			retirer_groupe(id)
 	instantane = donnees.duplicate(true)
+	projection_precedente.clear()
 	if donnees.is_empty():
 		return
 	var bestiaire := BestiaireZone.charger(carte.zone)
@@ -38,6 +46,8 @@ func afficher(carte: CarteMonde, grille: Grille, donnees: Array) -> void:
 	var definitions := bestiaire.indexer()
 	for fiche: Dictionary in donnees:
 		var id: int = fiche["id"]
+		if groupes.has(id):
+			continue
 		groupes[id] = fiche
 		var membres: Array[EntiteVue] = []
 		for membre: Dictionary in fiche["membres"]:
@@ -61,6 +71,19 @@ func afficher(carte: CarteMonde, grille: Grille, donnees: Array) -> void:
 			membres.append(vue)
 			volumes.append({"id": id, "vue": vue, "boite": boite_survol(vue)})
 		vues[id] = membres
+
+
+func retirer_groupe(id: int) -> void:
+	for vue: EntiteVue in vues.get(id, []):
+		vue.hide()
+		remove_child(vue)
+		vue.queue_free()
+	for i in range(volumes.size() - 1, -1, -1):
+		if volumes[i]["id"] == id:
+			volumes.remove_at(i)
+	vues.erase(id)
+	groupes.erase(id)
+	projection_precedente.clear()
 
 
 func boite_survol(vue: EntiteVue) -> AABB:

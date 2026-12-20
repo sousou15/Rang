@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/horloge_picolor_1.glb" id="1_3liu5"]
+
+[node name="horloge_picolor_1" type="Node3D" unique_id=383924667]
+
+[node name="Support" type="Node3D" parent="." unique_id=1203001690]
+transform = Transform3D(0.7840647, 0, 0, 0, 0.7840647, 0, 0, 0, 0.7840647, -0.001018799, 0.7464332, -0.0003496981)
+
+[node name="Modele" type="Node3D" parent="Support" unique_id=2089801261 instance=ExtResource("1_3liu5")]

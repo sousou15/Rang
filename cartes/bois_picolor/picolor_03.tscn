@@ -6,6 +6,7 @@
 [ext_resource type="Shader" uid="uid://c80mendosn247" path="res://vue/sol_tactique.gdshader" id="4"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/lucioles.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://cartes/templates/obstacle_multicase.tscn" id="5_mhlhh"]
+[ext_resource type="PackedScene" path="res://decor/bois_picolor/arbre_picolor_2.tscn" id="5_rh8of"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/fleurs_lunaires.tscn" id="5_waley"]
 [ext_resource type="Shader" uid="uid://dqe3nlfcdga54" path="res://decor/effets_lumineux/vegetation_lumineuse.gdshader" id="6_0aqiv"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/statue_picolor_1.tscn" id="6_f8yoh"]
@@ -13,9 +14,13 @@
 [ext_resource type="Texture2D" uid="uid://1enc0k7ge4an" path="res://decor/bois_picolor/textures_lumineuses/fleurs_lunaires.png" id="7_q4e1h"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/eclats_opalins.tscn" id="8_n7r46"]
 [ext_resource type="PackedScene" path="res://decor/effets/brume_foret.tscn" id="8_qbwqk"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/mousse_doree.tscn" id="9_nawx1"]
 [ext_resource type="Texture2D" uid="uid://yl1lgq7yc8ka" path="res://decor/bois_picolor/textures_lumineuses/eclats_opalins.png" id="9_nivvv"]
 [ext_resource type="PackedScene" path="res://decor/effets_lumineux/fougeres_ambre.tscn" id="10_2irpb"]
+[ext_resource type="Texture2D" uid="uid://bxtru8c7i7cx2" path="res://decor/bois_picolor/textures_lumineuses/mousse_doree.png" id="10_f4dnd"]
 [ext_resource type="Texture2D" uid="uid://dbpwldreihlt3" path="res://decor/bois_picolor/textures_lumineuses/fougeres_ambre.png" id="11_u70qp"]
+[ext_resource type="PackedScene" path="res://decor/effets_lumineux/pousses_bleues.tscn" id="11_vfmoc"]
+[ext_resource type="Texture2D" uid="uid://1tvfxynnyh1e" path="res://decor/bois_picolor/textures_lumineuses/pousses_bleues.png" id="12_nqdjj"]
 [ext_resource type="PackedScene" path="res://decor/bois_picolor/autel_picolor_1.tscn" id="13_u70qp"]
 [ext_resource type="PackedScene" path="res://decor/effets/lumiere_pulsee.tscn" id="15_2irpb"]
 [ext_resource type="PackedScene" path="res://cartes/templates/marqueurs/sortie_editable.tscn" id="16_0fj6x"]
@@ -48,6 +53,51 @@ shader_parameter/epaisseur_lignes = 0.026
 [sub_resource type="PlaneMesh" id="Plane_sol"]
 resource_local_to_scene = true
 size = Vector2(49.399998, 49.399998)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a7vuj"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("7_q4e1h")
+shader_parameter/intensite = 1.8
+shader_parameter/seuil_lumiere = 0.34
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s5h3k"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("9_nivvv")
+shader_parameter/intensite = 2.0
+shader_parameter/seuil_lumiere = 0.34
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hfmo4"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("9_nivvv")
+shader_parameter/intensite = 2.0
+shader_parameter/seuil_lumiere = 0.34
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_samdg"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("10_f4dnd")
+shader_parameter/intensite = 2.2
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c414u"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("6_0aqiv")
+shader_parameter/motif = ExtResource("12_nqdjj")
+shader_parameter/intensite = 2.6
+shader_parameter/seuil_lumiere = 0.28
+shader_parameter/opacite = 1.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_drp02"]
 resource_local_to_scene = true
@@ -313,7 +363,30 @@ mesh = SubResource("Plane_sol")
 
 [node name="Bordures" type="Node3D" parent="." unique_id=534953292]
 
+[node name="arbre_picolor_2" parent="Bordures" unique_id=523471391 instance=ExtResource("5_rh8of")]
+transform = Transform3D(1.7454941, 0, 2.4399285, 0, 3, 0, -2.4399285, 0, 1.7454941, 0.9220231, 0, -15.584579)
+
 [node name="VegetationBasse" type="Node3D" parent="." unique_id=81765366]
+
+[node name="FleursLunaires3" parent="VegetationBasse" unique_id=1821425238 instance=ExtResource("5_waley")]
+transform = Transform3D(2.2, 0, 0, 0, 2.2, 0, 0, 0, 2.2, -3.9371624, 0, 7.72834)
+material_override = SubResource("ShaderMaterial_a7vuj")
+
+[node name="EclatsOpalins3" parent="VegetationBasse" unique_id=1053883602 instance=ExtResource("8_n7r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.187008, 0, 7.479931)
+material_override = SubResource("ShaderMaterial_s5h3k")
+
+[node name="EclatsOpalins2" parent="VegetationBasse" unique_id=589494305 instance=ExtResource("8_n7r46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3029423, 0, 7.6299324)
+material_override = SubResource("ShaderMaterial_hfmo4")
+
+[node name="MousseDoree" parent="VegetationBasse" unique_id=1445436905 instance=ExtResource("9_nawx1")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2.0795841, 0, -12.871408)
+material_override = SubResource("ShaderMaterial_samdg")
+
+[node name="PoussesBleues" parent="VegetationBasse" unique_id=764933320 instance=ExtResource("11_vfmoc")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3.4798412, 0, -13.846025)
+material_override = SubResource("ShaderMaterial_c414u")
 
 [node name="FleursLunaires" parent="VegetationBasse" unique_id=785708410 instance=ExtResource("5_waley")]
 transform = Transform3D(3.2, 0, 0, 0, 3.2, 0, 0, 0, 3.2, 2.3445606, 0, -4.9432473)
