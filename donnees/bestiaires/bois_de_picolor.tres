@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BestiaireZone" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://monde/bestiaire_zone.gd" id="1"]
+[ext_resource type="Script" path="res://monstres/definition_monstre.gd" id="2"]
+[ext_resource type="Resource" path="res://donnees/monstres/picolor.tres" id="3"]
+
+[resource]
+script = ExtResource("1")
+monstres = Array[ExtResource("2")]([ExtResource("3")])

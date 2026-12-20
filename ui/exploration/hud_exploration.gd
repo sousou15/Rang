@@ -7,6 +7,7 @@ const VUE_CARTE := preload("res://ui/exploration/vue_carte.gd")
 const MINI_CARTE := preload("res://ui/exploration/mini_carte.gd")
 const FICHE_PERSONNAGE := preload("res://ui/exploration/fiche_personnage.gd")
 const MENU_RENOMMEE := preload("res://ui/exploration/menu_renommee.gd")
+const FICHE_GROUPE := preload("res://ui/exploration/fiche_groupe.gd")
 const CARTOUCHE := preload("res://ui/exploration/cartouche_renommee.gd")
 const FOND := Color("#201729")
 const CUIVRE := Color("#98744e")
@@ -33,6 +34,7 @@ var fenetre_renommee: Control
 var fiche_personnage: RefCounted
 var menu_renommee: RefCounted
 var cartouche: Control
+var fiche_groupe: PanelContainer
 var dernier_survol := -1
 var derniere_renommee: Array = []
 
@@ -60,6 +62,8 @@ func initialiser(personnage: Personnage, cartes: Dictionary) -> void:
 	cartouche.z_index = 45
 	add_child(cartouche)
 	cartouche.hide()
+	fiche_groupe = FICHE_GROUPE.new()
+	add_child(fiche_groupe)
 
 
 func creer_barre(personnage: Personnage) -> void:
@@ -290,10 +294,20 @@ func actualiser_renommee() -> void:
 func masquer_survol() -> void:
 	if cartouche != null:
 		cartouche.hide()
+	if fiche_groupe != null:
+		fiche_groupe.hide()
 	dernier_survol = -1
 
 
+func afficher_survol_groupe(groupe: Dictionary, tete: Vector2) -> void:
+	cartouche.hide()
+	dernier_survol = -1
+	fiche_groupe.afficher(groupe, tete)
+
+
 func afficher_survol(personnage: Personnage, tete: Vector2) -> void:
+	if fiche_groupe != null:
+		fiche_groupe.hide()
 	if personnage.id != dernier_survol or derniere_renommee != [personnage.ornement, personnage.titre, personnage.nom]:
 		cartouche.afficher(personnage.nom, personnage.ornement, personnage.titre)
 		dernier_survol = personnage.id

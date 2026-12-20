@@ -11,6 +11,9 @@ extends Carte
 # Case où apparaît un joueur qui arrive sans venir d'une carte voisine.
 @export var case_arrivee := Vector2i(7, 7)
 @export var zone := "Rangi"
+# Même bestiaire pour toutes les cartes de la zone. Désactiver ici pour
+# une ville, un sanctuaire ou toute carte sans rencontres.
+@export var groupes_monstres_actifs := true
 # Chaîne plutôt que PackedScene : le serveur ne charge pas les décors 3D.
 @export_file("*.tscn") var scene_decor := ""
 @export var sorties_configurees := false

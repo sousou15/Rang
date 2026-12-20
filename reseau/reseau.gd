@@ -16,6 +16,7 @@ signal changement_carte_recu(
 signal joueur_arrive_recu(fiche: Dictionary)
 signal joueur_parti_recu(id: int)
 signal renommee_recue(carte: Vector2i, id: int, donnees: Dictionary)
+signal groupes_recus(carte: Vector2i, groupes: Array)
 
 const PORT := 7777
 const MAX_JOUEURS := 32
@@ -125,6 +126,9 @@ func connexion(nom: String, classe: String) -> void:
 	# Au nouveau venu : sa fiche et ceux qui sont déjà là.
 	var presents := fiches_sur_carte(personnage.carte, personnage.id)
 	bienvenue.rpc_id(pair, personnage.vers_dictionnaire(), presents)
+	# Même canal fiable : le client reçoit d'abord sa carte, puis son instantané.
+	groupes_carte.rpc_id(pair, personnage.carte,
+		serveur_monde.instance(personnage.carte).instantane_groupes())
 
 	# Aux autres joueurs de la carte : quelqu'un arrive.
 	for autre in joueurs_sur_carte(personnage.carte):
@@ -170,6 +174,13 @@ func changement_carte(
 	changement_carte_recu.emit(ancienne, nouvelle, cellule, presents)
 
 
+# Un instantané est nécessaire uniquement à l'entrée sur la carte.
+# En phase 2, ce message pourra aussi resynchroniser la carte après un combat.
+@rpc("authority", "reliable")
+func groupes_carte(carte: Vector2i, groupes: Array) -> void:
+	groupes_recus.emit(carte, groupes)
+
+
 @rpc("authority", "reliable")
 func joueur_arrive(fiche: Dictionary) -> void:
 	joueur_arrive_recu.emit(fiche)
@@ -213,6 +224,8 @@ func _diffuser_changement_carte(
 		pair_voyageur, ancienne, nouvelle, cellule,
 		fiches_sur_carte(nouvelle, id)
 	)
+	groupes_carte.rpc_id(pair_voyageur, nouvelle,
+		serveur_monde.instance(nouvelle).instantane_groupes())
 
 
 # Les id réseau des joueurs dont le personnage est sur cette carte.

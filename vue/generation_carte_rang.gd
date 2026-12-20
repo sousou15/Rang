@@ -55,6 +55,10 @@ static func construire(edition: Node3D, scene: String, nom: String,
 		var precedente := ResourceLoader.load(chemin, "", ResourceLoader.CACHE_MODE_IGNORE) as CarteMonde
 		if precedente == null or precedente.scene_decor != scene:
 			erreurs.append("Le fichier existe déjà et appartient à une autre carte : " + chemin)
+		else:
+			# Cette option MMO appartient à la ressource publiée. La régénération
+			# du plan ne doit pas réactiver les monstres d'une carte sécurisée.
+			carte.groupes_monstres_actifs = precedente.groupes_monstres_actifs
 	_verifier_coordonnees(RACINE_GENERATION, chemin, coordonnees, erreurs)
 	return {"erreurs": erreurs, "carte": carte, "chemin": chemin}
 

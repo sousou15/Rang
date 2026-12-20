@@ -7,6 +7,25 @@ var carte: CarteMonde
 var grille: Grille
 # id du personnage -> Personnage
 var personnages := {}
+# id unique serveur -> GroupeMonstres. Les groupes ne sont générés qu'à
+# l'arrivée du premier joueur, puis gardés en mémoire pendant la session.
+var groupes: Dictionary = {}
+var groupes_initialises := false
+
+
+func instantane_groupes() -> Array:
+	var donnees := []
+	for groupe: GroupeMonstres in groupes.values():
+		donnees.append(groupe.vers_dictionnaire())
+	return donnees
+
+
+func cellules_monstres() -> Dictionary:
+	var cellules := {}
+	for groupe: GroupeMonstres in groupes.values():
+		for membre in groupe.membres:
+			cellules[membre["cellule"]] = true
+	return cellules
 
 
 func _init(p_carte: CarteMonde):

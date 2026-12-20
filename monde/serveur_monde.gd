@@ -12,6 +12,7 @@ signal changement_carte(
 )
 # La fiche cosmétique reste une décision du serveur.
 signal renommee_modifiee(carte: Vector2i, id: int, donnees: Dictionary)
+const GENERATEUR_GROUPES := preload("res://monde/generateur_groupes.gd")
 const RENOMMEE := preload("res://monde/catalogue_renommee.gd")
 
 # Durée d'une unité de marche (distance réelle), commune aux clients.
@@ -28,6 +29,35 @@ var prochain_id := 1
 var carte_depart := Vector2i.ZERO
 # id -> moment (en ms) où sa marche en cours se termine
 var fin_marche := {}
+var prochain_id_groupe := 1
+var hasard_groupes := RandomNumberGenerator.new()
+# Zone -> définitions valides, chargé seulement si une carte est visitée.
+var bestiaires := {}
+
+
+func _init() -> void:
+	hasard_groupes.randomize()
+
+
+func initialiser_groupes(instance_carte: InstanceCarte) -> void:
+	if instance_carte.groupes_initialises or instance_carte.personnages.is_empty():
+		return
+	instance_carte.groupes_initialises = true
+	if not instance_carte.carte.groupes_monstres_actifs:
+		return
+	var zone := instance_carte.carte.zone
+	if not bestiaires.has(zone):
+		var bestiaire := BestiaireZone.charger(zone)
+		var definitions: Array[DefinitionMonstre] = []
+		if bestiaire != null:
+			definitions = bestiaire.definitions_valides()
+		bestiaires[zone] = definitions
+	var groupes := GENERATEUR_GROUPES.generer(instance_carte.carte,
+		instance_carte.grille, instance_carte.personnages, bestiaires[zone], hasard_groupes)
+	for groupe in groupes:
+		groupe.id = prochain_id_groupe
+		prochain_id_groupe += 1
+		instance_carte.groupes[groupe.id] = groupe
 
 # Charge le registre de cartes et vérifie le point de départ.
 func charger_cartes(dossier: String, depart := Vector2i.ZERO) -> bool:
@@ -48,7 +78,7 @@ func charger_cartes(dossier: String, depart := Vector2i.ZERO) -> bool:
 # Les déplacements restent libres : on ne crée pas de collision entre joueurs.
 func case_apparition(instance_depart: InstanceCarte) -> Vector2i:
 	var depart := instance_depart.carte.case_arrivee
-	var occupees := {}
+	var occupees := instance_depart.cellules_monstres()
 	for autre: Personnage in instance_depart.personnages.values():
 		occupees[autre.cellule] = true
 	if not occupees.has(depart):
@@ -85,7 +115,9 @@ func connecter(nom: String, classe: String) -> Personnage:
 	personnage.initialiser_points()
 
 	personnages[personnage.id] = personnage
-	instance(personnage.carte).ajouter(personnage)
+	var arrivee := instance(personnage.carte)
+	arrivee.ajouter(personnage)
+	initialiser_groupes(arrivee)
 	return personnage
 
 
@@ -151,7 +183,9 @@ func changer_carte(personnage: Personnage, direction: Vector2i) -> void:
 	instance(ancienne).retirer(personnage.id)
 	personnage.carte = nouvelle
 	personnage.cellule = arrivee
-	instance(nouvelle).ajouter(personnage)
+	var destination := instance(nouvelle)
+	destination.ajouter(personnage)
+	initialiser_groupes(destination)
 
 	changement_carte.emit(personnage.id, ancienne, nouvelle, arrivee)
 	

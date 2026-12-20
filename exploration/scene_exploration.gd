@@ -9,6 +9,7 @@ extends Node3D
 const DOSSIER_CARTES := "res://donnees/cartes_generees"
 # Provisoire ; remplacé plus tard par la position sauvegardée du personnage.
 const CARTE_DEPART := Vector2i(2, 0)
+const VUES_GROUPES := preload("res://exploration/vues_groupes.gd")
 const HUD_EXPLORATION := preload("res://ui/exploration/hud_exploration.gd")
 
 @export var nom_joueur := "Youssef"
@@ -28,6 +29,7 @@ var decor: Decor
 var plateau: Plateau
 var decor_naturel: DecorCarteRang
 var hud_exploration: Control
+var vues_groupes: Node3D
 # id du personnage -> son modèle 3D (nous ET les autres joueurs)
 var vues := {}
 # Données et dimensions de survol des personnages présents.
@@ -66,6 +68,7 @@ func _ready():
 	Reseau.joueur_arrive_recu.connect(_on_joueur_arrive)
 	Reseau.joueur_parti_recu.connect(_on_joueur_parti)
 	Reseau.renommee_recue.connect(_on_renommee)
+	Reseau.groupes_recus.connect(_on_groupes_carte)
 
 	Reseau.rejoindre(adresse_serveur, nom_joueur, classe_joueur)
 
@@ -117,6 +120,14 @@ func _process(_delta: float) -> void:
 
 # Construit le décor et le plateau d'une carte, en retirant l'ancienne.
 func afficher_carte(p_carte: CarteMonde) -> void:
+	if vues_groupes == null:
+		vues_groupes = VUES_GROUPES.new()
+		vues_groupes.name = "GroupesMonstres"
+		add_child(vues_groupes)
+	else:
+		vues_groupes.vider()
+	if hud_exploration != null:
+		hud_exploration.masquer_survol()
 	if is_instance_valid(plateau):
 		plateau.hide()
 		plateau.queue_free()
@@ -353,12 +364,35 @@ func joueur_survole(souris: Vector2) -> int:
 	return meilleur
 
 
+# Autorité serveur. Le changement de carte peut être temporisé par la
+# marche jusqu'au bord : mettre l'instantané en attente, comme les joueurs.
+func _on_groupes_carte(coordonnees: Vector2i, groupes: Array) -> void:
+	if en_transition:
+		if coordonnees == carte_suivante:
+			en_attente.append(_on_groupes_carte.bind(coordonnees, groupes))
+		return
+	if carte == null or coordonnees != carte.coordonnees or vues_groupes == null:
+		return
+	vues_groupes.afficher(carte, grille, groupes)
+
+
 func actualiser_survol() -> void:
 	if en_transition or hud_exploration.fenetre_ouverte() \
 			or get_viewport().gui_get_hovered_control() != null:
 		hud_exploration.masquer_survol()
 		return
-	var id := joueur_survole(get_viewport().get_mouse_position())
+	var souris := get_viewport().get_mouse_position()
+	var id := joueur_survole(souris)
+	if vues_groupes != null:
+		var monstre: Dictionary = vues_groupes.monstre_survole(souris, camera)
+		if not monstre.is_empty():
+			var distance_joueur := INF
+			if vues.has(id):
+				distance_joueur = camera.global_position.distance_squared_to(vues[id].global_position)
+			if monstre["distance"] <= distance_joueur:
+				hud_exploration.afficher_survol_groupe(
+					vues_groupes.groupes[monstre["id"]], monstre["tete"])
+				return
 	if id < 0 or not fiches_presentes.has(id):
 		hud_exploration.masquer_survol()
 		return
